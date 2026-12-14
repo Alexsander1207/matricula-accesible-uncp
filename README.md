@@ -1,0 +1,27 @@
+# Portal de matrícula accesible (UNCP)
+
+Trabajo académico del curso **Discapacidad y Accesibilidad (IS066B)**, UNCP, Grupo 5. Propone un portal del estudiante en el que una persona con **discapacidad motora severa en miembros superiores** pueda matricularse en cursos sola, sin cuidador y sin perder cupo.
+
+> **Todos los datos son ficticios.** El portal está ambientado en la UNCP solo como contexto de la demostración; no es un sistema oficial ni usa datos reales de estudiantes.
+
+## Estado
+
+Fase de **requisitos** (v0.1, propuesto, en revisión). Todavía no hay código. Siguientes etapas: diseño (sistema de diseño y prototipos), arquitectura (ADR y diagramas C4) e implementación.
+
+## Idea central
+
+- Canal principal: teclado, foco visible y **pulsador**. En la demostración el pulsador se simula con la tecla Espacio (limitación declarada).
+- **Modo de barrido propio** dentro de la web, que recorre y selecciona con un solo botón.
+- Voz sintética y otras mejoras quedan para una etapa posterior.
+- Criterios WCAG 2.2 prioritarios del grupo: 2.1.1, 2.1.2, 2.4.7, 2.5.1 y 2.5.8.
+
+## Estructura
+
+```
+docs/
+├── 00-investigacion/   Estado del arte de web accesible para discapacidad motora
+└── 01-requisitos/      Visión, personas, requisitos funcionales y no funcionales,
+                        supuestos, fuentes y recorte del Release 1 (demo)
+```
+
+Empieza por [docs/01-requisitos/README.md](docs/01-requisitos/README.md). Las tablas CSV y el catálogo en Excel se mantienen fuera de la repo.
