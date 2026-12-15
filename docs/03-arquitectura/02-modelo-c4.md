@@ -29,7 +29,7 @@ fecha: 2026-12-15
 | at | Tecnología de apoyo del usuario | Sistema externo | Pulsador USB que emula Espacio, Windows Voice Access, lupa. No se implementa; se garantiza compatibilidad | RNF-COM-02, 06 |
 | host | Vercel | Sistema externo | Hosting estático HTTPS; producción desde `main` | ADR-17 |
 | gh | GitHub | Sistema externo | Repo pública y GitHub Actions | ADR-15 |
-| sol | Sol AI | Sistema externo (posterior) | Síntesis de voz, fuera del R1 | ADR-20 |
+| sol | Sol AI | Sistema externo | Síntesis de voz de las frases fijas de la bienvenida, llamada solo desde la función `/api/voz` con la clave en el servidor | ADR-20, ADR-25 |
 
 **Fuera del diagrama a propósito:** sistemas académicos reales de la UNCP (no hay integración, RF-DEM-01) y Supabase (descartado para R1, ADR-10).
 
@@ -89,7 +89,8 @@ La carpeta que implementa cada componente está en [`06-implementacion.md`](06-i
 | Datos semilla | Infraestructura | 25 cursos y 3 estudiantes | RF-DEM-01 |
 | Adaptador de cámara | Infraestructura | `MediaPipeFaceSource`: cámara frontal y MediaPipe Face Landmarker en el navegador; da las 52 señales y la posición de la nariz respecto a la cara; carga diferida; nada sale del equipo | ADR-22, ADR-24, RNF-SEG-07 |
 | Adaptador de voz | Infraestructura | `BrowserSpeechTts`: `speechSynthesis` con voz `es-PE` o `es`; cancela la frase anterior | ADR-23 |
-| Voz de la bienvenida | Infraestructura | `ClipGuideVoice` (`GuideVoicePort`): reproduce audios grabados de `public/voz/` según `manifest.json`; si falta uno, usa `TtsPort` | ADR-25 |
+| Voz de la bienvenida | Infraestructura | `ClipGuideVoice` (`GuideVoicePort`): reproduce el audio grabado de `public/voz/` si existe; si no, pide la frase a `/api/voz`; si no suena, usa `TtsPort` | ADR-25 |
+| Función de voz | Función de Vercel (`api/voz.ts`) | Recibe el id de una frase fija, llama a Sol con `SOL_API_KEY` (variable de entorno del servidor) y devuelve MP3 cacheado; lista cerrada, límite por IP, sin textos libres | ADR-25 |
 
 | Origen | Destino | Para qué | Mecanismo |
 |---|---|---|---|

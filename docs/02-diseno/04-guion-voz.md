@@ -2,7 +2,11 @@
 
 Frases fijas que dice la guía la primera vez que alguien entra. Se graban una vez con una voz de calidad (por ejemplo, Sol AI) y la app las reproduce como audios. Si falta un audio, la app lee el texto con la voz del navegador, así que se pueden ir agregando de a uno.
 
-## Cómo generar y entregar los audios
+## Cómo suena hoy
+
+La app pide cada frase a Sol por la función propia `/api/voz` (la clave vive en la variable de entorno `SOL_API_KEY` de Vercel, nunca en el navegador). Vercel guarda cada audio en su caché, así que Sol genera cada frase una sola vez. Si una frase cambia, hay que cambiarla también en `api/_frases.ts` (una prueba lo exige) y subir `VOICE_VERSION` en `ClipGuideVoice.ts`.
+
+## Alternativa sin servidor: audios grabados
 
 1. Generar cada frase con la misma voz, en español latino, ritmo pausado y tono cálido.
 2. Guardar cada una en MP3 con el nombre exacto del id: por ejemplo `inicio-hola.mp3`.

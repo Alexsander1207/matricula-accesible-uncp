@@ -292,6 +292,13 @@ Convenciones: Conventional Commits (en español), ramas `feat/…`, ADRs en `doc
 - **Límite declarado:** ninguna página puede hablar antes del primer toque; con la app instalada en Chrome el navegador permite reproducir audio sin ese toque (política de reproducción automática), lo que se comprueba en la demo.
 - **Consecuencias:** `WelcomeDialog` pasa a tener fases (inicio, elegir, práctica); nuevo puerto `GuideVoicePort` con el adaptador `ClipGuideVoice` (audio con respaldo en `TtsPort`); la guía hablada del barrido calla mientras la bienvenida habla.
 
+**Actualización (2026-12-15, 10:50 p. m.): voz de Sol desde una función propia.** alex entregó una clave de Sol para la demo y pidió que no quede expuesta. La clave no puede ir al navegador (quedaría en el bundle público), así que se agrega la única pieza de servidor del proyecto: la función `api/voz.ts` en Vercel.
+- **Qué hace:** recibe solo el id de una frase fija del guion (`/api/voz?id=inicio-hola`), pide el audio a Sol (`POST /v1/text-to-speech`, MP3) con la clave guardada en la variable de entorno `SOL_API_KEY` y lo devuelve. No acepta textos libres, así que no sirve de proxy abierto.
+- **Protecciones:** lista cerrada de frases, rechazo de llamadas desde otros sitios, límite de 40 solicitudes por minuto por IP, sin detalles de Sol en los errores y la clave nunca en el repositorio, los registros ni el bundle (`.env.example` vacío).
+- **Costo y rapidez:** la respuesta se guarda en la caché de Vercel por un año (`s-maxage`), así cada frase se genera una vez y luego sale de la caché; el Service Worker la guarda también para el modo sin conexión.
+- **Orden de respaldo en `ClipGuideVoice`:** audio grabado en `public/voz/` si existe; si no, `/api/voz`; si no empieza a sonar en 6 s o falla, la voz del navegador.
+- **Por qué no rompe ADR-10 (sin backend):** la función no guarda datos ni sesiones ni toca la matrícula; solo traduce texto fijo a audio. Sin la variable de entorno responde 503 y la app sigue igual que antes.
+
 ---
 ## Vetos posibles (resumen; detalle en el mensaje de entrega)
 | Decisión | Alternativa si alex la veta |
