@@ -47,6 +47,7 @@ test('Subir y Bajar mueven la página y avisan en los extremos', async ({ page }
   await expect(grupo).toBeVisible();
   const bajar = grupo.getByRole('button', { name: 'Bajar' });
   const subir = grupo.getByRole('button', { name: 'Subir' });
+  await page.evaluate(() => window.scrollTo(0, 0));
   await expect(subir).toHaveAttribute('aria-disabled', 'true');
   await bajar.click();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
