@@ -38,7 +38,7 @@ Implicaciones: RF-BAR-11 (dos niveles), RF-CAT-03 (6 cursos por página), RNF-IN
 | S-07 | Reglas ficticias: 22 créditos máximo, 12 mínimo, 5 intentos de ingreso | RF-VAL-06, RF-VAL-07, RF-AUT-07 | No necesitan validación real; documentar como ficticias |
 | S-08 | Windows no trae barrido nativo equivalente a Switch Access; hay un teclado en pantalla con modo de escaneo de teclas | Justifica el barrido propio | **[NV: lo sé por conocimiento general; confirmar antes de afirmarlo en el informe]** |
 | S-09 | El foco del navegador puede sincronizarse con el cursor sin romper lectores | RF-BAR-30 | Decisión de diseño en F2 |
-| S-10 | Umbrales del gesto (sostener 120 ms, 700 ms entre pulsaciones) y del puntero (1,2 s de permanencia), tomados de Voz Propia | RF-BAR-39, RF-VOZ-11 | Prueba con una persona usuaria real; hoy solo probados por el equipo |
+| S-10 | Tiempos del gesto (300 ms elegir, 2 s pausa, 6 s reajuste, histéresis 0,8/0,4), criterio de aceptación de la red (4 de 5, falsos ≤ 5 %) y permanencia del puntero (1,2 s), tomados de Voz Propia | RF-BAR-39, RF-VOZ-11 | Prueba con una persona usuaria real; hoy solo probados por el equipo |
 | S-10 | Los valores de Core Web Vitals (LCP 2,5 s, CLS 0,1, INP 200 ms) son umbrales «buenos» | RNF-EFI-01…03 | **[no releído]**; confirmar en web.dev |
 
 ### Todos los umbrales marcados como supuesto o inferencia

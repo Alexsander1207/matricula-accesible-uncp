@@ -2955,11 +2955,11 @@ Barrido automático de un solo botón dentro de la web: grupos, resaltado, selec
 | Prioridad (MoSCoW) | Should. Entrada real para quien no puede usar un pulsador físico; Espacio sigue como respaldo (alex, 15-dic). |
 | Actor o perfil | Estudiante P1 (un pulsador con barrido) |
 | Fuente | Voz Propia (proyecto previo de alex); INV §3; ADR-22 |
-| Criterio de aceptación | Con un gesto calibrado y el barrido activo, cada gesto sostenido al menos 120 ms produce una sola selección; no hay otra antes de 700 ms; sin rostro a la vista no se dispara nada y se avisa «No veo tu cara». |
+| Criterio de aceptación | Con un gesto calibrado y el barrido activo, cada gesto corto (desde 300 ms) produce una sola selección; mantener el gesto 2 s pausa o reanuda la selección por gesto y se avisa; sin rostro a la vista no se dispara nada y se avisa «No veo tu cara»; hablar, parpadear o mirar la pantalla no disparan selecciones. |
 | Verificación | Prueba (lógica sin cámara) + Demostración. Verifica: responsable de pruebas funcionales (QA) |
 | Dependencias | [RF-BAR-01](02-requisitos-funcionales.md#rf-bar-01), [RF-AJU-18](02-requisitos-funcionales.md#rf-aju-18) |
 | Dependencia externa | — |
-| Origen del umbral | SUPUESTO: 120 ms sostenido y 700 ms entre pulsaciones, tomados de Voz Propia; ajustar con una persona usuaria real. |
+| Origen del umbral | SUPUESTO: 300 ms (elegir), 2 s (pausa) y 6 s (reajuste), con histéresis 0,8/0,4, tomados de Voz Propia; ajustar con una persona usuaria real. |
 | Trazabilidad | WCAG: —<br>Dimensión técnica (Excel): 4. Tecnologías de Apoyo, peso 0,25<br>Rúbrica: 4. Cumplimiento WCAG 2.2 AA y tecnología de apoyo<br>Guía: A05 |
 | Release | Release 1 (demo). Entra el 15-dic por pedido de alex; sin prueba con una persona usuaria real todavía. |
 | Estado y versión | Propuesto, v0.2 |
@@ -4063,7 +4063,7 @@ Personalización en tiempo real de tamaño, contraste, movimiento, barrido y ses
 | Prioridad (MoSCoW) | Should. Sin calibración por persona el gesto no es fiable (luz, distancia, movilidad distinta). |
 | Actor o perfil | Estudiante (perfiles P1 y P2) |
 | Fuente | Voz Propia; ADR-22; ADR-24 |
-| Criterio de aceptación | Con instalación nueva la cámara no se pide; al activar se explica el permiso, se calibra en unos 15 s y se puede probar; si se niega el permiso se muestra el motivo y la opción queda apagada; Espacio sigue funcionando. |
+| Criterio de aceptación | Con instalación nueva la cámara no se pide; al activar se explica el permiso, se calibra en alrededor de un minuto con guía en texto y voz (encuadre, reposo, parpadear y mirar, hablar, 5 repeticiones del gesto), se informa en cuántas de 5 pruebas se reconoció y se puede probar antes de guardar; si se niega el permiso se muestra el motivo y la opción queda apagada; Espacio sigue funcionando. |
 | Verificación | Prueba + Demostración. Verifica: responsable de pruebas funcionales (QA) |
 | Dependencias | [RF-AJU-12](02-requisitos-funcionales.md#rf-aju-12), [RF-BAR-39](02-requisitos-funcionales.md#rf-bar-39), [RF-VOZ-11](02-requisitos-funcionales.md#rf-voz-11) |
 | Dependencia externa | — |
