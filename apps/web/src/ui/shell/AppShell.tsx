@@ -31,7 +31,7 @@ function PlanCount({ count, className }: { count: number; className?: string }) 
   if (count === 0) return null;
   return (
     <span className={cx(className, bump && a.bump)}>
-      {count}<span className="sr-only"> cursos</span>
+      {count}<span className="sr-only"> {count === 1 ? 'curso' : 'cursos'}</span>
     </span>
   );
 }
@@ -115,7 +115,7 @@ export function AppShell() {
         <NavLink to="/cursos" className={s.bottomLink}><span className={s.bottomIcon}><BookOpen aria-hidden="true" size={22} /></span>{copy.nav.courses}</NavLink>
         <NavLink to="/mi-plan" className={s.bottomLink}>
           <span className={s.bottomIcon}><CalendarDays aria-hidden="true" size={22} /></span>{copy.nav.plan}
-          {planCount > 0 && <span className="sr-only">, {planCount} cursos</span>}
+          {planCount > 0 && <span className="sr-only">, {planCount} {planCount === 1 ? 'curso' : 'cursos'}</span>}
         </NavLink>
         <button type="button" className={s.bottomLink} style={{ border: 0, background: 'transparent' }} onClick={openSettings}>
           <span className={s.bottomIcon}><Settings aria-hidden="true" size={22} /></span>{copy.nav.settings}
