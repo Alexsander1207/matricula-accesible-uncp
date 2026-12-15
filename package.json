@@ -11,9 +11,9 @@
     "dev": "pnpm --filter @uncp/web dev",
     "build": "pnpm --filter @uncp/web build",
     "preview": "pnpm --filter @uncp/web preview",
-    "typecheck": "pnpm -r typecheck",
-    "test": "pnpm -r test",
-    "lint": "pnpm -r lint"
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test": "pnpm -r --if-present test",
+    "lint": "pnpm -r --if-present lint"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
