@@ -64,10 +64,10 @@ export const copy = {
     calibrate: 'Calibrar mi gesto',
     recalibrate: 'Calibrar de nuevo',
     errors: {
-      'permiso-denegado': 'No diste permiso para usar la cámara. Puedes darlo en el candado de la barra de direcciones y volver a intentar. Mientras tanto, usa Espacio.',
-      'sin-camara': 'No encontramos una cámara disponible. Revisa que esté conectada y que otra aplicación no la esté usando. Mientras tanto, usa Espacio.',
-      'no-soportado': 'Este navegador no permite usar la cámara aquí. Prueba con Chrome o Edge actualizados. Mientras tanto, usa Espacio.',
-      modelo: 'No se pudo cargar el reconocimiento de gestos. Revisa la conexión la primera vez y vuelve a intentar. Mientras tanto, usa Espacio.',
+      'permiso-denegado': 'No diste permiso para usar la cámara. Puedes darlo en el candado de la barra de direcciones y volver a intentar. Mientras tanto, usa el teclado o el ratón.',
+      'sin-camara': 'No encontramos una cámara disponible. Revisa que esté conectada y que otra aplicación no la esté usando. Mientras tanto, usa el teclado o el ratón.',
+      'no-soportado': 'Este navegador no permite usar la cámara aquí. Prueba con Chrome o Edge actualizados. Mientras tanto, usa el teclado o el ratón.',
+      modelo: 'No se pudo cargar el reconocimiento de la cara. Revisa la conexión la primera vez y vuelve a intentar. Mientras tanto, usa el teclado o el ratón.',
     },
     status: {
       apagado: 'Cámara apagada',
@@ -75,7 +75,7 @@ export const copy = {
       ajustando: 'Quédate en reposo un momento…',
       listo: 'Gesto corto: elegir. Mantenido 2 segundos: pausa',
       'sin-rostro': 'No veo tu cara: acércate o mira a la cámara',
-      error: 'La cámara no está disponible: usa Espacio',
+      error: 'La cámara no está disponible: usa el teclado o el ratón',
     },
     paused: 'Gesto en pausa: mantenlo 2 segundos para volver',
     pausedSay: 'Pausa.',

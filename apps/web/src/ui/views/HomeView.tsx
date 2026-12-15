@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { ArrowRight, BookOpen, CalendarClock, CalendarDays, Check, ScanLine, Sparkles, Timer } from 'lucide-react';
+import { ArrowRight, BookOpen, CalendarClock, CalendarDays, Check, ScanFace, Sparkles, Timer } from 'lucide-react';
 import { usePlanStore, useReservationStore, useSessionStore, useSettingsStore } from '../../application/stores';
 import { resolvePlan } from '../../domain/plan';
 import { formatRemaining } from '../../domain/reservation';
@@ -11,6 +11,8 @@ import { CreditRing } from '../components/CreditRing';
 import { cx } from '../components/cx';
 import { WeekGrid } from '../components/WeekGrid';
 import { copy } from '../copy';
+import { useUiStore } from '../uiStore';
+import { announce } from '../a11y/announcer';
 import a from '../styles/modules/App.module.css';
 import b from '../styles/modules/Badge.module.css';
 import h from '../styles/modules/Hero.module.css';
@@ -27,8 +29,22 @@ export function HomeView() {
   const credits = usePlanStore((s) => s.credits());
   const last = usePlanStore((s) => s.enrollments.filter((e) => e.studentCode === student?.code).at(-1));
   const reservation = useReservationStore((s) => s);
-  const scanEnabled = useSettingsStore((s) => s.scanEnabled);
+  const pointerOn = useSettingsStore((s) => s.pointerEnabled && s.pointerProfile !== null);
+  const pointerProfile = useSettingsStore((s) => s.pointerProfile);
   const updateSettings = useSettingsStore((s) => s.update);
+  const setPointerCalibrating = useUiStore((s) => s.setPointerCalibrating);
+  // El puntero con la cabeza es el modo principal (ADR-24): sin calibrar, abre la calibración.
+  const togglePointer = () => {
+    if (pointerOn) {
+      updateSettings({ pointerEnabled: false });
+      announce(copy.pointer.off);
+    } else if (!pointerProfile) {
+      setPointerCalibrating(true);
+    } else {
+      updateSettings({ pointerEnabled: true });
+      announce(copy.pointer.on);
+    }
+  };
   // Tras confirmar, el plan queda vacío: el inicio muestra lo matriculado y no «0 cursos».
   const enrolled = entries.length === 0 && last ? last : null;
   const shown = enrolled ? enrolled.entries : entries;
@@ -124,13 +140,13 @@ export function HomeView() {
         </li>
         <li className={a.stat}>
           <div className={a.statTop}>
-            <span className={a.statIcon} style={hueStyle(4)} aria-hidden="true"><ScanLine size={24} /></span>
-            <button type="button" className={a.statButton} onClick={() => updateSettings({ scanEnabled: !scanEnabled })}>
-              {scanEnabled ? 'Desactivar' : 'Activar'}<span className="sr-only"> modo barrido</span>
+            <span className={a.statIcon} style={hueStyle(4)} aria-hidden="true"><ScanFace size={24} /></span>
+            <button type="button" className={a.statButton} onClick={togglePointer}>
+              {pointerOn ? 'Apagar' : 'Encender'}<span className="sr-only"> el puntero con la cabeza</span>
             </button>
           </div>
-          <p className={a.statLabel}>Modo barrido</p>
-          <p className={a.statValue}>{scanEnabled ? 'Activado' : 'Desactivado'}</p>
+          <p className={a.statLabel}>Puntero con la cabeza</p>
+          <p className={a.statValue}>{pointerOn ? 'Encendido' : 'Apagado'}</p>
         </li>
       </ul>
 
