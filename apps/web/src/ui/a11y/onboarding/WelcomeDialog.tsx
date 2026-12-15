@@ -60,6 +60,8 @@ export function WelcomeDialog() {
   const highlightRef = useRef(-1);
   /** Una tecla o un toque durante la presentación la salta y empieza a leer las opciones. */
   const skipIntro = useRef(false);
+  /** Título de «elegir»: recibe el foco para que la primera tecla llegue aunque no haya opción resaltada. */
+  const titleRef = useRef<HTMLHeadingElement>(null);
   /** Opción resaltada antes de la actual y cuándo avanzó el recorrido automático. */
   const lastMove = useRef({ prev: 0, at: 0 });
   const chosen = useRef(false);
@@ -138,6 +140,7 @@ export function WelcomeDialog() {
     setHighlight(-1);
     setManual(false);
     services().guideVoice.preload(Object.keys(GUION));
+    titleRef.current?.focus({ preventScroll: true });
     let alive = true;
     const run = async () => {
       // Primero la voz se presenta; recién después se resaltan las opciones, una por una.
@@ -257,7 +260,7 @@ export function WelcomeDialog() {
 
         {step === 'elegir' && (
           <>
-            <h2 id="bienvenida-titulo">{t.title}</h2>
+            <h2 id="bienvenida-titulo" ref={titleRef} tabIndex={-1}>{t.title}</h2>
             <p className={w.intro}>{t.intro}</p>
             <div className={w.options}>
               {OPTIONS.map((o, i) => (
