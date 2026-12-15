@@ -1,0 +1,7 @@
+{
+  "name": "@uncp/tokens",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Tokens de diseño (generados desde tokens.json del diseño F2)",
+  "exports": { "./tokens.css": "./tokens.css" }
+}
