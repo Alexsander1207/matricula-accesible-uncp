@@ -15,5 +15,16 @@
   .option[data-primary] svg { color: var(--primary); }
   .name { display: block; font-size: 1.25rem; font-weight: 800; }
   .sub { display: block; margin-top: 2px; color: var(--text-muted); }
+  /* Opción que la voz está leyendo: marco grueso y fondo, no solo color. */
+  .option[data-resaltado] { outline: 4px solid var(--focus-outer); box-shadow: 0 0 0 9px var(--focus-inner); outline-offset: 3px; background: var(--surface-alt); }
+  /* Pantalla de inicio: ocupa toda la ventana; cualquier toque o tecla empieza. */
+  .start { inline-size: 100vw; block-size: 100dvh; max-inline-size: none; max-block-size: none; margin: 0; padding: 0; border-radius: 0; }
+  .startBody { display: grid; place-content: center; justify-items: center; gap: var(--space-4); min-block-size: 100dvh; padding: var(--space-6); text-align: center; cursor: pointer; }
+  .startTitle { font-size: clamp(2rem, 5vw, 3.25rem) !important; max-inline-size: 22ch; }
+  .startHint { font-size: clamp(1.375rem, 3vw, 2rem); font-weight: 700; color: var(--primary); max-inline-size: 30ch; }
+  .startSub { font-size: 1.125rem; color: var(--text-muted); max-inline-size: 48ch; }
+  .startBody button { min-inline-size: 240px; min-block-size: 64px; font-size: 1.25rem; }
+  .how { display: grid; gap: var(--space-3); margin-block: var(--space-4); padding-inline-start: 1.5em; font-size: 1.1875rem; line-height: 1.45; }
+  .practice { margin-block: var(--space-4); padding: var(--space-3); border-radius: var(--radius-md); background: var(--surface-alt); font-size: 1.125rem; font-weight: 700; }
   .helper { margin-top: var(--space-4); padding: var(--space-3); border-radius: var(--radius-md); background: var(--surface-alt); font-size: .9375rem; }
 }

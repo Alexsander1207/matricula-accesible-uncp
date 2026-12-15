@@ -8,6 +8,9 @@ export class NullTts implements TtsPort {
   speak(): void {
     /* sin voz */
   }
+  say(): Promise<void> {
+    return Promise.resolve();
+  }
   stop(): void {
     /* sin voz */
   }

@@ -45,13 +45,17 @@ export function CameraLayer() {
         announce(t.errors[reason], 'assertive');
         return;
       }
-      if (!greeted) {
+      // En la bienvenida, la práctica ya hace de saludo.
+      if (!greeted && useUiStore.getState().welcomeStep === null) {
         greeted = true;
         const said = gestureOn ? copy.handsFree.gestureReady : copy.handsFree.pointerReady;
         announce(said);
-        const { tts } = services();
+        const { tts, guideVoice } = services();
         // Chrome no deja hablar hasta el primer toque en la página: el texto sí aparece siempre.
-        if (useSettingsStore.getState().voiceGuide && tts.available()) tts.speak(said);
+        if (useSettingsStore.getState().voiceGuide) {
+          if (gestureOn) void guideVoice.say('gesto-listo', said);
+          else if (tts.available()) tts.speak(said);
+        }
       }
       if (gestureOn && profile) {
         camera.listen(profile.model, pressGesture, (paused) => {

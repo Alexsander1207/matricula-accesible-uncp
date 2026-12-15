@@ -7,4 +7,5 @@ export type {
 } from './repositories';
 export type { SessionGateway } from './SessionGateway';
 export type { TtsPort } from './TtsPort';
+export type { GuideVoicePort } from './GuideVoicePort';
 export { FaceSourceFailure, type FaceReading, type FaceSource, type FaceSourceError, type HeadPoint } from './FaceSource';

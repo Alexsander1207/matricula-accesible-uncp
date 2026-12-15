@@ -18,6 +18,9 @@ type Phase =
   | { kind: 'error'; message: string };
 
 const t = copy.gesture.calibration;
+const welcomeLines = copy.welcome;
+/** Gestos de prueba que guardan la calibración cuando viene de la bienvenida. */
+const AUTO_SAVE_GESTURES = 2;
 
 function say(cue: Cue): string {
   switch (cue.kind) {
@@ -71,6 +74,30 @@ export function GestureCalibrationDialog() {
     };
   }, [open]);
 
+  // Desde la bienvenida (ADR-25) nadie tiene que pulsar «Empezar»: la voz avisa del permiso de
+  // cámara y la calibración arranca sola.
+  const fromWelcome = useUiStore((s) => s.welcomeStep === 'calibrando');
+  useEffect(() => {
+    if (!open || !fromWelcome) return;
+    let alive = true;
+    const said = welcomeLines.permission;
+    announce(said);
+    void services().guideVoice.say('camara-permiso', said).then(() => {
+      if (alive) void start();
+    });
+    return () => {
+      alive = false;
+    };
+    // start solo se llama una vez al abrir desde la bienvenida.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, fromWelcome]);
+
+  // Desde la bienvenida, dos gestos de prueba guardan la calibración sin tocar nada.
+  useEffect(() => {
+    if (fromWelcome && phase.kind === 'result' && count >= AUTO_SAVE_GESTURES) save(phase.profile);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [count, fromWelcome, phase]);
+
   const start = async () => {
     stop();
     const id = run.current;
@@ -113,20 +140,28 @@ export function GestureCalibrationDialog() {
       // Prueba antes de guardar: cada gesto corto sube el contador.
       camera.listen(r.model, () => setCount((c) => c + 1));
       setPhase({ kind: 'result', profile, detected: r.evaluation.detected, total: r.evaluation.total });
-      speak(`${t.found(movement, r.evaluation.detected, r.evaluation.total)} ${t.test}`);
+      const fromWelcomeNow = useUiStore.getState().welcomeStep === 'calibrando';
+      speak(`${t.found(movement, r.evaluation.detected, r.evaluation.total)} ${fromWelcomeNow ? t.testToContinue(AUTO_SAVE_GESTURES) : t.test}`);
     });
   };
 
   const close = () => {
     stop();
     setCalibrating(false);
+    const ui = useUiStore.getState();
+    if (ui.welcomeStep === 'calibrando') {
+      services().onboarding.markWelcomeSeen();
+      ui.setWelcomeStep(null);
+    }
   };
 
   const save = (profile: GestureProfile) => {
     stop();
     update({ gestureProfile: profile, gestureEnabled: true, scanEnabled: true });
     setCalibrating(false);
-    announce(t.saved);
+    const ui = useUiStore.getState();
+    if (ui.welcomeStep === 'calibrando') ui.setWelcomeStep('practica-gesto');
+    else announce(t.saved);
   };
 
   const camera = phase.kind === 'loading' || phase.kind === 'training' || phase.kind === 'result';
@@ -162,7 +197,7 @@ export function GestureCalibrationDialog() {
               <span aria-hidden="true">{'♥'.repeat(phase.hearts)}{'♡'.repeat(REPS - phase.hearts)}</span>
             </p>
           )}
-          {phase.kind === 'result' && <p className={g.text}>{t.found(phase.profile.movement, phase.detected, phase.total)} {t.test}</p>}
+          {phase.kind === 'result' && <p className={g.text}>{t.found(phase.profile.movement, phase.detected, phase.total)} {fromWelcome ? t.testToContinue(AUTO_SAVE_GESTURES) : t.test}</p>}
         </div>
       )}
       {phase.kind === 'result' && (

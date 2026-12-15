@@ -5,32 +5,48 @@ import { auditar, ingresar } from './ayuda';
 test.describe('primera visita', () => {
   test.use({ storageState: { cookies: [], origins: [] } });
 
-  test('pregunta cómo usar la matrícula, pasa axe y no vuelve a salir', async ({ page }, testInfo) => {
+  test('abre con una pantalla de inicio, lee las opciones y no vuelve a salir', async ({ page }, testInfo) => {
     await page.goto('/ingreso');
+    const inicio = page.getByRole('dialog', { name: 'Te damos la bienvenida a tu matrícula' });
+    await expect(inicio).toBeVisible();
+    await auditar(page, testInfo, 'bienvenida-inicio');
+    // Cualquier tecla empieza (también un toque o el pulsador).
+    await page.keyboard.press('Enter');
     const dialogo = page.getByRole('dialog', { name: '¿Cómo quieres usar la matrícula?' });
     await expect(dialogo).toBeVisible();
-    await expect(dialogo.getByRole('button', { name: /Sin manos, con la cámara/ })).toBeVisible();
+    // La primera opción queda resaltada y con el foco mientras la voz la lee.
+    const sinManos = dialogo.getByRole('button', { name: /Sin manos, con la cámara/ });
+    await expect(sinManos).toHaveAttribute('data-resaltado', '');
+    await expect(sinManos).toBeFocused();
     await auditar(page, testInfo, 'bienvenida');
     await dialogo.getByRole('button', { name: /Con teclado, ratón/ }).click();
     await expect(dialogo).toBeHidden();
     await page.reload();
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    await expect(page.getByRole('dialog', { name: '¿Cómo quieres usar la matrícula?' })).toHaveCount(0);
-    // Se puede volver a abrir desde el ingreso.
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    // Se puede volver a abrir desde el ingreso, directo en las opciones.
     await page.getByRole('button', { name: 'Elegir cómo usar la matrícula' }).click();
     await expect(page.getByRole('dialog', { name: '¿Cómo quieres usar la matrícula?' })).toBeVisible();
   });
 
-  test('«sin manos» abre la calibración del gesto', async ({ page }) => {
+  test('cualquier tecla elige la opción resaltada: «sin manos» abre la calibración', async ({ page }) => {
     await page.goto('/ingreso');
-    await page.getByRole('button', { name: /Sin manos, con la cámara/ }).click();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('button', { name: /Sin manos, con la cámara/ })).toHaveAttribute('data-resaltado', '');
+    await page.keyboard.press('x');
     await expect(page.getByRole('dialog', { name: /gesto/i })).toBeVisible();
   });
 
-  test('«pulsador» enciende el barrido y los botones de desplazamiento', async ({ page }) => {
+  test('«pulsador» enciende el barrido, practica con «Entendido» y deja Subir y Bajar', async ({ page }, testInfo) => {
     await page.goto('/ingreso');
+    await page.keyboard.press('Enter');
     await page.getByRole('button', { name: /Con un pulsador/ }).click();
+    const practica = page.getByRole('dialog', { name: 'Así se usa' });
+    await expect(practica).toBeVisible();
     await expect(page.getByRole('button', { name: 'Salir del modo barrido' })).toBeVisible();
+    await auditar(page, testInfo, 'bienvenida-practica');
+    await practica.getByRole('button', { name: 'Entendido' }).click();
+    await expect(practica).toBeHidden();
     await expect(page.getByRole('group', { name: 'Desplazar la página' })).toBeVisible();
   });
 });

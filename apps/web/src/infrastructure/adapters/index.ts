@@ -8,6 +8,7 @@ export { LocalSessionGateway } from './LocalSessionGateway';
 export { LocalSettingsRepository } from './LocalSettingsRepository';
 export { LocalStudentRepository } from './LocalStudentRepository';
 export { NullTts } from './NullTts';
+export { ClipGuideVoice } from './ClipGuideVoice';
 export { BrowserSpeechTts } from './BrowserSpeechTts';
 export { SequentialIdGenerator } from './SequentialIdGenerator';
 export { STORAGE_PREFIX, StorageAdapter } from './StorageAdapter';

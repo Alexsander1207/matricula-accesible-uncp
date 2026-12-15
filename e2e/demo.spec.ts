@@ -63,6 +63,7 @@ test('restablecer datos de la demostración (RF-DEM-05)', async ({ page }) => {
   await page.getByRole('button', { name: 'Sí, restablecer' }).click();
   await expect(page).toHaveURL(/\/ingreso$/);
   // Restablecer deja la app como nueva: vuelve la bienvenida de la primera visita (ADR-25).
+  await page.keyboard.press('Enter');
   await page.getByRole('button', { name: /Con teclado, ratón/ }).click();
 
   // El modo presentador sigue activo y el plan quedó vacío.

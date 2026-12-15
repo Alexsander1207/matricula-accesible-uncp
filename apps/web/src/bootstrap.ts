@@ -8,12 +8,15 @@ import { animationFrameLoop } from './application/camera';
 import {
   LocalCatalogRepository, LocalDemoEnvironment, LocalEnrollmentRepository, LocalPlanRepository,
   LocalOnboardingRepository, LocalReservationRepository, LocalSessionGateway, LocalSettingsRepository, LocalStudentRepository,
-  BrowserSpeechTts, MediaPipeFaceSource, SequentialIdGenerator, SystemClock,
+  BrowserSpeechTts, ClipGuideVoice, MediaPipeFaceSource, SequentialIdGenerator, SystemClock,
 } from './infrastructure/adapters';
 
 export function localDependencies(overrides: Partial<Dependencies> = {}): Dependencies {
   const clock = overrides.clock ?? new SystemClock();
+  const tts = overrides.tts ?? new BrowserSpeechTts();
   return {
+    tts,
+    guideVoice: new ClipGuideVoice(tts),
     catalog: new LocalCatalogRepository(),
     students: new LocalStudentRepository(),
     plans: new LocalPlanRepository(),
@@ -23,7 +26,6 @@ export function localDependencies(overrides: Partial<Dependencies> = {}): Depend
     onboarding: new LocalOnboardingRepository(),
     session: new LocalSessionGateway(),
     ids: new SequentialIdGenerator(clock),
-    tts: new BrowserSpeechTts(),
     demo: new LocalDemoEnvironment(),
     faceSource: new MediaPipeFaceSource(),
     frames: animationFrameLoop,

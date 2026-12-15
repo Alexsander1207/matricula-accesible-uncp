@@ -28,15 +28,29 @@ export class BrowserSpeechTts implements TtsPort {
   }
 
   speak(text: string): void {
+    void this.say(text);
+  }
+
+  say(text: string): Promise<void> {
     const synth = this.synth;
-    if (!synth || !text.trim()) return;
+    if (!synth || !text.trim()) return Promise.resolve();
     this.voice ??= this.pickVoice();
     synth.cancel();
     const u = new SpeechSynthesisUtterance(text);
     u.lang = this.voice?.lang ?? 'es-PE';
     if (this.voice) u.voice = this.voice;
     u.rate = 1;
-    synth.speak(u);
+    return new Promise((resolve) => {
+      // Respaldo: algunos navegadores no avisan el final si la frase se corta o no llega a sonar.
+      const limit = window.setTimeout(resolve, 2000 + text.length * 90);
+      const done = () => {
+        window.clearTimeout(limit);
+        resolve();
+      };
+      u.onend = done;
+      u.onerror = done;
+      synth.speak(u);
+    });
   }
 
   stop(): void {

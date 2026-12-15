@@ -1,3 +1,4 @@
+import { GUION } from './a11y/onboarding/guion';
 /** Textos de la interfaz en es-PE, centralizados (ADR-16). */
 export const copy = {
   appName: 'Matrícula UNCP',
@@ -105,6 +106,7 @@ export const copy = {
       unclear: 'No pude distinguir tu gesto del reposo. Prueba otra vez con un movimiento más marcado.',
       found: (movement: string, detected: number, total: number) => `Aprendí tu gesto (${movement}): lo reconocí en ${detected} de ${total} pruebas.`,
       test: 'Pruébalo: cada gesto corto sube el contador.',
+      testToContinue: (n: number) => `Pruébalo: haz tu gesto ${n} veces para seguir.`,
       count: (n: number) => (n === 1 ? '1 gesto reconocido' : `${n} gestos reconocidos`),
       save: 'Guardar y usar',
       retry: 'Calibrar de nuevo',
@@ -113,8 +115,23 @@ export const copy = {
     },
   },
   welcome: {
+    startTitle: 'Te damos la bienvenida a tu matrícula',
+    startHint: 'Pulsa cualquier tecla o toca la pantalla para empezar.',
+    startSub: 'Una voz te va a guiar. Si no puedes tocar nada, pide a quien te acompaña que lo haga solo esta vez.',
+    start: 'Empezar',
     title: '¿Cómo quieres usar la matrícula?',
-    intro: 'Elige una opción. Puedes cambiarla cuando quieras en Ajustes.',
+    intro: 'Te leo las opciones y se resaltan solas. Cuando llegue la tuya, pulsa cualquier tecla, tu pulsador o toca la pantalla. También puedes elegir una directamente.',
+    permission: GUION['camara-permiso'],
+    howTitle: 'Así se usa',
+    how: [
+      'Una luz recorre la pantalla por partes. Cuando llegue a lo que quieres, elígelo: primero la parte y luego el botón.',
+      GUION['asi-subir-bajar'],
+      GUION['asi-volver'],
+    ],
+    practiceGesture: 'Para practicar: cuando la luz esté sobre «Entendido», haz tu gesto.',
+    practiceSwitch: 'Para practicar: cuando la luz esté sobre «Entendido», pulsa Espacio o tu pulsador.',
+    understood: 'Entendido',
+    done: GUION['practica-bien'],
     handsFree: 'Sin manos, con la cámara',
     handsFreeSub: 'Eliges con un gesto de tu cara y la voz te guía. Toma un minuto.',
     switchUse: 'Con un pulsador o la tecla Espacio',

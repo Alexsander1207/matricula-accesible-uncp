@@ -1,7 +1,7 @@
 import { createCameraController, type FrameLoop, type CameraController } from './camera';
 import type {
   CatalogRepository, Clock, DemoEnvironment, EnrollmentRepository, FaceSource, IdGenerator, OnboardingRepository, PlanRepository,
-  ReservationRepository, SessionGateway, SettingsRepository, StudentRepository, TtsPort,
+  ReservationRepository, SessionGateway, SettingsRepository, StudentRepository, TtsPort, GuideVoicePort,
 } from './ports';
 import {
   AuthService, CatalogQueries, DemoService, EnrollmentService, PlanService, ReservationService,
@@ -21,6 +21,8 @@ export interface Dependencies {
   clock: Clock;
   ids: IdGenerator;
   tts: TtsPort;
+  /** Voz de la bienvenida con audios grabados (ADR-25). */
+  guideVoice: GuideVoicePort;
   demo: DemoEnvironment;
   /** Cámara para el pulsador por gesto (ADR-22). */
   faceSource: FaceSource;
@@ -37,6 +39,7 @@ export interface Services {
   settings: SettingsRepository;
   onboarding: OnboardingRepository;
   tts: TtsPort;
+  guideVoice: GuideVoicePort;
   camera: CameraController;
 }
 
@@ -55,6 +58,7 @@ export function configure(deps: Dependencies): Services {
     settings: deps.settings,
     onboarding: deps.onboarding,
     tts: deps.tts,
+    guideVoice: deps.guideVoice,
     camera: createCameraController(deps.faceSource, deps.frames),
   };
   return current;

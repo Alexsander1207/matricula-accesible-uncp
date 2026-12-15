@@ -7,6 +7,8 @@ export interface TtsPort {
   available(): boolean;
   /** Dice el texto; corta la frase anterior para que no se acumulen. */
   speak(text: string): void;
+  /** Dice el texto y avisa cuando termina (o cuando se calla). */
+  say(text: string): Promise<void>;
   /** Calla la voz. */
   stop(): void;
 }
