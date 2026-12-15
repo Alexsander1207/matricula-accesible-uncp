@@ -120,7 +120,7 @@ export const copy = {
     startSub: 'Una voz te va a guiar. Si no puedes tocar nada, pide a quien te acompaña que lo haga solo esta vez.',
     start: 'Empezar',
     title: '¿Cómo quieres usar la matrícula?',
-    intro: 'Te leo las opciones y se resaltan solas. Cuando llegue la tuya, pulsa cualquier tecla, tu pulsador o toca la pantalla. También puedes elegir una directamente.',
+    intro: 'Te leo las opciones y se resaltan solas. Si no eliges ninguna, empezamos con la cabeza. Con teclado, ratón o toque puedes elegir una directamente.',
     permission: GUION['camara-permiso'],
     howTitle: 'Así se usa',
     how: [
@@ -164,7 +164,7 @@ export const copy = {
   pointer: {
     section: 'Puntero con la cabeza (cámara)',
     toggle: 'Mover el puntero con la cabeza',
-    intro: 'Mueve la cabeza para llevar el puntero a un botón y quédate quieto un momento para pulsarlo. Si calibraste un gesto, el gesto también pulsa. Mientras lo usas, el barrido queda en pausa.',
+    intro: 'Mueve la cabeza para llevar el puntero a un botón y quédate quieto un momento para pulsarlo. «Pausar» y «Centrar» quedan abajo a la derecha. Mientras lo usas, el barrido queda en pausa.',
     none: 'Todavía no está calibrado.',
     ready: 'Calibrado: el centro es donde miras de frente.',
     calibrate: 'Calibrar el puntero',

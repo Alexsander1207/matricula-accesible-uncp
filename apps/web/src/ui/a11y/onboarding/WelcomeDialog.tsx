@@ -187,9 +187,11 @@ export function WelcomeDialog() {
     let alive = true;
     const run = async () => {
       // Primero la voz se presenta; recién después se resaltan las opciones, una por una.
-      if (!skipIntro.current && !manualRef.current) await speakLine('inicio-hola');
+      // Quien vuelve (por ejemplo, desde la cámara) ya oyó la presentación: se leen solo las opciones.
+      const intro = !autoChosen.current;
+      if (intro && !skipIntro.current && !manualRef.current) await speakLine('inicio-hola');
       if (!alive) return;
-      if (!skipIntro.current && !manualRef.current) await speakLine('elegir-opciones');
+      if (intro && !skipIntro.current && !manualRef.current) await speakLine('elegir-opciones');
       if (!alive || manualRef.current) return;
       // Con el barrido ya encendido (bienvenida abierta de nuevo), el motor hace el recorrido.
       let loops = 0;
