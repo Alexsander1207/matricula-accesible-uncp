@@ -296,7 +296,7 @@ Convenciones: Conventional Commits (en español), ramas `feat/…`, ADRs en `doc
 - **Qué hace:** recibe solo el id de una frase fija del guion (`/api/voz?id=inicio-hola`), pide el audio a Sol (`POST /v1/text-to-speech`, MP3) con la clave guardada en la variable de entorno `SOL_API_KEY` y lo devuelve. No acepta textos libres, así que no sirve de proxy abierto.
 - **Protecciones:** lista cerrada de frases, rechazo de llamadas desde otros sitios, límite de 40 solicitudes por minuto por IP, sin detalles de Sol en los errores y la clave nunca en el repositorio, los registros ni el bundle (`.env.example` vacío).
 - **Costo y rapidez:** la respuesta se guarda en la caché de Vercel por un año (`s-maxage`), así cada frase se genera una vez y luego sale de la caché; el Service Worker la guarda también para el modo sin conexión.
-- **Orden de respaldo en `ClipGuideVoice`:** audio grabado en `public/voz/` si existe; si no, `/api/voz`; si no empieza a sonar en 6 s o falla, la voz del navegador.
+- **Orden de respaldo en `ClipGuideVoice`:** audio grabado en `public/voz/` si existe; si no, `/api/voz`; si la función falla o tarda más de 6 s, la voz del navegador (y no se vuelve a pedir en esa visita).
 - **Por qué no rompe ADR-10 (sin backend):** la función no guarda datos ni sesiones ni toca la matrícula; solo traduce texto fijo a audio. Sin la variable de entorno responde 503 y la app sigue igual que antes.
 
 ---
