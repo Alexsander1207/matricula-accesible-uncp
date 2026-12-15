@@ -20,8 +20,10 @@ Fase de **requisitos** (v0.1, propuesto, en revisión). Todavía no hay código.
 ```
 docs/
 ├── 00-investigacion/   Estado del arte de web accesible para discapacidad motora
-└── 01-requisitos/      Visión, personas, requisitos funcionales y no funcionales,
-                        supuestos, fuentes y recorte del Release 1 (demo)
+├── 01-requisitos/      Visión, personas, requisitos funcionales y no funcionales,
+│                       supuestos, fuentes y recorte del Release 1 (demo)
+├── 02-diseno/          User flow, sistema de diseño, contraste y modo de barrido
+└── 03-arquitectura/    ADR, modelo C4, UML e implementación (D1 a D10)
 ```
 
 Empieza por [docs/01-requisitos/README.md](docs/01-requisitos/README.md). Las tablas CSV y el catálogo en Excel se mantienen fuera de la repo.
