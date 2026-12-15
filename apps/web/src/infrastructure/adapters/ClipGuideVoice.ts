@@ -27,6 +27,8 @@ export class ClipGuideVoice implements GuideVoicePort {
   private sol: 'desconocido' | 'disponible' | 'caida';
   private readonly loads = new Map<string, Promise<string | null>>();
   private queue: Promise<unknown> = Promise.resolve();
+  private cut: Promise<void> = Promise.resolve();
+  private cutNow: () => void = () => undefined;
 
   /** `TtsPort` de la app: voz del navegador que respeta las frases de la guía. */
   readonly free: TtsPort;
@@ -148,6 +150,7 @@ export class ClipGuideVoice implements GuideVoicePort {
   async say(id: string, text: string): Promise<void> {
     this.stop();
     const mine = ++this.run;
+    this.cut = new Promise<void>((r) => { this.cutNow = r; });
     this.guideBusy = true;
     try {
       const clips = await this.available();
@@ -161,7 +164,8 @@ export class ClipGuideVoice implements GuideVoicePort {
         if (url && (await this.play(url, mine, 'sol', id, text))) return;
         if (mine !== this.run) return;
       }
-      await this.speakBrowser(text, id);
+      // stop() corta la espera aunque el navegador no avise que calló (Safari, Chrome sin voces).
+      await Promise.race([this.speakBrowser(text, id), this.cut]);
     } finally {
       if (mine === this.run) this.release();
     }
@@ -201,6 +205,7 @@ export class ClipGuideVoice implements GuideVoicePort {
   }
 
   stop(): void {
+    this.cutNow();
     this.run++;
     this.guideBusy = false;
     if (this.current) {

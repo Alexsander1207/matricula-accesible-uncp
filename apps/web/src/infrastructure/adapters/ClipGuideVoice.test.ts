@@ -97,4 +97,14 @@ describe('canal único de voz', () => {
     for (let i = 0; i < 10; i++) await flush();
     expect(llamadas).toBe(4);
   });
+
+  it('callar la guía la termina aunque el navegador no avise', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('{"clips":[]}')));
+    const silent: TtsPort = { available: () => true, speak: () => undefined, say: () => new Promise(() => undefined), stop: () => undefined };
+    const voice = new ClipGuideVoice(silent, '/voz/', null);
+    const guide = voice.say('elegir-intro', 'Presentación larga');
+    await flush();
+    voice.stop();
+    await expect(guide).resolves.toBeUndefined();
+  });
 });
