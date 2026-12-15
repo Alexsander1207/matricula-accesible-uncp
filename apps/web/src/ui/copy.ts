@@ -3,6 +3,13 @@ export const copy = {
   appName: 'Matrícula UNCP',
   appSub: 'Portal del Estudiante',
   skipLink: 'Saltar al contenido',
+  /** Fechas del calendario académico 2027-I que se muestran en el inicio. */
+  keyDates: [
+    { day: '15', month: 'mar', title: 'Inicio de matrícula', sub: 'Ya puedes elegir cursos', hue: 5 },
+    { day: '19', month: 'mar', title: 'Cierre de matrícula', sub: 'Hasta las 23:59', hue: 3 },
+    { day: '22', month: 'mar', title: 'Inicio de clases', sub: 'Semana 1 del ciclo', hue: 2 },
+    { day: '29', month: 'mar', title: 'Rectificación', sub: 'Cambios de sección', hue: 6 },
+  ],
   nav: { home: 'Inicio', courses: 'Cursos', plan: 'Mi plan', settings: 'Ajustes', signOut: 'Cerrar sesión', label: 'Principal' },
   footerHint: '¿Usas un pulsador? Pulsa Espacio 3 veces para activar el modo de barrido.',
   login: {
