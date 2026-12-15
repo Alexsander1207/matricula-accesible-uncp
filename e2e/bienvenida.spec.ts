@@ -36,14 +36,13 @@ test.describe('primera visita', () => {
 });
 
 test('Subir y Bajar mueven la página y avisan en los extremos', async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 1280, height: 600 });
   await ingresar(page);
   await page.goto('/cursos');
-  await page.evaluate(() => {
-    const key = 'uncp-matricula:v1:settings';
-    const saved = JSON.parse(localStorage.getItem(key) ?? '{}');
-    localStorage.setItem(key, JSON.stringify({ ...saved, schemaVersion: 1, scanEnabled: true, reduceMotion: true }));
-  });
-  await page.reload();
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  // Enciende el barrido como lo haría un pulsador: 3 Espacios y «Sí, activar».
+  for (let i = 0; i < 3; i++) await page.keyboard.press('Space');
+  await page.getByRole('button', { name: 'Sí, activar' }).click();
   const grupo = page.getByRole('group', { name: 'Desplazar la página' });
   await expect(grupo).toBeVisible();
   const bajar = grupo.getByRole('button', { name: 'Bajar' });
