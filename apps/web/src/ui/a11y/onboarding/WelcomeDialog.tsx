@@ -20,8 +20,12 @@ const OPTIONS: { id: Choice; frase: FraseId; name: string; sub: string; Icon: ty
   { id: 'teclado', frase: 'opcion-teclado', name: t.usual, sub: t.usualSub, Icon: Keyboard },
 ];
 
+/** Tiempo mínimo que cada opción queda resaltada, aunque la voz termine antes o no haya voz. */
+const MIN_DWELL_MS = 3500;
 /** Pausa tras leer cada opción, para dar tiempo a elegirla. */
 const PAUSE_MS = 1500;
+/** Si se elige justo después de que el resaltado avanzó, se toma la opción anterior. */
+const GRACE_MS = 700;
 /** Teclas que no eligen: salir o modificadores. */
 const IGNORED_KEYS = new Set(['Escape', 'Shift', 'Control', 'Alt', 'Meta', 'CapsLock']);
 
@@ -47,6 +51,8 @@ export function WelcomeDialog() {
   const [manual, setManual] = useState(false);
   const optionRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const highlightRef = useRef(0);
+  /** Opción resaltada antes de la actual y cuándo avanzó el recorrido automático. */
+  const lastMove = useRef({ prev: 0, at: 0 });
   const chosen = useRef(false);
   const readyAt = useRef(0);
   /** El toque que pasó la pantalla de inicio no debe elegir la opción que quede debajo. */
@@ -76,6 +82,9 @@ export function WelcomeDialog() {
     services().guideVoice.unlock();
     setStep('elegir');
   };
+
+  /** Opción que la persona quiso elegir con una tecla, un toque o el pulsador. */
+  const intended = () => (Date.now() - lastMove.current.at < GRACE_MS ? lastMove.current.prev : highlightRef.current);
 
   const choose = (id: Choice) => {
     if (chosen.current) return;
@@ -109,15 +118,16 @@ export function WelcomeDialog() {
       await speakLine('elegir-intro');
       // Con el barrido ya encendido (bienvenida abierta de nuevo), el motor hace el recorrido.
       for (let i = 0; alive && !useSettingsStore.getState().scanEnabled; i = (i + 1) % OPTIONS.length) {
+        lastMove.current = { prev: highlightRef.current, at: Date.now() };
         mark(i);
-        await speakLine(OPTIONS[i]!.frase);
+        await Promise.all([speakLine(OPTIONS[i]!.frase), wait(MIN_DWELL_MS)]);
         if (!alive) return;
         await wait(PAUSE_MS);
       }
     };
     void run();
     // Un pulsador externo elige la opción resaltada.
-    const onSwitch = () => choose(OPTIONS[highlightRef.current]!.id);
+    const onSwitch = () => choose(OPTIONS[intended()]!.id);
     window.addEventListener('scan:switch', onSwitch);
     return () => {
       alive = false;
@@ -173,8 +183,9 @@ export function WelcomeDialog() {
     if (IGNORED_KEYS.has(e.key) || e.repeat) return;
     // Cualquier otra tecla elige la opción con el foco (o la resaltada).
     e.preventDefault();
+    // Quien navega a su ritmo elige la opción con el foco; si no, la que la voz está leyendo.
     const focused = optionRefs.current.findIndex((el) => el === document.activeElement);
-    choose(OPTIONS[focused >= 0 ? focused : highlightRef.current]!.id);
+    choose(OPTIONS[manual && focused >= 0 ? focused : intended()]!.id);
   };
 
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
@@ -186,7 +197,7 @@ export function WelcomeDialog() {
     // Un toque fuera de las opciones elige la resaltada; sobre una opción, elige esa.
     if (step !== 'elegir' || Date.now() < readyAt.current) return;
     if ((e.target as HTMLElement).closest('[data-opcion]')) return;
-    choose(OPTIONS[highlightRef.current]!.id);
+    choose(OPTIONS[intended()]!.id);
   };
 
   const practicing = step === 'practica-gesto' || step === 'practica-pulsador';
