@@ -24,10 +24,13 @@ test.describe('primera visita', () => {
     // Mientras la voz se presenta no hay opción resaltada; una tecla salta la presentación.
     await expect(dialogo.locator('[data-resaltado]')).toHaveCount(0);
     await page.keyboard.press('x');
-    // La primera opción queda resaltada y con el foco mientras la voz la lee.
-    const sinManos = dialogo.getByRole('button', { name: /Sin manos, con la cámara/ });
-    await expect(sinManos).toHaveAttribute('data-resaltado', '');
-    await expect(sinManos).toBeFocused();
+    // La primera opción es la cabeza (ADR-24): queda resaltada y con el foco mientras la voz la lee.
+    const cabeza = dialogo.getByRole('button', { name: /Con la cabeza/ });
+    await expect(cabeza).toHaveAttribute('data-resaltado', '');
+    await expect(cabeza).toBeFocused();
+    // Solo dos opciones: el gesto (ADR-22, pospuesto) y el pulsador ya no se ofrecen aquí.
+    await expect(dialogo.locator('[data-opcion]')).toHaveCount(2);
+    await expect(dialogo.getByRole('button', { name: /Sin manos|pulsador/ })).toHaveCount(0);
     await auditar(page, testInfo, 'bienvenida');
     await dialogo.getByRole('button', { name: /Con teclado, ratón/ }).click();
     await expect(dialogo).toBeHidden();
@@ -39,26 +42,18 @@ test.describe('primera visita', () => {
     await expect(page.getByRole('dialog', { name: '¿Cómo quieres usar la matrícula?' })).toBeVisible();
   });
 
-  test('cualquier tecla elige la opción resaltada: «sin manos» abre la calibración', async ({ page }) => {
+  test('cualquier tecla elige la opción resaltada: «con la cabeza» abre la calibración del puntero', async ({ page }) => {
     await page.goto('/ingreso');
     await page.keyboard.press('Enter');
     await page.keyboard.press('x'); // salta la presentación
-    await expect(page.getByRole('button', { name: /Sin manos, con la cámara/ })).toHaveAttribute('data-resaltado', '');
+    await expect(page.getByRole('button', { name: /Con la cabeza/ })).toHaveAttribute('data-resaltado', '');
     await page.keyboard.press('x');
-    await expect(page.getByRole('dialog', { name: /gesto/i })).toBeVisible();
-  });
-
-  test('«pulsador» enciende el barrido, practica con «Entendido» y deja Subir y Bajar', async ({ page }, testInfo) => {
-    await page.goto('/ingreso');
-    await page.keyboard.press('Enter');
-    await page.getByRole('button', { name: /Con un pulsador/ }).click();
-    const practica = page.getByRole('dialog', { name: 'Así se usa' });
-    await expect(practica).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Salir del modo barrido' })).toBeVisible();
-    await auditar(page, testInfo, 'bienvenida-practica');
-    await practica.getByRole('button', { name: 'Entendido' }).click();
-    await expect(practica).toBeHidden();
-    await expect(page.getByRole('group', { name: 'Desplazar la página' })).toBeVisible();
+    const calibrar = page.getByRole('dialog', { name: 'Calibrar el puntero' });
+    await expect(calibrar).toBeVisible();
+    // Sin manos no hay que pulsar «Empezar»: arranca sola. Volver lleva a las opciones.
+    await expect(calibrar.getByRole('button', { name: 'Empezar' })).toHaveCount(0);
+    await calibrar.getByRole('button', { name: 'Volver a las opciones' }).click();
+    await expect(page.getByRole('dialog', { name: '¿Cómo quieres usar la matrícula?' })).toBeVisible();
   });
 });
 

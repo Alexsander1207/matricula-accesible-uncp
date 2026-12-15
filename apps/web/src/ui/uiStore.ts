@@ -21,10 +21,16 @@ interface UiState {
   /** Diálogo de calibración del puntero con la cabeza (ADR-24). */
   pointerCalibrating: boolean;
   setPointerCalibrating: (open: boolean) => void;
+  /** Puntero en pausa (ADR-24): no pulsa nada salvo «Seguir», para descansar sin manos. */
+  pointerPaused: boolean;
+  setPointerPaused: (paused: boolean) => void;
+  /** Mientras se vuelve a fijar el centro del puntero, no se pulsa nada. */
+  pointerRecentering: boolean;
+  setPointerRecentering: (on: boolean) => void;
   /** Último motivo por el que la cámara no quedó lista (se muestra en Ajustes). */
   /**
    * Bienvenida de la primera visita por fases (ADR-25): pantalla de inicio, opciones leídas,
-   * calibración del gesto y práctica «Así se usa». `null` cuando no está en curso.
+   * calibración del puntero con la cabeza y práctica «Así se usa». `null` cuando no está en curso.
    */
   welcomeStep: WelcomeStep | null;
   setWelcomeStep: (step: WelcomeStep | null) => void;
@@ -34,7 +40,7 @@ interface UiState {
   setGestureError: (error: FaceSourceError | null) => void;
 }
 
-export type WelcomeStep = 'inicio' | 'elegir' | 'calibrando' | 'practica-gesto' | 'practica-pulsador';
+export type WelcomeStep = 'inicio' | 'elegir' | 'calibrando' | 'calibrando-cabeza' | 'practica-cabeza' | 'practica-gesto' | 'practica-pulsador';
 
 let seq = 0;
 
@@ -50,6 +56,10 @@ export const useUiStore = create<UiState>((set) => ({
   setCalibrating: (calibrating) => set(calibrating ? { calibrating, gestureError: null } : { calibrating }),
   pointerCalibrating: false,
   setPointerCalibrating: (pointerCalibrating) => set(pointerCalibrating ? { pointerCalibrating, gestureError: null } : { pointerCalibrating }),
+  pointerPaused: false,
+  setPointerPaused: (pointerPaused) => set({ pointerPaused }),
+  pointerRecentering: false,
+  setPointerRecentering: (pointerRecentering) => set({ pointerRecentering }),
   welcomeStep: null,
   setWelcomeStep: (welcomeStep) => set({ welcomeStep }),
   setWelcomeOpen: (open) => set({ welcomeStep: open ? 'elegir' : null }),

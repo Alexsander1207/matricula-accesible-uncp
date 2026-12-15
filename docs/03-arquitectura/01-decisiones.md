@@ -233,6 +233,8 @@ Convenciones: Conventional Commits (en español), ramas `feat/…`, ADRs en `doc
 **Motivan.** RF-DEM-02, 05, 06; instrucción de alex.
 
 ## ADR-22 · Pulsador por gesto de cámara
+**Estado: pospuesto, fuera del Release 1 (2026-12-15, 11:55 p. m.).** alex probó con su cámara y decidió: «esencialmente que sea con el puntero… los gestos los podemos quitar». El puntero con la cabeza (ADR-24) cubre el uso sin manos con menos pasos y sin entrenar un gesto. El código del gesto queda en el repositorio (no se borra), pero no se ofrece en la bienvenida ni en Ajustes. Lo que sigue es la decisión original, como referencia.
+
 **Contexto.** alex (2026-12-15) observó que el barrido con Espacio no basta para P1 y P2: una persona con cuadriplejia muchas veces no puede pulsar ninguna tecla. Pidió llevar a la matrícula lo mejor de **Voz Propia** (su web de comunicación con gestos, https://accesibilidad-cuadriplejia.vercel.app/), que reconoce un gesto aprendido de cada persona con la cámara. La visión (§7) y **RF-VOZ-11** dejaban fuera la cámara por cuatro riesgos: luz, fatiga, privacidad biométrica y rendimiento.
 **Decisión.** Añadir un **pulsador por gesto** como otra entrada del barrido, no como puntero. Un gesto voluntario de la cara (abrir la boca, levantar las cejas, fruncir los labios…) equivale a pulsar Espacio; el resto de la app no cambia.
 - **Modelo:** MediaPipe Face Landmarker (`@mediapipe/tasks-vision` 1.3.0, el mismo de Voz Propia), en el navegador, con CPU. Da 52 señales faciales (0 a 1) por cuadro.
@@ -274,6 +276,16 @@ Convenciones: Conventional Commits (en español), ramas `feat/…`, ADRs en `doc
 **Consecuencias.** RF-VOZ-11 pasa a Should en R1 y RF-BAR-32 sube a R1. Es la pieza con más riesgo de la noche: hora límite 3:00 a. m. (alex); si no está estable se presenta gesto y voz, y el puntero queda «en pruebas» en el informe.
 **Motivan.** P2, RF-VOZ-11, RF-BAR-32, RF-AJU-18, RNF-SEG-07; instrucción de alex.
 
+**Actualización (2026-12-15, 11:55 p. m.): el puntero es el modo principal.** alex probó todo: «esencialmente que sea con el puntero… mueves tu cámara, detecta tu cara, puedes mover a cualquier lado y pulsas… dale más funcionalidades». El gesto sale del Release (ADR-22) y el barrido con Espacio deja de ofrecerse como modo principal (sigue en Ajustes; el teclado funciona siempre, WCAG 2.1.1). RF-VOZ-11 pasa a **Must**.
+- **Primera opción de la bienvenida:** «Con la cabeza, sin usar las manos». Si la persona no elige nada en una vuelta, se empieza con la cabeza (quien no usa las manos no puede elegir).
+- **Calibración sin tocar nada desde la bienvenida:** arranca sola; la voz explica el permiso de cámara mientras el navegador lo pide, pide mirar al centro, guarda sola y pasa a la práctica. Si no ve la cara lo dice y reintenta (hasta 3 veces); después quedan los botones para quien acompaña. «Volver a las opciones» regresa a la bienvenida.
+- **Práctica real:** «Así se usa» en tres frases (mover, quedarse quieto, Subir/Bajar y Pausar) y llevar el puntero a un «Entendido» grande. Solo al pulsarlo entra al ingreso.
+- **Controles sin manos** (`PointerControls`, abajo a la derecha, 72 px): **Pausar/Seguir** (en pausa el puntero no pulsa nada salvo «Seguir», para descansar o conversar) y **Centrar** (vuelve a fijar el centro en 2 s si la persona cambió de postura; si no ve la cara, deja el centro como estaba). El estado de pausa se lee en cada cuadro, así tras pulsar «Pausar» hay que salir del botón y volver para «Seguir».
+- **Seguridad del uso:** «Apagar puntero» (`data-pointer-skip`) no se pulsa por permanencia: un descuido dejaría a la persona sin forma de volver; lo apaga quien acompaña con el ratón o el teclado.
+- **El punto se ve sobre los diálogos:** el puntero va en la capa superior del navegador (`popover="manual"`) y sube de nuevo cada vez que se abre un diálogo (`showModal`). Antes quedaba tapado dentro de la bienvenida y de cualquier diálogo.
+- **Permanencia:** se mantiene 1,2 s con el anillo visible (alex lo aprobó así en su prueba).
+**Consecuencias.** Componente nuevo `PointerControls` (UI, `ui/a11y/camera`), estados `pointerPaused` y `pointerRecentering` en el estado de interfaz, `HeadCalibrationDialog` con modo automático desde la bienvenida. Sin cambios en el dominio ni en los puertos.
+
 ## ADR-25 · Bienvenida, arranque sin manos y desplazamiento
 **Contexto.** alex (2026-12-15, 10 p. m.) probó con su cámara: el puntero con la cabeza funciona. Pero una persona nueva no sabe cómo empezar, porque la cámara viene apagada y para calibrarla hay que entrar a Ajustes. Además, sin manos no había forma de subir o bajar la página.
 **Decisión.**
@@ -304,6 +316,8 @@ Convenciones: Conventional Commits (en español), ramas `feat/…`, ADRs en `doc
 - **Sol se decide una vez por visita:** las frases se piden de una en una, en orden, mientras la persona está en la pantalla de inicio (pedidas todas a la vez, Sol respondía «ocupado» con 429 y la visita caía a la voz del navegador). La función reintenta dos veces si Sol está ocupado y la app reintenta la frase hasta 8 s. Solo si Sol no responde en ese tiempo, o no está configurado, toda la visita sigue con la voz del navegador (no se alternan).
 - **La presentación va primero:** en la pantalla de elegir no hay opción resaltada hasta que termina la presentación; una tecla, el gesto o un toque la saltan y empieza el resaltado. El resaltado de la bienvenida avanza solo cuando termina la frase actual, y se detiene si la persona usa flechas o Tab. El motor de barrido recibe `hold`: mientras la guía habla (por ejemplo en «Así se usa») no avanza ni cuenta vueltas, así no se pausa solo antes de que termine la explicación.
 - **Tiempo para la práctica:** la pausa por inactividad (RF-BAR-22, 3 vueltas) exige además al menos 8 pasos. Con una sola opción, como «Entendido» en la práctica, 3 vueltas eran solo 6 s a 2 s por paso; ahora la persona tiene 16 s para pulsar antes de que el barrido se pause.
+- **Lo que lee el barrido también con Sol (11:50 p. m.):** alex oyó «Subir» y «Bajar» con la voz del navegador. Las etiquetas del barrido, la cámara y el desplazamiento son textos que cambian, así que la función acepta además textos cortos (`/api/voz?t=`): máximo 80 caracteres y solo letras, números y puntuación común; mismas protecciones (mismo sitio, límite por IP, caché). Si Sol funciona pero una frase no llega a tiempo (3 s), se calla en vez de cambiar de voz; la voz del navegador solo se usa si Sol se cayó. La clave sigue solo en `SOL_API_KEY`; conviene rotarla después de la exposición.
+- **Bienvenida con dos opciones y pantalla de inicio (11:55 p. m.):** la bienvenida ofrece la cabeza (primera) y teclado/ratón (ADR-24, actualización). La pantalla de inicio escucha teclas y toques en toda la ventana, aunque el foco no esté en ella, y la indicación late suave (sin animación con «Reducir animaciones»). Si el navegador ya permite sonar audio sin un toque (equipo donde la página se usó antes), empieza sola.
 - **Verificación sin audio:** cada frase emite el evento `voz:estado` (empieza/termina, fuente, id). Con `?voz=registro` la app muestra un «Registro de voz» con las últimas frases, para comprobar el orden en la URL pública.
 
 ---
@@ -317,7 +331,8 @@ Convenciones: Conventional Commits (en español), ramas `feat/…`, ADRs en `doc
 | ADR-10 Sin backend | Supabase para reserva y auth (adaptador `Supabase*`), aceptando red en la demo |
 | ADR-16 Monorepo pnpm | Una sola app con carpetas y límites por lint |
 | ADR-21 Sin aviso de datos ficticios en la interfaz | Mantener RF-DEM-02 con texto discreto en el pie |
-| ADR-22 Pulsador por gesto con MediaPipe | Solo Espacio y pulsadores físicos (volver a la exclusión de la visión) |
+| ADR-22 Pulsador por gesto con MediaPipe | Pospuesto el 15-dic: queda fuera del Release; volver a ofrecerlo en Ajustes si el puntero no basta |
+| ADR-24 Puntero con la cabeza como modo principal | Volver al barrido con un pulsador físico como modo principal |
 | ADR-23 Guía hablada con la voz del navegador | Esperar a Sol AI (ADR-20) y dejar solo las regiones vivas para el lector de pantalla |
 | ADR-24 Puntero con la cabeza | Solo gesto y barrido; RF-VOZ-11 vuelve a «fuera de alcance» |
 | ADR-25 Bienvenida y botones de desplazamiento | Solo Ajustes para activar la cámara; desplazarse solo con el barrido (que lleva la página al elemento resaltado) |

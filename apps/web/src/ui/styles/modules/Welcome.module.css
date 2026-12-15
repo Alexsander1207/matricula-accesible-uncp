@@ -1,4 +1,4 @@
-/* Bienvenida de la primera visita (ADR-25): tres opciones grandes, texto grande, sin depender del color. */
+/* Bienvenida de la primera visita (ADR-25): opciones grandes, texto grande, sin depender del color. */
 @layer components {
   .dialog { width: min(640px, calc(100vw - 2 * var(--space-4))); padding: var(--space-6); border: 0; border-radius: var(--radius-lg); background: var(--surface); color: var(--text); }
   .dialog::backdrop { background: rgb(0 0 0 / .62); }
@@ -28,4 +28,12 @@
   .how { display: grid; gap: var(--space-3); margin-block: var(--space-4); padding-inline-start: 1.5em; font-size: 1.1875rem; line-height: 1.45; }
   .practice { margin-block: var(--space-4); padding: var(--space-3); border-radius: var(--radius-md); background: var(--surface-alt); font-size: 1.125rem; font-weight: 700; }
   .helper { margin-top: var(--space-4); padding: var(--space-3); border-radius: var(--radius-md); background: var(--surface-alt); font-size: .9375rem; }
+  /* Práctica con la cabeza: «Entendido» grande y centrado, fácil de alcanzar con el puntero. */
+  .practiceTarget { display: grid; justify-items: center; margin-top: var(--space-4); }
+  .bigTarget { min-inline-size: min(320px, 100%); min-block-size: 96px; font-size: 1.5rem; }
+  /* La indicación de inicio late suave para que se note que la página espera un toque. */
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion="reduced"]) .startHint { animation: latido 1.8s ease-in-out infinite; }
+  }
+  @keyframes latido { 50% { opacity: .55; } }
 }

@@ -71,7 +71,7 @@ describe('función /api/voz (voz de Sol en el servidor)', () => {
       ? new Response('', { status: 429, headers: { 'Retry-After': '1' } })
       : new Response(new Uint8Array([1, 2]), { headers: { 'Content-Type': 'audio/mpeg' } })));
     vi.stubGlobal('fetch', fetchMock);
-    const res = await pedir('elegir-intro');
+    const res = await pedir('elegir-opciones');
     expect(res.status).toBe(200);
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });

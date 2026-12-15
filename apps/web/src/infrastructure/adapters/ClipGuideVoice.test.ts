@@ -111,7 +111,7 @@ describe('canal único de voz', () => {
         : new Response(new Uint8Array([1]), { headers: { 'Content-Type': 'audio/mpeg' } });
     }));
     const voice = new ClipGuideVoice(fakeBrowser().tts, '/voz/', '/api/voz');
-    voice.preload(['inicio-hola', 'elegir-intro', 'opcion-sin-manos']);
+    voice.preload(['inicio-hola', 'elegir-opciones', 'opcion-sin-manos']);
     for (let i = 0; i < 20; i++) await flush();
     expect(max).toBe(1);
     expect(llamadas).toBe(3);
@@ -125,7 +125,7 @@ describe('canal único de voz', () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response('{"clips":[]}')));
     const silent: TtsPort = { available: () => true, speak: () => undefined, say: () => new Promise(() => undefined), stop: () => undefined };
     const voice = new ClipGuideVoice(silent, '/voz/', null);
-    const guide = voice.say('elegir-intro', 'Presentación larga');
+    const guide = voice.say('elegir-opciones', 'Presentación larga');
     await flush();
     voice.stop();
     await expect(guide).resolves.toBeUndefined();

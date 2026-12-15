@@ -25,6 +25,8 @@ De los 132 de Release 1, 115 son Must y 17 son Should subidos porque la demo los
 
 **Cambio del 15 de diciembre (alex): entradas sin manos.** Entran 10 requisitos más al Release 1 para que P1 y P2 usen la matrícula de verdad: RF-BAR-39 (gesto de cámara como pulsador), RF-AJU-18 (activar y calibrar), RF-VOZ-11 (puntero con la cabeza), RF-VOZ-02, 07 y 09 (guía hablada con la voz del navegador), RF-BAR-32 (pausa ante el puntero), RF-BAR-33 (parcial: prueba dentro de la calibración), RNF-SEG-07 (imagen solo en el equipo) y RNF-EFI-07 (carga diferida del modelo). Espacio sigue siendo el respaldo. Decisiones en ADR-22, ADR-23 y ADR-24.
 
+**Cambio del 15 de diciembre, 11:55 p. m. (alex):** el modo principal sin manos es el **puntero con la cabeza** (RF-VOZ-11, ahora Must): la cámara sigue la cara, la persona lleva el puntero a un botón y se queda quieta para pulsarlo. El **gesto como pulsador (RF-BAR-39) sale del Release 1** y queda pospuesto. La guía de voz es una sola (Sol), también para lo que se lee del barrido.
+
 ## 3. Recorte por módulo
 | Módulo | Release 1 | Release 2 (backlog) | Posterior |
 |---|---|---|---|
@@ -65,7 +67,7 @@ De los 132 de Release 1, 115 son Must y 17 son Should subidos porque la demo los
 | ≥ 2 ajustes en vivo | RF-AJU-02, RF-AJU-03, RF-AJU-05, RF-AJU-06, RF-AJU-09 |
 | Matrícula de punta a punta | MAT, VAL, CNF (R1) |
 | Modo de barrido con un solo botón | RF-BAR-01 y los 25 restantes de BAR en R1 |
-| Uso sin manos con la cámara y la voz | RF-BAR-39, RF-AJU-18, RF-VOZ-11, RF-VOZ-02, 07, 09, RNF-SEG-07 |
+| Uso sin manos con la cámara y la voz | RF-VOZ-11 (modo principal), RF-AJU-18, RF-AJU-19, RF-VOZ-02, 07, 09, RNF-SEG-07 (RF-BAR-39 pospuesto) |
 
 ## 5. Exclusiones que no son obvias
 | Excluido | Motivo | Costo de excluirlo |

@@ -13,3 +13,9 @@
   .button:hover { background: var(--surface-alt); }
   .button[aria-disabled="true"] { border-color: var(--border); color: var(--text-muted); box-shadow: none; }
 }
+
+/* Controles del puntero con la cabeza (ADR-24): «Pausar/Seguir» y «Centrar», abajo a la derecha. */
+@layer components {
+  .controls { inset-block-start: auto; inset-block-end: var(--space-4); transform: none; }
+  .controls .button[data-active] { background: var(--primary); color: var(--text-on-primary); }
+}

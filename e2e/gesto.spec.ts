@@ -14,21 +14,11 @@ test.use({
 const AJUSTES = 'uncp-matricula:v1:settings';
 
 test.describe('[ADR-22] control con un gesto', () => {
-  test('Ajustes ofrece el gesto y la calibración explica la cámara (axe)', async ({ page }, info) => {
+  test('Ajustes ya no ofrece el gesto: salió del Release (pospuesto)', async ({ page }) => {
     await ingresar(page);
     await page.getByRole('button', { name: 'Ajustes de accesibilidad' }).click();
-    const gesto = page.getByRole('switch', { name: 'Elegir con un gesto de la cara' });
-    await expect(gesto).toHaveAttribute('aria-checked', 'false');
-    await expect(page.getByText('Todavía no hay un gesto calibrado.')).toBeVisible();
-    // Sin gesto calibrado, encender el interruptor abre la calibración.
-    await gesto.click();
-    const calibrar = page.getByRole('dialog', { name: 'Calibrar tu gesto' });
-    await expect(calibrar).toBeVisible();
-    await expect(calibrar.getByText(/se procesa en este equipo/)).toBeVisible();
-    await auditar(page, info, 'calibracion');
-    await calibrar.getByRole('button', { name: 'Cancelar' }).click();
-    await expect(calibrar).toBeHidden();
-    await expect(gesto).toHaveAttribute('aria-checked', 'false');
+    await expect(page.getByRole('switch', { name: 'Mover el puntero con la cabeza' })).toBeVisible();
+    await expect(page.getByRole('switch', { name: 'Elegir con un gesto de la cara' })).toHaveCount(0);
   });
 
   test('una pulsación externa enciende el barrido y luego elige, igual que Espacio', async ({ page }) => {
@@ -118,7 +108,14 @@ test.describe('[ADR-24] puntero con la cabeza', () => {
     const tarjeta = page.getByRole('complementary', { name: 'Puntero con la cabeza (cámara)' });
     await expect(tarjeta.getByRole('status')).toHaveText(/No veo tu cara|Puntero listo/, { timeout: 30_000 });
     await expect(page.getByText('Barrido activo')).toBeHidden();
+    // Controles sin manos: «Pausar» se vuelve «Seguir» y «Centrar» queda inactivo en pausa.
+    const controles = page.getByRole('group', { name: 'Controles del puntero' });
+    await expect(controles.getByRole('button', { name: 'Centrar' })).toBeVisible();
     await auditar(page, info, 'puntero-activo');
+    await controles.getByRole('button', { name: 'Pausar' }).click();
+    await expect(controles.getByRole('button', { name: 'Seguir' })).toBeVisible();
+    await expect(controles.getByRole('button', { name: 'Centrar' })).toHaveAttribute('aria-disabled', 'true');
+    await controles.getByRole('button', { name: 'Seguir' }).click();
     await tarjeta.getByRole('button', { name: 'Apagar puntero' }).click();
     await expect(tarjeta).toBeHidden();
   });

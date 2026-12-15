@@ -100,7 +100,7 @@ export function CameraLayer() {
           </div>
         )}
         {pointerOn && (
-          <button type="button" className={btn('secondary', 'compact')} onClick={turnOffPointer}>{copy.pointer.turnOff}</button>
+          <button type="button" className={btn('secondary', 'compact')} data-pointer-skip="" onClick={turnOffPointer}>{copy.pointer.turnOff}</button>
         )}
       </div>
     </aside>

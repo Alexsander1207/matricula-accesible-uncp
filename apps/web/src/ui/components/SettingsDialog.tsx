@@ -51,51 +51,6 @@ function DemoReset() {
   );
 }
 
-/**
- * Control con un gesto de cámara (ADR-22): apagado por defecto. Encenderlo sin gesto calibrado
- * abre la calibración; con gesto, enciende la cámara y el barrido. Si la cámara falla, el
- * motivo queda aquí y Espacio sigue funcionando.
- */
-function GestureSettings() {
-  const enabled = useSettingsStore((st) => st.gestureEnabled);
-  const profile = useSettingsStore((st) => st.gestureProfile);
-  const update = useSettingsStore((st) => st.update);
-  const error = useUiStore((st) => st.gestureError);
-  const setGestureError = useUiStore((st) => st.setGestureError);
-  const setCalibrating = useUiStore((st) => st.setCalibrating);
-  const t = copy.gesture;
-
-  const toggle = () => {
-    if (enabled) {
-      update({ gestureEnabled: false });
-      announce('Control con gesto apagado. La cámara se apagó.');
-    } else if (!profile) {
-      setCalibrating(true);
-    } else {
-      setGestureError(null);
-      update({ gestureEnabled: true, scanEnabled: true });
-      announce(`Control con gesto encendido: ${profile.movement}. El barrido está activo.`);
-    }
-  };
-
-  return (
-    <div className={s.group} data-scan-group="aj-gesto" data-scan-label={t.section}>
-      <div className={s.switchRow}>
-        <span id="gesto-l" style={{ fontWeight: 800 }}>{t.toggle}</span>
-        <button type="button" role="switch" className={s.switch} aria-checked={enabled} aria-labelledby="gesto-l" aria-describedby="gesto-d" onClick={toggle} />
-      </div>
-      <p className={s.optionSub} id="gesto-d">{t.intro} {t.privacy}</p>
-      <p style={{ marginTop: 8, fontWeight: 700 }}>
-        {profile ? <>{t.yours}: {profile.movement}</> : t.none}
-      </p>
-      {error && <p role="alert" className={g.error}>{t.errors[error]}</p>}
-      <button type="button" className={btn('secondary', 'compact')} style={{ marginTop: 12 }} onClick={() => setCalibrating(true)}>
-        <Camera aria-hidden="true" size={18} />{profile ? t.recalibrate : t.calibrate}
-      </button>
-    </div>
-  );
-}
-
 const GAINS = ['baja', 'media', 'alta'] as const;
 
 /**
@@ -107,6 +62,7 @@ function PointerSettings() {
   const profile = useSettingsStore((st) => st.pointerProfile);
   const gain = useSettingsStore((st) => st.pointerGain);
   const update = useSettingsStore((st) => st.update);
+  const error = useUiStore((st) => st.gestureError);
   const setGestureError = useUiStore((st) => st.setGestureError);
   const setOpen = useUiStore((st) => st.setPointerCalibrating);
   const t = copy.pointer;
@@ -132,6 +88,7 @@ function PointerSettings() {
       </div>
       <p className={s.optionSub} id="puntero-d">{t.intro}</p>
       <p style={{ marginTop: 8, fontWeight: 700 }}>{profile ? t.ready : t.none}</p>
+      {error && <p role="alert" className={g.error}>{copy.gesture.errors[error]}</p>}
       <fieldset style={{ marginTop: 12, border: 0, padding: 0 }}>
         <legend style={{ fontWeight: 700 }}>{t.gain}</legend>
         <div className={s.segmented}>
@@ -225,6 +182,9 @@ export function SettingsDialog({ open, onClose }: { open: boolean; onClose: () =
         </div>
       </div>
 
+      {/* El puntero con la cabeza es el modo principal sin manos (ADR-24): va antes que el barrido. */}
+      <PointerSettings />
+
       <div className={s.group} data-scan-group="aj-barrido" data-scan-label="Modo de barrido">
         <div className={s.switchRow}>
           <span id="barrido-l" style={{ fontWeight: 800 }}>{t.scan}</span>
@@ -250,8 +210,7 @@ export function SettingsDialog({ open, onClose }: { open: boolean; onClose: () =
         </div>
       </div>
 
-      <GestureSettings />
-      <PointerSettings />
+      {/* El gesto como pulsador salió del Release (ADR-22, pospuesto): no se ofrece aquí. */}
       <VoiceSettings />
 
       {services().demo.isPresenterMode() && <DemoReset />}

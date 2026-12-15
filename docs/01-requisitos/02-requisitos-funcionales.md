@@ -32,6 +32,8 @@ Formato: ISO/IEC/IEEE 29148 (requisito = «El sistema deberá…», atómico, ve
 
 **Cambio del 15 de diciembre de 2026 (pedido de alex):** entran al Release 1 las entradas sin manos tomadas de Voz Propia. Se agregan RF-BAR-39 y RF-AJU-18; RF-VOZ-11 pasa de Won't a Should; RF-VOZ-02, 07 y 09 pasan al Release 1 con la voz del navegador; RF-BAR-32 y RF-BAR-33 (parcial) pasan al Release 1. El número 39 se usa porque RF-BAR-37 y 38 ya existen en el catálogo completo (Excel). Decisiones en ADR-22, ADR-23 y ADR-24.
 
+**Cambio del 15 de diciembre de 2026, 11:55 p. m. (alex):** el puntero con la cabeza (RF-VOZ-11) pasa a Must y es el modo principal sin manos: primera opción de la bienvenida, calibración y práctica sin tocar nada, y controles «Pausar/Seguir» y «Centrar» pulsables con la cabeza. El gesto como pulsador (RF-BAR-39) sale del Release 1 (Could, pospuesto): no se ofrece en la bienvenida ni en Ajustes. El barrido con Espacio sigue en Ajustes y el teclado funciona siempre (WCAG 2.1.1), pero no se ofrecen como modo destacado. Decisión en ADR-24 (actualización) y ADR-22 (estado).
+
 <a id="aut"></a>
 ## AUT · Autenticación accesible
 
@@ -2148,7 +2150,7 @@ Barrido automático de un solo botón dentro de la web: grupos, resaltado, selec
 | [RF-BAR-34](#rf-bar-34) | Barrido con dos pulsadores | Could |
 | [RF-BAR-35](#rf-bar-35) | Señal sonora de avance | Could |
 | [RF-BAR-36](#rf-bar-36) | Presets de velocidad | Should |
-| [RF-BAR-39](#rf-bar-39) | Pulsador por gesto de cámara | Should |
+| [RF-BAR-39](#rf-bar-39) | Pulsador por gesto de cámara | Could (pospuesto, fuera del Release 1) |
 
 <a id="rf-bar-01"></a>
 ### RF-BAR-01 · Operación completa con un solo botón
@@ -2952,7 +2954,7 @@ Barrido automático de un solo botón dentro de la web: grupos, resaltado, selec
 | Descripción | El sistema deberá aceptar un gesto de la cara calibrado (por ejemplo abrir la boca o levantar las cejas), detectado con la cámara del equipo, como una pulsación equivalente a la tecla Espacio del barrido. |
 | Módulo | Modo de barrido propio |
 | Tipo | Funcional |
-| Prioridad (MoSCoW) | Should. Entrada real para quien no puede usar un pulsador físico; Espacio sigue como respaldo (alex, 15-dic). |
+| Prioridad (MoSCoW) | Could, pospuesto (alex, 15-dic, 11:55 p. m.): sale del Release 1. El puntero con la cabeza (RF-VOZ-11) cubre el uso sin manos con menos pasos; el código queda en el repositorio sin ofrecerse en la bienvenida ni en Ajustes. Antes: Should. |
 | Actor o perfil | Estudiante P1 (un pulsador con barrido) |
 | Fuente | Voz Propia (proyecto previo de alex); INV §3; ADR-22 |
 | Criterio de aceptación | Con un gesto calibrado y el barrido activo, cada gesto corto (desde 300 ms) produce una sola selección; mantener el gesto 2 s pausa o reanuda la selección por gesto y se avisa; sin rostro a la vista no se dispara nada y se avisa «No veo tu cara»; hablar, parpadear o mirar la pantalla no disparan selecciones. |
@@ -4331,7 +4333,7 @@ MEJORA POSTERIOR, prioridad baja. Solo voz sintética; Sol AI no hace reconocimi
 | [RF-VOZ-08](#rf-voz-08) | Audios en caché | Could |
 | [RF-VOZ-09](#rf-voz-09) | Sin doble lectura con lector de pantalla | Could |
 | [RF-VOZ-10](#rf-voz-10) | Reconocimiento de voz propio | Won't |
-| [RF-VOZ-11](#rf-voz-11) | Puntero facial propio | Should |
+| [RF-VOZ-11](#rf-voz-11) | Puntero facial propio | Must |
 | [RF-VOZ-12](#rf-voz-12) | Volumen y velocidad de la voz | Could |
 
 <a id="rf-voz-01"></a>
@@ -4564,7 +4566,7 @@ MEJORA POSTERIOR, prioridad baja. Solo voz sintética; Sol AI no hace reconocimi
 | Descripción | El sistema deberá permitir mover un puntero en pantalla con la cabeza, usando la cámara del equipo, y pulsar el elemento bajo el puntero al quedarse quieto o con el gesto calibrado. |
 | Módulo | Voz sintética posterior (Sol AI) y exclusiones |
 | Tipo | Funcional |
-| Prioridad (MoSCoW) | Should. Entra el 15-dic por pedido de alex; luz, fatiga, privacidad biométrica y rendimiento (INV riesgo 6) se tratan en ADR-24. |
+| Prioridad (MoSCoW) | Must (alex, 15-dic, 11:55 p. m.): es el modo principal sin manos y la primera opción de la bienvenida. Antes Should; entró el 15-dic por pedido de alex. Luz, fatiga, privacidad biométrica y rendimiento (INV riesgo 6) se tratan en ADR-24. |
 | Actor o perfil | Estudiante (perfiles P1 y P2) |
 | Fuente | INV §(c) riesgo 6 |
 | Criterio de aceptación | Con el puntero activo y calibrado, la persona lleva el puntero a un botón moviendo la cabeza y lo pulsa quedándose quieta 1,2 s (o con su gesto); sin rostro el puntero se detiene y se avisa; el barrido se pausa mientras se usa. |

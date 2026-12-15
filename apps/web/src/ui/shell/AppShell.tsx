@@ -8,6 +8,7 @@ import { GestureCalibrationDialog } from '../a11y/camera/GestureCalibrationDialo
 import { CameraLayer } from '../a11y/camera/CameraLayer';
 import { HeadCalibrationDialog } from '../a11y/camera/HeadCalibrationDialog';
 import { HeadPointerLayer } from '../a11y/camera/HeadPointerLayer';
+import { PointerControls } from '../a11y/camera/PointerControls';
 import { SpokenGuide } from '../a11y/voice/SpokenGuide';
 import { VoiceLog } from '../a11y/voice/VoiceLog';
 import { WelcomeDialog } from '../a11y/onboarding/WelcomeDialog';
@@ -71,6 +72,7 @@ export function AppShell() {
       <SpokenGuide />
       <VoiceLog />
       <ScrollRail />
+      <PointerControls />
       <WelcomeDialog />
       <SettingsDialog open={settingsOpen} onClose={closeSettings} />
       <GestureCalibrationDialog />

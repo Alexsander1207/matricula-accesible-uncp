@@ -6,10 +6,10 @@ ContainerDb(store, "Almacenamiento del navegador", "localStorage, sessionStorage
 Container_Boundary(spa, "Aplicación web (SPA)") {
   Component(shell, "AppShell y ViewLifecycle", "React", "Landmarks, título, foco al h1; emite scan:view")
   Component(views, "Vistas", "React", "Ingreso, Inicio, Cursos, Detalle, Mi plan, Revisión, Comprobante")
-  Component(settingsui, "Panel de ajustes", "React, dialog", "Letra, tema, animaciones, velocidad, modo barrido, gesto, puntero, guía hablada; restablecer datos (presentador)")
+  Component(settingsui, "Panel de ajustes", "React, dialog", "Letra, tema, animaciones, puntero con la cabeza, modo barrido, guía hablada; restablecer datos (presentador)")
   Component(a11y, "Servicios de accesibilidad", "TypeScript", "Announcer, FocusManager, Dialog, SettingsApplier")
   Component(bridge, "Puente del barrido", "Hook React", "useScanEngine; escucha scan:switch")
-  Component(gestureui, "Entradas por cámara", "React", "Tarjeta con vista previa, calibración del gesto y del puntero, HeadPointerLayer (puntero y anillo)")
+  Component(gestureui, "Entradas por cámara", "React", "Puntero con la cabeza (modo principal): HeadPointerLayer (puntero y anillo), calibración, PointerControls (Pausar/Seguir, Centrar), tarjeta con vista previa")
   Component(gesture, "Controlador de cámara", "TS puro", "CameraController; gesto: calibración y antirrebote; puntero: suavizado y permanencia")
   Component(voiceui, "Guía hablada", "React", "SpokenGuide: escucha scan:state y habla lo resaltado")
   Component(engine, "Motor de barrido", "TS puro, packages/scan-engine", "Filtro de teclas, árbol de grupos, máquina de estados, resaltado, planificador")
