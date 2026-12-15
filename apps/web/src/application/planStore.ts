@@ -33,6 +33,7 @@ interface PlanState {
   remove: (courseCode: string) => void;
   credits: () => number;
   confirm: (now?: Date) => Enrollment;
+  clearPlan: () => void;
   reset: () => void;
 }
 
@@ -80,6 +81,10 @@ export const usePlanStore = create<PlanState>((set, get) => {
       set({ enrollments: items, entries: [] });
       persist([]);
       return enrollment;
+    },
+    clearPlan: () => {
+      set({ entries: [] });
+      persist([]);
     },
     reset: () => {
       set({ entries: [], enrollments: [] });
