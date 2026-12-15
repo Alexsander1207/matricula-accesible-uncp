@@ -70,4 +70,31 @@ describe('canal único de voz', () => {
     voice.free.stop();
     expect(b.log).toEqual(['<stop>', 'Muy bien']);
   });
+
+  it('pide las frases de Sol de una en una y un «ocupado» no apaga Sol', async () => {
+    let activos = 0;
+    let max = 0;
+    let llamadas = 0;
+    vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: () => 'blob:x' }));
+    vi.stubGlobal('fetch', vi.fn(async (u: string) => {
+      if (u.endsWith('manifest.json')) return new Response('{"clips":[]}');
+      activos++;
+      max = Math.max(max, activos);
+      await flush();
+      activos--;
+      // La primera respuesta es «Sol ocupado»; las demás traen audio.
+      return ++llamadas === 1
+        ? new Response('', { status: 502 })
+        : new Response(new Uint8Array([1]), { headers: { 'Content-Type': 'audio/mpeg' } });
+    }));
+    const voice = new ClipGuideVoice(fakeBrowser().tts, '/voz/', '/api/voz');
+    voice.preload(['inicio-hola', 'elegir-intro', 'opcion-sin-manos']);
+    for (let i = 0; i < 20; i++) await flush();
+    expect(max).toBe(1);
+    expect(llamadas).toBe(3);
+    // La frase que falló se vuelve a pedir y ahora llega.
+    voice.preload(['inicio-hola']);
+    for (let i = 0; i < 10; i++) await flush();
+    expect(llamadas).toBe(4);
+  });
 });

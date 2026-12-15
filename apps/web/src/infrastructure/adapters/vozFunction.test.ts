@@ -64,6 +64,18 @@ describe('función /api/voz (voz de Sol en el servidor)', () => {
     expect(await res.text()).not.toContain('saldo');
   });
 
+  it('si Sol está ocupado (429), espera y reintenta', async () => {
+    env.SOL_API_KEY = 'clave-de-prueba';
+    let n = 0;
+    const fetchMock = vi.fn(async () => (++n === 1
+      ? new Response('', { status: 429, headers: { 'Retry-After': '1' } })
+      : new Response(new Uint8Array([1, 2]), { headers: { 'Content-Type': 'audio/mpeg' } })));
+    vi.stubGlobal('fetch', fetchMock);
+    const res = await pedir('elegir-intro');
+    expect(res.status).toBe(200);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
   it('limita las solicitudes por persona', async () => {
     env.SOL_API_KEY = 'clave-de-prueba';
     vi.stubGlobal('fetch', vi.fn(async () => new Response(new Uint8Array([1]), { headers: { 'Content-Type': 'audio/mpeg' } })));

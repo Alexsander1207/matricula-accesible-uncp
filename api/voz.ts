@@ -46,17 +46,24 @@ export async function GET(request: Request): Promise<Response> {
   const voz = process.env.SOL_VOICE_ID;
   if (voz) cuerpo.voice_id = voz;
 
-  let sol: Response;
-  try {
-    sol = await fetch(SOL_TTS, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${clave}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify(cuerpo),
-      signal: AbortSignal.timeout(15_000),
-    });
-  } catch {
-    return error(502, 'La voz no respondió.');
+  // Sol responde 429 si recibe varias frases a la vez: se reintenta dos veces con una pausa corta.
+  let sol: Response | undefined;
+  for (let intento = 0; intento < 3; intento++) {
+    try {
+      sol = await fetch(SOL_TTS, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${clave}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify(cuerpo),
+        signal: AbortSignal.timeout(15_000),
+      });
+    } catch {
+      return error(502, 'La voz no respondió.');
+    }
+    if (sol.status !== 429 || intento === 2) break;
+    const espera = Math.min(3, Number(sol.headers.get('retry-after')) || 1) * 1000;
+    await new Promise((r) => setTimeout(r, espera * (intento + 1)));
   }
+  if (!sol) return error(502, 'La voz no respondió.');
 
   const tipo = sol.headers.get('content-type') ?? '';
   if (!sol.ok || !tipo.startsWith('audio/') || !sol.body) {
