@@ -39,3 +39,27 @@ describe('[RF-BAR-03] press(): pulsador externo', () => {
     expect(clicked).toHaveBeenCalledTimes(1);
   });
 });
+
+/** ADR-25: el resaltado no corre por delante de la voz de la guía. */
+describe('hold: el barrido espera mientras la guía habla', () => {
+  it('no avanza mientras hold() es true y sigue cuando pasa a false', async () => {
+    HTMLElement.prototype.scrollIntoView = () => {};
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ width: 10, height: 10 } as DOMRect);
+    document.body.innerHTML = `
+      <main>
+        <div data-scan-group data-scan-label="Uno"><button>a</button></div>
+        <div data-scan-group data-scan-label="Dos"><button>b</button></div>
+      </main>`;
+    let speaking = true;
+    const engine = createScanEngine({ interval: 0.5, reposeMs: 0, announce: () => {}, hold: () => speaking });
+    engine.enable();
+    const first = engine.getState().label;
+    await new Promise((r) => setTimeout(r, 1300));
+    expect(engine.getState().label).toBe(first);
+    speaking = false;
+    await new Promise((r) => setTimeout(r, 650));
+    expect(engine.getState().label).not.toBe(first);
+    engine.destroy();
+    vi.restoreAllMocks();
+  });
+});

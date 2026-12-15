@@ -10,6 +10,8 @@ export interface GuideVoicePort {
   say(id: string, text: string): Promise<void>;
   /** Empieza a descargar estas frases para que suenen sin espera (no necesita un toque). */
   preload(ids: readonly string[]): void;
+  /** true mientras suena (o espera su audio) una frase de la guía. */
+  speaking(): boolean;
   /** Calla lo que esté sonando. */
   stop(): void;
 }

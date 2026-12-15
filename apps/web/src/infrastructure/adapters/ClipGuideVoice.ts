@@ -204,6 +204,10 @@ export class ClipGuideVoice implements GuideVoicePort {
     });
   }
 
+  speaking(): boolean {
+    return this.guideBusy;
+  }
+
   stop(): void {
     this.cutNow();
     this.run++;

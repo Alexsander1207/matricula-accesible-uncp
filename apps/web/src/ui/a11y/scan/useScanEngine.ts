@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createScanEngine, installTripleSpace, type ScanEngine, type ScanState, type TripleSpace } from '@uncp/scan-engine';
+import { services } from '../../../application/container';
 import { useSettingsStore } from '../../../application/stores';
 import { announce } from '../announcer';
 
@@ -32,7 +33,12 @@ export function useScanEngine(): ScanBridge {
   const [askingToEnable, setAsking] = useState(false);
 
   useEffect(() => {
-    const e = createScanEngine({ interval: useSettingsStore.getState().scanInterval, announce });
+    // El resaltado espera a que la guía termine su frase: así nunca corre por delante de la voz (ADR-25).
+    const e = createScanEngine({
+      interval: useSettingsStore.getState().scanInterval,
+      announce,
+      hold: () => services().guideVoice.speaking(),
+    });
     engine.current = e;
     const unsubscribe = e.subscribe((s) => {
       setState(s);

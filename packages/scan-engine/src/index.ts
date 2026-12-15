@@ -27,6 +27,8 @@ export interface ScanEngineOptions {
   interval: number;
   reposeMs?: number;
   maxCycles?: number;
+  /** Mientras devuelva true el resaltado no avanza (p. ej. la guía hablada aún explica, ADR-25). */
+  hold?: () => boolean;
   announce: (message: string, politeness?: 'polite' | 'assertive') => void;
 }
 
@@ -138,7 +140,7 @@ export function createScanEngine(options: ScanEngineOptions): ScanEngine {
   };
 
   const step = () => {
-    if (document.hidden) return;
+    if (document.hidden || options.hold?.()) return;
     const [next, effects] = tick(tree, m, cfg());
     m = next;
     if (effects.some((e) => e.type === 'paused')) options.announce('Barrido en pausa. Pulsa Espacio para continuar.');
