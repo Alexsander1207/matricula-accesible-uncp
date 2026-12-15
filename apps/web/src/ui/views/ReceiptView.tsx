@@ -26,7 +26,7 @@ export function ReceiptView() {
   const heading = useViewLifecycle('Matrícula confirmada');
   if (!enrollment) return <NotFoundView />;
   const plan = resolvePlan(courses, enrollment.entries);
-  const when = new Date(enrollment.confirmedAt).toLocaleString('es-PE', { dateStyle: 'long', timeStyle: 'short' });
+  const when = new Date(enrollment.confirmedAt).toLocaleString('es-PE', { dateStyle: 'long', timeStyle: 'short', timeZone: 'America/Lima' });
   return (
     <div className={rc.wrap}>
       <section className={rc.success} aria-labelledby="confirmada">
