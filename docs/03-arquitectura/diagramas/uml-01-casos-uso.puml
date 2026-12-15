@@ -1,0 +1,43 @@
+@startuml UML_Casos_Uso
+left to right direction
+skinparam packageStyle rectangle
+title Casos de uso del Release 1
+actor "Estudiante\n(P1 pulsador, P2 voz)" as Est
+actor "Presentador\ndel equipo" as Pres
+actor "Reloj del sistema" as Clock
+Est <|-- Pres
+rectangle "Portal de Matrícula Accesible" {
+  usecase "CU-01 Ingresar\n(RF-AUT-01..06, RF-DEM-04)" as CU01
+  usecase "CU-02 Cerrar sesión\n(RF-AUT-08)" as CU02
+  usecase "CU-03 Consultar cursos\nsugeridos y todos\n(RF-CAT-01..03, 10, 11)" as CU03
+  usecase "CU-04 Ver detalle de curso\n(RF-CAT-09)" as CU04
+  usecase "CU-05 Agregar curso al plan\n(RF-MAT-01, 06, RF-BOR-01)" as CU05
+  usecase "CU-06 Validar cruce, cupo\ny duplicado\n(RF-VAL-01, 02, 04, 09)" as CU06
+  usecase "CU-07 Quitar curso y deshacer\n(RF-MAT-02, 03, 11)" as CU07
+  usecase "CU-08 Mantener reserva de cupo\n(RF-MAT-08..10)" as CU08
+  usecase "CU-09 Revisar y confirmar\nmatrícula\n(RF-CNF-01..04, 10, RF-VAL-10)" as CU09
+  usecase "CU-10 Obtener comprobante\n(RF-CNF-06, 07, 12)" as CU10
+  usecase "CU-11 Ajustar accesibilidad\n(RF-AJU-01..12)" as CU11
+  usecase "CU-12 Activar o salir del\nmodo barrido\n(RF-BAR-02, 03, 05, 06)" as CU12
+  usecase "CU-13 Operar con un solo\npulsador (barrido)\n(RF-BAR-01, 07..31, 37)" as CU13
+  usecase "CU-14 Restablecer datos y\ntiempos de demo\n(RF-DEM-05, 06)" as CU14
+}
+Est --> CU01
+Est --> CU02
+Est --> CU03
+Est --> CU04
+Est --> CU05
+Est --> CU07
+Est --> CU08
+Est --> CU09
+Est --> CU11
+Est --> CU12
+Est --> CU13
+Pres --> CU14
+Clock --> CU08
+CU05 ..> CU06 : <<include>>
+CU09 ..> CU06 : <<include>>
+CU09 ..> CU10 : <<include>>
+CU08 ..> CU05 : <<extend>>\n(curso agregado)
+CU11 ..> CU12 : <<extend>>
+@enduml

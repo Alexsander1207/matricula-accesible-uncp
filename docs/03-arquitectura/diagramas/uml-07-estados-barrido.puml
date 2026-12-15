@@ -1,0 +1,39 @@
+@startuml UML_Estados_Barrido
+title Máquina de estados del motor de barrido (spec 02-diseno/03 §4.1; RF-BAR-03, 05..07, 13, 22, 24, 25, 27, 31)
+hide empty description
+[*] --> Apagado
+state Apagado {
+  [*] --> Esperando
+  Esperando --> Contando : PULSA_LIBRE [foco no interactivo] / n=1
+  Contando --> Contando : PULSA_LIBRE [n<2 y dt<=3 s] / n++
+  Contando --> Esperando : OTRA_TECLA o dt>3 s o foco en control / n=0
+}
+state Activo {
+  state Reposo
+  state Barriendo
+  state Pausado
+  state Manual
+  state Suspendido
+  Reposo --> Barriendo : FIN_REPOSO(1 s) / resaltar, programar TICK(T)
+  Barriendo --> Barriendo : TICK [ciclos<3 o raíz urgente] / avanzar
+  Barriendo --> Pausado : TICK [ciclos=3 y raíz no urgente]
+  Barriendo --> Reposo : PULSA [grupo] / entrar
+  Barriendo --> Reposo : PULSA [elemento] / activar, cursor=siguiente
+  Barriendo --> Reposo : PULSA [Volver] / subir
+  Pausado --> Reposo : PULSA / reanudar sin activar
+  Barriendo --> Manual : TECLA_NAV
+  Pausado --> Manual : TECLA_NAV
+  Reposo --> Manual : TECLA_NAV
+  Manual --> Reposo : PULSA_MANUAL / acción nativa
+  Reposo --> Suspendido : OCULTO
+  Barriendo --> Suspendido : OCULTO
+  Pausado --> Suspendido : OCULTO
+  Suspendido --> Reposo : VISIBLE / reconstruir árbol
+}
+Apagado --> Reposo : PULSA_LIBRE [n=2 y dt<=3 s] / abrir diálogo de activación
+Apagado --> Reposo : TOGGLE_ON / construir árbol, cursor=G1
+Activo --> Reposo : CAMBIO_VISTA / reconstruir, cursor=G1
+Activo --> Reposo : DIALOGO_ABIERTO / apilar contexto
+Activo --> Reposo : DIALOGO_CERRADO / desapilar o G1
+Activo --> Apagado : SALIR o TOGGLE_OFF o ESC [sin diálogo] / foco=h1, anunciar
+@enduml

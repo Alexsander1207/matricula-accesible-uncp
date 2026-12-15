@@ -1,0 +1,32 @@
+@startuml UML_Secuencia_Confirmar
+title Secuencia: confirmar matrícula una sola vez (RF-CNF-02, 03, 06, 07, 10, 12, RF-VAL-10, RNF-INT-31)
+autonumber
+actor "Estudiante" as U
+participant "Vista Revisión" as V
+participant "EnrollmentService" as ES
+participant "EnrollmentRules" as DOM
+participant "LocalEnrollmentRepository" as REPO
+participant "Router + ViewLifecycle" as R
+participant "Announcer" as ANN
+V -> V : foco inicial en el h1 «Revisa tu matrícula» (no en Confirmar)
+U -> V : activa «Confirmar matrícula»
+V -> V : deshabilita el botón (aria-disabled), clave = hash(plan)
+V -> ES : confirm(clave)
+ES -> REPO : buscar matrícula con esa clave
+alt ya existe (doble activación < 2 s)
+  REPO --> ES : matrícula previa
+  ES --> V : Ok(matrícula previa) \n(una sola matrícula)
+else nueva
+  ES -> DOM : revalidate(plan, catálogo)
+  alt hay errores
+    DOM --> ES : issues
+    ES --> V : Error(issues) → resumen de errores, foco al resumen (RF-ERR-04)
+  else válido
+    ES -> REPO : add(matrícula con código único)
+    ES --> V : Ok(matrícula)
+  end
+end
+V -> R : navegar a /comprobante/:id
+R -> R : título, foco al h1 del comprobante, scan:view
+R -> ANN : announce("Matrícula registrada. Código …", polite)
+@enduml

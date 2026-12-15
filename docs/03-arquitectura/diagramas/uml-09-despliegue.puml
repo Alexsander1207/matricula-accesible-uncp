@@ -1,0 +1,35 @@
+@startuml UML_Despliegue
+title Diagrama de despliegue (Release 1 y ruta posterior de voz)
+node "Laptop de la demo\n(Windows 10/11)" as laptop {
+  node "Google Chrome (estable)" as chrome {
+    artifact "SPA (index.html, JS, CSS,\nfuentes, JSON semilla)" as spa
+    artifact "Service Worker propio\n(sw.js generado en el build)" as sw
+    database "localStorage /\nsessionStorage" as ls
+  }
+  node "Tecnología de apoyo" as at {
+    component "Pulsador USB → Espacio\n(simulado con teclado)" as sw1
+    component "Windows Voice Access" as va
+  }
+}
+cloud "Vercel" as vercel {
+  node "CDN / Edge" as cdn {
+    artifact "dist/ (vite build)\nvercel.json: rewrites + cabeceras" as dist
+  }
+  node "Vercel Functions (posterior)" as fn {
+    artifact "/api/tts (Node 24)" as tts
+  }
+}
+cloud "GitHub" as gh {
+  artifact "Repo pública\nmatricula-accesible-uncp" as repo
+  node "GitHub Actions" as ci
+}
+cloud "Sol AI (posterior)" as sol
+repo --> ci : push
+repo --> vercel : integración Git\n(producción en main)
+cdn --> chrome : HTTPS
+sw --> spa : precarga y\nsirve sin conexión
+spa --> ls : Web Storage API
+at --> chrome : eventos de teclado / clic
+chrome ..> tts : HTTPS (posterior)
+tts ..> sol : HTTPS + API key (servidor)
+@enduml

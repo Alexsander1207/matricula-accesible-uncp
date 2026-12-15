@@ -15,7 +15,7 @@ Container_Boundary(spa, "Aplicación web (SPA)") {
   Component(domain, "Dominio", "TS puro", "Curso, Sesión, Plan; reglas de cruce, cupo y créditos")
   Component(ports, "Puertos", "Interfaces TS", "Repositorios, SessionGateway, Clock, IdGenerator, TtsPort, DemoEnvironment")
   Component(adapters, "Adaptadores locales", "TS + Zod", "Local*Repository, StorageAdapter, SystemClock, SequentialIdGenerator, NullTts, LocalDemoEnvironment")
-  Component(seed, "Datos semilla", "JSON + Zod", "25 cursos, 3 estudiantes, reglas ficticias")
+  Component(seed, "Datos semilla", "JSON + Zod", "25 cursos, 3 estudiantes y reglas del semestre")
 }
 Rel(shell, views, "Enruta y monta")
 Rel(shell, bridge, "Inicializa")

@@ -6,9 +6,9 @@ Person(est, "Estudiante", "Pulsador, teclado o voz del sistema")
 System_Boundary(b, "Portal de Matrícula Accesible") {
   Container(spa, "Aplicación web (SPA)", "React 19, TypeScript 6, Vite 8, React Router 8, Zustand 5", "Vistas, dominio de matrícula, servicios de accesibilidad y motor de barrido")
   ContainerDb(store, "Almacenamiento del navegador", "localStorage, sessionStorage", "Ajustes, plan, reserva, matrículas y sesión; versionado y validado con Zod")
-  Container(sw, "Service Worker", "Workbox (vite-plugin-pwa 2)", "Precarga recursos: demo sin conexión")
+  Container(sw, "Service Worker", "sw.js propio generado en el build (plugin de Vite)", "Precarga recursos: demo sin conexión")
   Container(cdn, "Sitio estático", "Vercel CDN", "index.html, JS, CSS, fuentes y JSON semilla; reescritura SPA; cabeceras CSP")
-  Container(tts, "Función de voz (posterior)", "Vercel Function, Node 26", "Proxy con clave en servidor y lista blanca de frases")
+  Container(tts, "Función de voz (posterior)", "Vercel Function, Node 24", "Proxy con clave en servidor y lista blanca de frases")
 }
 System_Ext(sol, "Sol AI (posterior)", "Síntesis de voz")
 Rel(est, spa, "Usa", "Chrome en Windows, HTTPS")

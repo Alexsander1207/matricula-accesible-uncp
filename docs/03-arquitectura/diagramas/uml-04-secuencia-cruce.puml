@@ -1,0 +1,38 @@
+@startuml UML_Secuencia_Cruce
+title Secuencia: agregar un curso con cruce de horario usando el barrido (RF-MAT-01, RF-VAL-01, 02, 09, RF-BAR-37, RF-ERR-07)
+autonumber
+actor "Estudiante (P1)" as U
+participant "Motor de barrido" as SE
+participant "Vista Cursos" as V
+participant "planStore" as PS
+participant "PlanService" as SVC
+participant "EnrollmentRules\n(dominio)" as DOM
+participant "LocalPlanRepository" as REPO
+participant "ReservationService" as RES
+participant "Announcer" as ANN
+U -> SE : Espacio (keydown) con cursor en «Agregar Física II»
+SE -> SE : filtro: antirrebote OK, preventDefault\nen keydown y keyup (sin doble acción)
+SE -> V : button.click()
+SE --> RES : scan:activity
+V -> PS : add(codigo, seccion)
+PS -> SVC : add(codigo, seccion)
+SVC -> DOM : canAdd(plan, seccion, catalogo, estudiante)
+DOM -> DOM : cupo > 0, no duplicado,\nsolape de sesiones
+alt hay cruce
+  DOM --> SVC : Error [Cruce: Física II y Cálculo II, MAR 10:00–12:00]
+  SVC --> PS : Result.error(issues)
+  PS --> V : issues
+  V -> V : abre AlertDialog D01 (showModal)\ncon ambos cursos, día y franja
+  V --> SE : scan:dialog-open (raíz = diálogo)
+  V -> ANN : announce("Cruce de horario…", assertive)
+  note right of V : El mensaje no se cierra por tiempo (RF-ERR-07);\nsalida con «Entendido» o Esc (RF-NAV-02)
+else sin cruce
+  DOM --> SVC : Ok(planNuevo)
+  SVC -> REPO : save(planNuevo) \n(autoguardado RF-BOR-01)
+  SVC -> RES : start() o touch()
+  SVC --> PS : Ok(planNuevo)
+  PS --> V : re-render («En tu plan»)
+  V -> ANN : announce("Física II agregado. 3 cursos, 14 créditos", polite)
+  SE -> SE : reposo 1 s; cursor al siguiente elemento (DP-03)
+end
+@enduml

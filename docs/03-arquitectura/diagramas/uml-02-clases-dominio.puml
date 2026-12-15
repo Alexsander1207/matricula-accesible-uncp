@@ -1,0 +1,94 @@
+@startuml UML_Clases_Dominio
+title Modelo de dominio (domain/, TypeScript puro)
+hide empty members
+skinparam classAttributeIconSize 0
+enum Weekday {
+  LUN
+  MAR
+  MIE
+  JUE
+  VIE
+  SAB
+}
+class Student <<entity>> {
+  code: StudentCode
+  fullName: string
+  cycle: number
+  approved: CourseCode[]
+}
+class Course <<entity>> {
+  code: CourseCode
+  name: string
+  credits: number
+  cycle: number
+  prerequisites: CourseCode[]
+}
+class Section <<entity>> {
+  id: SectionId
+  teacher: string
+  capacity: number
+  taken: number
+  + seatsLeft(): number
+}
+class Session <<value>> {
+  day: Weekday
+  start: TimeOfDay
+  end: TimeOfDay
+  room: string
+  + overlaps(o: Session): boolean
+}
+class Plan <<aggregate root>> {
+  studentCode: StudentCode
+  items: PlanItem[]
+  updatedAt: Instant
+  + totalCredits(): number
+  + schedule(): ScheduleEntry[]
+}
+class PlanItem <<value>> {
+  courseCode: CourseCode
+  sectionId: SectionId
+  addedAt: Instant
+}
+class Reservation <<entity>> {
+  studentCode: StudentCode
+  expiresAt: Instant
+  extensions: number
+  status: Activa | Avisada | Vencida | Liberada
+  + remaining(now): Duration
+}
+class Enrollment <<entity>> {
+  id: ReceiptCode
+  studentCode: StudentCode
+  items: PlanItem[]
+  totalCredits: number
+  confirmedAt: Instant
+}
+class ValidationIssue <<value>> {
+  kind: Cruce | SinCupo | Duplicado | Prerrequisito
+  courses: CourseCode[]
+  day?: Weekday
+  range?: [TimeOfDay, TimeOfDay]
+  + message(): string
+}
+class EnrollmentRules <<service>> {
+  + canAdd(plan, section, catalog, student): Result<Plan, ValidationIssue[]>
+  + findConflicts(plan, section, catalog): ValidationIssue[]
+  + revalidate(plan, catalog): ValidationIssue[]
+  + remove(plan, code): Plan
+}
+Course "1" *-- "1..*" Section
+Section "1" *-- "1..*" Session
+Session --> Weekday
+Student "1" -- "0..1" Plan
+Plan "1" *-- "0..*" PlanItem
+PlanItem ..> Section : referencia
+Plan "1" -- "0..1" Reservation
+Student "1" -- "0..*" Enrollment
+EnrollmentRules ..> Plan
+EnrollmentRules ..> ValidationIssue : produce
+note bottom of EnrollmentRules
+  Funciones puras: sin fecha del sistema,
+  sin almacenamiento, sin DOM.
+  RF-VAL-01, 02, 04, 09, 10; RNF-ADE-02..04
+end note
+@enduml

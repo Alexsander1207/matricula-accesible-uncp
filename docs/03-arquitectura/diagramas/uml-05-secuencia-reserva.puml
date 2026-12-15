@@ -1,0 +1,41 @@
+@startuml UML_Secuencia_Reserva
+title Secuencia: reserva con cuenta regresiva, aviso y extensión (RF-MAT-08..11, RF-DEM-06, RNF-INT-26)
+autonumber
+actor "Estudiante" as U
+participant "SystemClock" as C
+participant "ReservationService" as RES
+participant "reservationStore" as RS
+participant "AppShell" as SH
+participant "Motor de barrido" as SE
+participant "LocalReservationRepository" as REPO
+RES -> RES : start(): expiresAt = now + duración\n(30 min; 90 s en modo presentador)
+RES -> REPO : persistir expiresAt
+loop cada 1 s mientras haya reserva
+  C -> RES : tick
+  RES -> RES : restante = expiresAt − now()
+  RES -> RS : restante
+end
+== Sin actividad: restante ≤ 60 s ==
+RES -> RS : estado = Avisada
+RS -> SH : abrir AlertDialog D02 «Tu reserva vence en 1 min»\n(data-scan-urgent, foco en «Mantener mi reserva»)
+SH --> SE : scan:dialog-open (sin pausa automática, DP-07)
+alt el estudiante mantiene
+  U -> SE : Espacio sobre «Mantener mi reserva»
+  SE -> SH : click()
+  SH -> RES : extend()
+  RES -> RES : expiresAt = now + duración; extensions++
+  RES -> REPO : persistir
+  SH --> SE : scan:dialog-close (restaura contexto, DP-08)
+else restante = 0
+  C -> RES : tick
+  RES -> RES : estado = Vencida; liberar cupos (RF-MAT-11)
+  RES -> RS : vencida
+  RS -> SH : reemplazar D02 por «Tu reserva venció»\n[Volver a agregar, Cerrar]
+end
+== Cualquier actividad renueva ==
+SE --> RES : scan:activity / acción de la app
+RES -> RES : touch(): expiresAt = now + duración
+== Pestaña oculta y vuelve ==
+SH -> RES : visibilitychange(visible)
+RES -> RES : recalcular desde el reloj de pared (sin deriva)
+@enduml

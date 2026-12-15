@@ -2,10 +2,11 @@
 
 | Archivo | Contenido |
 |---|---|
-| [06-implementacion.md](06-implementacion.md) | Del C4 al código: qué carpeta implementa cada componente y decisiones técnicas tomadas al programar |
-| [diagramas/](diagramas/) | Fuente PlantUML del modelo C4 (niveles 1, 2, 3 y 3b) |
-| [figuras/](figuras/) | Figuras renderizadas del C4 |
-
-El documento completo de arquitectura (21 ADR, UML, calidad y trazabilidad) está en la entrega del grupo; aquí se guarda lo que el código necesita para revisarse contra el modelo.
+| [01-decisiones.md](01-decisiones.md) | 21 decisiones de arquitectura (ADR) con alternativas y consecuencias |
+| [02-modelo-c4.md](02-modelo-c4.md) | Modelo C4: contexto, contenedores, componentes de la SPA y del motor de barrido |
+| [03-uml.md](03-uml.md) | 9 diagramas UML: casos de uso, clases, secuencias, estados y despliegue |
+| [06-implementacion.md](06-implementacion.md) | Del C4 al código: qué carpeta implementa cada componente y decisiones técnicas tomadas al programar (D1 a D10) |
+| [diagramas/](diagramas/) | Fuente PlantUML del C4 (`c4-*.puml`) y del UML (`uml-*.puml`) |
+| [figuras/](figuras/) | Figuras renderizadas (`C4_*.png`, `UML_*.png`) |
 
 Regenerar figuras: `java -jar plantuml.jar -tpng -o ../figuras diagramas/*.puml` (requiere Graphviz).

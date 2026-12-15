@@ -1,0 +1,240 @@
+---
+name: Decisiones de arquitectura (ADR) del Release 1
+description: 21 ADR con opciones, decisión, consecuencias y trazabilidad; stack con versiones verificadas.
+version: 0.1
+estado: Decidido (etapa 3, por encargo de alex: decidir sin esperar revisión; vetos al final)
+fecha: 2026-12-14
+---
+# 01 · Decisiones de arquitectura (ADR)
+
+**Leyenda.** [V] versión o dato verificado hoy (registro npm, documentación oficial de Vercel). [NV] no verificado: comprobar antes de afirmarlo en el informe. **SUPUESTO**: valor elegido por criterio, sin fuente. Los IDs de requisitos son los del Release 1 (`07-release-1-demo.md`). Roles en vez de nombres: Responsable web, Responsable de diseño inclusivo, Responsable de evaluación WCAG, Responsable de calidad.
+
+> **Cómo se implementó.** Lo que cambió al programar (Node 24 en vez de 26, Service Worker propio en vez de vite-plugin-pwa, puertos extra, etc.) está en [`06-implementacion.md`](06-implementacion.md), decisiones D1 a D10.
+
+## 0. Impulsores de la arquitectura
+Lo que de verdad condiciona el diseño (todo lo demás se resuelve con buenas prácticas):
+
+| # | Impulsor | Requisitos | Consecuencia arquitectónica |
+|---|---|---|---|
+| I-1 | Un motor de barrido que intercepta Espacio **antes** que el navegador y no duplica acciones | RF-BAR-01…38 (25 en R1), RF-BAR-37, RNF-MAN-04 | Módulo independiente, sin framework, con control total del manejo de teclado; nada de librerías de componentes que capturen Espacio |
+| I-2 | Estado vivo entre vistas: plan, reserva con cuenta regresiva, barrido activo, región de estado | RF-MAT-06, 08…10, RF-BAR-24, 25, RNF-INT-18 | Aplicación de una sola página (SPA): una navegación no puede recargar el documento |
+| I-3 | Gestión de foco explícita en cada cambio de vista y diálogo | RF-NAV-10, RF-CNF-03, 12, RF-ERR-04, RF-BAR-27 | Servicio de foco y enrutador con gancho de «vista cambiada» |
+| I-4 | Ajustes en vivo ≤ 300 ms sin perder plan ni foco | RF-AJU-09, OBJ-07 | Temas y escala como atributos en `<html>` + variables CSS; sin recargar ni re-renderizar el árbol |
+| I-5 | Demo en vivo sin depender de red; datos ficticios; nada a terceros | RNF-FIA-04, RNF-SEG-02, RF-DEM-01 | Sin backend en R1; datos empaquetados; funcionamiento sin conexión |
+| I-6 | Evidencia verificable de accesibilidad y trazabilidad a pruebas | RNF-MAN-02, 08, RNF-ADE-02, 03 | Dominio puro testeable, pruebas en Chromium real, axe y contraste en CI |
+
+## Resumen de la stack (Release 1)
+| Capa | Elección | Versión |
+|---|---|---|
+| Entorno de ejecución | Node.js LTS (en `engines`) | 26.x [V: LTS «Lithium» en nodejs.org; Vercel acepta `"node": "26.x"` en `engines`] |
+| Gestor de paquetes | pnpm con *workspaces* | Fijar al crear la repo (`packageManager`) |
+| Lenguaje | TypeScript `strict` | **6.0.x** [V]. No 7.0: `typescript-eslint` 8.76 exige `typescript <6.1.0` [V] |
+| UI | React + React DOM | 19.3.x [V] |
+| Empaquetador | Vite + `@vitejs/plugin-react` | 8.4.x + 6.3.x [V: el plugin exige `vite ^8`] |
+| Enrutador | React Router (modo declarativo/datos, solo cliente) | 8.5.x [V: exige `react >=19.2.7`, Node ≥ 22.22] |
+| Estado | Zustand (+ `persist`) | 5.1.x [V] |
+| Validación de datos | Zod | 4.x [V 4.6.7] |
+| Íconos | lucide-react | 1.x [V 1.91.0] |
+| Sin conexión | vite-plugin-pwa (Workbox) | 2.0.x [V: admite `vite ^8`] |
+| Pruebas unitarias y de componentes | Vitest (+ modo navegador con Playwright) | 5.1.x [V: admite `vite ^8`, Node ≥ 22.12] |
+| E2E y accesibilidad | Playwright Test + @axe-core/playwright | 1.66.x + 4.14.x [V] |
+| Lint | ESLint **9** + typescript-eslint + eslint-plugin-jsx-a11y | 9.39.x [V]. No ESLint 10: `jsx-a11y` 6.10.2 declara `eslint ≤ ^9` [V] |
+| Despliegue | Vercel (Git, previsualización por PR) + GitHub Actions | — |
+
+---
+
+## ADR-01 · Estilo arquitectónico: SPA con núcleo de dominio puro (puertos y adaptadores)
+**Contexto.** I-1…I-6. Equipo pequeño, plazo de curso, necesidad de defender el diseño con C4 y UML.
+**Opciones.**
+| Opción | Pros | Contras |
+|---|---|---|
+| A. Componentes con la lógica dentro (típico de React) | Rápido al inicio | Cruces, créditos y reserva quedan mezclados con la UI: difíciles de probar con 12 casos de borde (RNF-ADE-02) y de trazar |
+| **B. Capas: dominio puro → casos de uso → puertos → adaptadores; UI como cliente** | Dominio probado sin navegador; cambiar almacenamiento local por Supabase o API = otro adaptador; diagramas C4 nivel 3 limpios | Algo más de código y disciplina de dependencias |
+| C. Microfrontends o backend separado | — | Sobredimensionado para 10 pantallas |
+**Decisión.** B. Reglas de dependencia: `domain` no importa nada; `application` importa `domain` y define puertos; `infrastructure` implementa puertos; `ui` usa `application`. El motor de barrido es un paquete aparte (ADR-09). Se hacen cumplir con `no-restricted-imports` de ESLint (o dependency-cruiser) en CI.
+**Consecuencias.** + Testeabilidad (RNF-MAN-08), sustitución de datos (RNF-FLE-02). − Requiere explicar la estructura en el README (RNF-MAN-01).
+**Motivan.** RNF-MAN-04, RNF-MAN-08, RNF-FLE-02, RNF-ADE-02, 03.
+
+## ADR-02 · Framework y modo de renderizado: React + Vite, SPA renderizada en cliente
+**Contexto.** I-2 e I-3 exigen un documento que no se recargue. Todo el portal está detrás del ingreso: no hay SEO ni contenido público que justifique renderizar en servidor.
+| Opción | Pros | Contras para ESTE producto |
+|---|---|---|
+| Astro con islas | HTML estático, JS mínimo, muy bueno para sitios de contenido | Es multipágina por defecto: cada navegación recarga y reinicia el motor de barrido, la cuenta regresiva y las regiones vivas. Mantener estado entre páginas exige su enrutador de cliente con `transition:persist` y estado compartido entre islas: se termina construyendo una SPA con más piezas. La ventaja (poco JS) no aporta en una app 100 % interactiva |
+| Next.js (App Router) | Integración nativa con Vercel, ecosistema | Renderizado en servidor y Server Components sin beneficio aquí; dependencia de servidor y más superficie que puede fallar en vivo; `output: export` lo reduce a una SPA más pesada; más difícil de dejar sin conexión |
+| SvelteKit | Compilado, ligero, buen manejo de estado | Ecosistema de pruebas y lint de accesibilidad más pequeño; menos conocido por quienes documentan |
+| Vue + Vite | Comparable a React | Sin ventaja diferencial; mismo razonamiento |
+| HTML + Web Components sin framework | Control total, cero dependencias | Más código propio para estado, enrutamiento y pruebas de componentes |
+| **React 19 + Vite 8 (SPA, CSR)** | El estado vive mientras dura la sesión; foco y anuncios bajo control; el ecosistema de accesibilidad y pruebas más grande (Testing Library, jsx-a11y, axe); Vite sirve estático en Vercel sin adaptador [V: docs de Vercel] | Hay que resolver a mano lo que el servidor daría: reescritura a `index.html` (ADR-17), foco y título por vista (ADR-13); presupuesto de JS (ADR-18) |
+**Decisión.** React 19 + Vite 8, SPA con división de código por ruta. Sin SSR.
+**Consecuencias.** + I-2 resuelto por construcción. − La primera carga depende de JS (aceptable: demo en Chrome actual, RNF-COM-01).
+**Motivan.** RF-BAR-24, 25, RF-MAT-08…10, RF-NAV-10, RNF-FIA-04, RNF-EFI-02.
+
+## ADR-03 · Lenguaje y tipado: TypeScript 6.0 estricto + Zod en los bordes
+**Opciones.** JavaScript con JSDoc (menos fricción, menos garantías); TypeScript 7.0 (compilador nuevo, más rápido, pero hoy incompatible con `typescript-eslint` [V]); **TypeScript 6.0.x**.
+**Decisión.** TS 6.0.x con `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`. Los datos que entran desde fuera del código (JSON de cursos, `localStorage`) se validan con **Zod 4** y se convierten en tipos del dominio; un dato persistido inválido se descarta y se registra, no rompe la app.
+**Consecuencias.** Revisar TS 7 cuando `typescript-eslint` lo admita (tarea de mantenimiento, no bloquea).
+**Motivan.** RNF-FLE-02, RNF-FIA-02, RNF-ADE-04.
+
+## ADR-04 · Enrutamiento: React Router 8 en cliente con gancho de cambio de vista
+**Opciones.** React Router 8 [V] (estándar de facto, conocido); TanStack Router (tipado de rutas más fuerte, menos conocido); enrutador propio mínimo (10 rutas; control total, pero reinventa historial y carga diferida).
+**Decisión.** React Router 8 en modo SPA (sin su modo *framework*). Un componente `ViewLifecycle` por ruta, tras pintar: (1) fija `document.title` único (RNF-INT-14), (2) mueve el foco al `h1` con `tabindex="-1"` (RF-NAV-10), (3) emite `scan:view` (contrato del barrido §4.2), (4) limpia la región de estado si corresponde. Guardas de ruta: sin sesión → ingreso; plan vacío → no se entra a revisión.
+**Rutas R1.** `/ingreso`, `/inicio`, `/cursos?vista=sugeridos|todos&pagina=n`, `/cursos/:codigo`, `/mi-plan`, `/revision`, `/comprobante/:id`. Ajustes y avisos son diálogos, no rutas.
+**Motivan.** RF-NAV-07, 10, RNF-INT-14, RF-CAT-03, 11.
+
+## ADR-05 · Estilos, tokens y temas
+**Contexto.** `tokens.json` (formato DTCG) ya es la fuente única y `contraste.py` valida 105 parejas. Hay 3 temas, 4 escalas de letra y «Reducir animaciones», que deben cambiar en ≤ 300 ms.
+| Opción | Pros | Contras |
+|---|---|---|
+| Tailwind 4 | Productivo; `@theme` usa variables CSS | Duplica la fuente de verdad (tokens en JSON y en `@theme`); clases largas dificultan revisar estados de foco y barrido; menos legible para quienes documentan |
+| CSS-in-JS (runtime) | Temas dinámicos | Costo de ejecución en cada cambio; choca con CSP estricta (ADR-19) |
+| vanilla-extract | Tipado | Otra herramienta de compilación |
+| **Variables CSS generadas desde `tokens.json` + CSS Modules + `@layer`** | Una sola fuente; cambiar tema = cambiar un atributo (sin re-render); CSS estándar, auditable | Escribir CSS a mano |
+**Decisión.** Generador de tokens (Style Dictionary 5 [V 5.8.0] o el script `make_tokens_css.py` existente portado a TS; elegir uno al crear la repo) → `tokens.css`. Capas: `@layer reset, tokens, base, components, utilities, scan`. La capa `scan` va última para que el resaltado del barrido gane siempre. Ajustes como atributos en `<html>`: `data-theme`, `data-font` (100/125/150/200, escala en `rem`), `data-motion="reduced"` (todas las duraciones a 0; inicial = `prefers-reduced-motion`). Íconos **lucide-react** siempre con texto visible y `aria-hidden="true"` (RF-ERR-06, RNF-INT-20). Tipografía empaquetada localmente (sin CDN de fuentes, ADR-19).
+**Consecuencias.** CI ejecuta `contraste.py` sobre `tokens.json` (falla si una pareja no cumple). Animaciones con CSS (`transition`), nunca imprescindibles para entender un estado (C-10).
+**Motivan.** RF-AJU-02, 03, 05, 09, RNF-INT-04, 05, RF-BAR-17, 18, RNF-PRO-01.
+
+## ADR-06 · Componentes: biblioteca propia sobre HTML nativo, sin librería *headless*
+**Contexto.** I-1. El motor activa con `el.click()` y cancela Espacio en fase de captura (barrido §5.4).
+**Opciones.** React Aria Components o Radix (accesibles, probados), **o** componentes propios sobre `button`, `a`, `input`, `fieldset`, `<dialog>`.
+**Decisión.** Componentes propios sobre elementos nativos y `<dialog>.showModal()`. Motivo: las librerías *headless* implementan su propio manejo de pulsación y teclado (p. ej. activar con Espacio en `keyup` desde JS) **[NV: no se probó cada librería]**, lo que añade un segundo manejador de Espacio que el motor no controla: exactamente el riesgo RB-01. Con HTML nativo el comportamiento lo define el navegador y lo cubre la prueba CP-08. Catálogo R1: `Button`, `LinkButton`, `TextField`, `RadioGroup`, `Switch`, `Stepper` (velocidad), `Dialog`/`AlertDialog`, `InlineAlert`, `CourseCard`, `Pagination`, `ScheduleList`, `ReservationTimer`, `ScanStatus`, `SkipLink`, `PageHeading`. Cada uno con historia de prueba en Vitest (modo navegador).
+**Consecuencias.** + Sin conflicto de teclado; menos dependencias. − Más trabajo propio; se compensa con el catálogo corto.
+**Motivan.** RF-BAR-37, RNF-INT-17, 27, RNF-COM-02.
+
+## ADR-07 · Gestión de estado: almacenes Zustand por contexto + dominio puro
+**Opciones.** Context + `useReducer` (sin dependencias, pero re-render amplio y difícil de leer fuera de React); Redux Toolkit (robusto, mucho ceremonial); XState para todo (excelente para flujos, pesado para datos simples); **Zustand 5** [V].
+**Decisión.** Cuatro almacenes pequeños: `sessionStore`, `planStore`, `settingsStore`, `reservationStore`. Los almacenes **solo orquestan**: llaman a funciones puras del dominio (`addCourse(plan, course, catalog) → Result`) y a puertos. Zustand se lee también fuera de React (el servicio de reserva y el puente del barrido lo necesitan). Persistencia con `persist` sobre el puerto de almacenamiento (ADR-11).
+**Motivan.** RF-MAT-01…06, RF-AJU-09, 10, RF-BOR-01, RNF-EFI-02.
+
+## ADR-08 · Temporizador de reserva: plazos absolutos y un solo reloj
+**Contexto.** RF-MAT-08 (30 min desde la última acción), RF-MAT-09 (extender ≥ 10 veces), RF-MAT-10 (aviso a 60 s con foco), RF-DEM-06 (90 s en demostración), barrido §4.4 (toda pulsación aceptada es actividad).
+**Opciones.** `setTimeout` por curso (deriva, se frena en pestaña oculta, difícil de restaurar tras recarga); temporizador en Web Worker (más preciso pero innecesario para 1 s de resolución); **plazo absoluto persistido + reloj inyectable**.
+**Decisión.** `ReservationService` (capa de aplicación) guarda **una reserva por plan** con `expiresAt` (epoch ms) en almacenamiento; un `Clock` (puerto) da `now()` y un `ticker` de 1 s solo mientras hay reserva. Estado derivado: `restante = expiresAt − now()`. Eventos: `aviso` (restante ≤ 60 s, una vez por ciclo) → la UI abre el `AlertDialog` urgente con foco en «Mantener mi reserva»; `vencida` → libera cupos (RF-MAT-11) y reemplaza el diálogo. `extend()` y cualquier `activity` (acción en la app o `scan:activity`) recalculan `expiresAt`. Al volver de pestaña oculta (`visibilitychange`) se recalcula desde el reloj de pared, sin «saltos». Duración desde configuración: 30 min normal, 90 s en modo presentador (ADR-21).
+**Consecuencias.** Pruebas deterministas con reloj falso (Vitest `useFakeTimers`). Cupos simulados: el catálogo lleva `cupos` y el plan resta los reservados localmente; no hay concurrencia real (declarado en 07 §6).
+**Motivan.** RF-MAT-08…11, RF-DEM-06, RNF-INT-26, RF-ERR-07.
+
+## ADR-09 · Motor de barrido como paquete independiente con contrato declarativo
+**Contexto.** I-1, RNF-MAN-04, la especificación `03-especificacion-barrido.md` (máquina de estados §4, contrato §5).
+**Opciones.**
+| Opción | Pros | Contras |
+|---|---|---|
+| Componentes React que conocen el barrido | Fácil al inicio | Acopla cada pantalla; viola RNF-MAN-04 |
+| XState 5 [V 5.33.5] | Statecharts, visualizador, pruebas basadas en modelo | Dependencia en un módulo que debe ser mínimo y que corre en cada tecla; el diagrama ya existe en la spec |
+| **TypeScript puro: núcleo de transición pura + adaptadores DOM** | Sin framework; núcleo `(estado, evento) → (estado, efectos[])` probado sin navegador y con reloj falso; reutilizable en cualquier página | Implementar la máquina a mano (≈ 15 estados/eventos) |
+**Decisión.** Paquete `packages/scan-engine` (sin dependencias de ejecución). Partes: `core/machine.ts` (transición pura, tabla de la spec §4.1), `core/tree.ts` (árbol de grupos determinista desde una abstracción de nodos, §3.2), `dom/keyFilter.ts` (captura en `window`, antirrebote 300 ms, `repeat`, keydown **y** keyup cancelados, §2.3 y §5.4), `dom/domTree.ts` (lee `data-scan-*`, `MutationObserver` agrupado 50 ms), `dom/highlighter.ts` (clases y etiqueta del grupo; foco real con `preventScroll` + `scrollIntoView({block:'nearest'})`), `timing/scheduler.ts` (plazos absolutos con `performance.now()`, ±10 %), `api.ts`.
+**Contrato público.**
+```ts
+createScanEngine(opts: { root?: Document; interval: number; reposeMs?: 1000;
+  announce: (msg: string) => void }) => {
+  enable(): void; disable(reason?: 'user'|'esc'|'exit'): void;
+  setInterval(seconds: number): void;   // 0,5–6,0 en pasos de 0,25 (RF-BAR-08)
+  getState(): ScanSnapshot; subscribe(fn: (s: ScanSnapshot) => void): () => void;
+  destroy(): void }
+// Entradas por DOM: data-scan-group | -label | -in | -priority | -skip | -repeat | -urgent
+// Eventos que la app emite: scan:view, scan:dialog-open, scan:dialog-close, scan:focus
+// Eventos que el motor emite: scan:activity, scan:state
+```
+React solo usa un *hook* fino `useScanEngine()` en el `AppShell`. **Validación previa obligatoria:** el spike del doble Espacio (`02-diseno/spike-espacio`) decide si la regla de §5.4 se mantiene (hito H0).
+**Motivan.** RNF-MAN-04, RF-BAR-01…38 (R1), RNF-EFI-04, RF-BAR-37.
+
+## ADR-10 · Backend: ninguno en Release 1; puertos listos para añadirlo
+**Contexto.** Datos ficticios (RF-DEM-01), reserva simulada sin concurrencia, demo que debe correr sin red (RNF-FIA-04), nada a terceros (RNF-SEG-02). Conectores disponibles: Vercel y Supabase.
+| Opción | Pros | Contras |
+|---|---|---|
+| **Solo cliente, datos locales detrás de puertos** | Cero latencia y cero puntos de falla en vivo; sin conexión; nada sale del navegador; despliegue estático | No hay concurrencia ni persistencia entre dispositivos (no se necesitan en R1) |
+| Funciones serverless en Vercel | Encaja con el despliegue; útil para ocultar claves | Sin datos que proteger ni lógica que esconder en R1: agrega red y arranque en frío a cada acción. Se reserva para la voz (ADR-20) |
+| Supabase (Postgres + Auth + RLS) | Reserva real con concurrencia, auth real, panel de datos | Dependencia de red en plena exposición; envía datos a un tercero (choca con RNF-SEG-02 tal como está redactado); RLS y migraciones = trabajo que no se ve en la demo; los proyectos gratuitos se pausan por inactividad **[NV: verificar política vigente]** |
+**Decisión.** Sin backend en R1. Puertos: `CatalogRepository`, `PlanRepository`, `EnrollmentRepository`, `SessionGateway`, `SettingsRepository`, `Clock`, `IdGenerator`, `TtsPort`. Adaptadores R1: `Local*` (JSON empaquetado + `localStorage`). Adaptadores futuros documentados: `Supabase*` (R2, si se quiere concurrencia real) y `HttpTts` (voz).
+**Consecuencias.** El informe debe decir «reserva simulada en el cliente»; no afirmar concurrencia. Si el docente exige backend, se añade un adaptador sin tocar dominio ni UI.
+**Motivan.** RNF-FIA-04, RNF-SEG-02, RF-DEM-01, RNF-FLE-02, RNF-EFI-02.
+
+## ADR-11 · Persistencia: `localStorage` versionado y validado
+**Opciones.** `localStorage` (síncrono, ≈ KB de datos, suficiente); IndexedDB (asíncrono, para volúmenes mayores; complica la recuperación inmediata); solo memoria (pierde el plan al recargar, viola RNF-FIA-02).
+**Decisión.** `localStorage` detrás de `StoragePort`, claves con espacio de nombres `uncp-matricula:v1:*` (`settings`, `plan:<estudiante>`, `reserva:<estudiante>`, `matriculas`), cada valor con `schemaVersion` y validado con Zod al leer. Sesión en `sessionStorage`. Guardado tras cada agregar/quitar (RF-BOR-01). Datos semilla (≥ 25 cursos, 3 estudiantes, reglas) en `src/data/*.json`, validados al arrancar y reemplazables (RNF-FLE-02). «Restablecer datos» borra el espacio de nombres (RF-DEM-05).
+**Motivan.** RF-BOR-01, RNF-FIA-02, RF-AJU-10, RF-DEM-01, 05.
+
+## ADR-12 · Autenticación simulada
+**Decisión.** `AuthService` compara código y contraseña con la semilla ficticia; «Usar cuenta de demostración» inicia sesión con la cuenta 1 (RF-DEM-04). Sin hashing ni afirmaciones de seguridad: **se declara simulada**. Campos con `autocomplete="username"` / `current-password`, pegar permitido, sin CAPTCHA (RF-AUT-02…04). Error sin vaciar el código y con foco al resumen (RF-AUT-06, RF-ERR-04, 05). Guardas de ruta. Cerrar sesión limpia sesión y, si así se decide, el borrador (C-11).
+**Alternativa descartada.** Supabase Auth: real pero innecesaria con datos ficticios y añade correo/red.
+**Motivan.** RF-AUT-01…04, 06, 08, RF-DEM-04.
+
+## ADR-13 · Accesibilidad como arquitectura (no como retoque)
+**Decisión.** Servicios y piezas transversales, montadas una sola vez en `AppShell`:
+| Pieza | Responsabilidad | Requisitos |
+|---|---|---|
+| `AppShell` | `header`/`nav`/`main`/`footer`, un solo `main`, `lang="es-PE"`, enlace de salto (`data-scan-skip`), indicador de barrido | RNF-INT-12, 15, RF-NAV-06, 07, RF-BAR-16 |
+| `ViewLifecycle` | Título, foco al `h1`, `scan:view` | RF-NAV-10, RNF-INT-14 |
+| `Announcer` | Dos regiones vivas montadas desde el inicio (`polite` y `assertive`), cola con API `announce(msg, nivel)`; nunca crearlas al vuelo | RNF-INT-18, RF-MAT-06, RF-CNF-07 |
+| `FocusManager` | Mover foco a errores/avisos y emitir `scan:focus`; restaurar foco al cerrar diálogos | RF-ERR-04, RF-CNF-03, 12 |
+| `Dialog` | `<dialog>.showModal()` (resto inerte), Esc cierra, emite `scan:dialog-open/close`, `data-scan-urgent` en avisos | RF-BAR-27, RF-NAV-02, RF-MAT-10 |
+| `SettingsApplier` | Escribe `data-theme/font/motion` en `<html>` | RF-AJU-09 |
+| Reglas de código | Sin `tabindex` > 0, sin `select` ni `date`, sin atajos de un carácter, nombre accesible contiene el texto visible, ARIA solo donde lo nativo no basta | RF-NAV-05, 08, RNF-INT-11, 17, 27 |
+| `scroll-padding` | Igual a la altura del encabezado fijo y de la barra del barrido | RF-NAV-04, RF-BAR-21 |
+Se hacen cumplir con `eslint-plugin-jsx-a11y`, pruebas axe por vista y pruebas de foco en E2E (ADR-14).
+
+## ADR-14 · Estrategia de pruebas
+| Nivel | Herramienta | Qué cubre | Requisitos |
+|---|---|---|---|
+| Unitarias de dominio | Vitest 5 | Cruces (≥ 12 casos de borde), créditos (≥ 10), validaciones, reserva con reloj falso | RNF-ADE-02, 03, RF-VAL-*, RF-MAT-08…11 |
+| Núcleo del barrido | Vitest 5 + reloj falso | Cada transición de §4.1, ±10 % de intervalo, antirrebote, gesto triple, pausa por 3 ciclos | RF-BAR-*, RNF-EFI-04 |
+| Componentes | Vitest modo navegador con Playwright (Chromium real) | Teclado real: jsdom **no** reproduce la activación nativa de Espacio en `keyup`, por eso se prueba en navegador | RF-BAR-37 (CP-08), RNF-INT-17 |
+| E2E | Playwright Test (Chromium) | Guion de 8 min completo solo con Espacio; flujo por Tab; 320 px sin scroll horizontal; zoom de texto 200 %; recarga sin pérdida | RF-BAR-01, RF-NAV-01, RNF-INT-06, 07, RNF-FIA-02 |
+| Accesibilidad automática | @axe-core/playwright en cada vista × 3 temas | 0 violaciones *critical/serious* | RNF-MAN-02 |
+| Contraste de tokens | `contraste.py` (ya existe) | 100 % de parejas | RNF-INT-04, 05, RF-AJU-03 |
+| Manual | Guion con Voice Access y con Espacio en Windows | Lo que no se automatiza | RNF-COM-02, 06 |
+**Trazabilidad.** Cada prueba lleva el ID en el título (`[RF-VAL-01] …`); un script cruza los títulos con la lista de Must del R1 y falla si alguno queda sin prueba (RNF-MAN-08).
+
+## ADR-15 · Integración continua
+**Decisión.** GitHub Actions en cada PR y en `main`: instalar (`pnpm install --frozen-lockfile`) → `typecheck` → `lint` → pruebas unitarias → `build` → E2E + axe sobre `vite preview` → contraste de tokens → verificación de trazabilidad. Artefactos: informe de Playwright y de axe (evidencia para el responsable de evaluación WCAG). Protección de `main`: solo con checks en verde. Vercel crea una previsualización por PR (integración Git).
+**Motivan.** RNF-MAN-02, 08, RNF-ADE-01.
+
+## ADR-16 · Estructura de la repo y convenciones
+```text
+/
+├─ apps/web/                     # SPA React
+│  ├─ src/domain/                # tipos y reglas puras (sin imports externos)
+│  ├─ src/application/           # casos de uso, servicios (reserva, auth), puertos
+│  ├─ src/infrastructure/        # adaptadores Local*, StoragePort, Clock
+│  ├─ src/ui/{shell,a11y,components,views,styles}/
+│  ├─ src/data/                  # JSON ficticio + esquemas Zod
+│  └─ tests/e2e/
+├─ packages/scan-engine/         # motor de barrido (sin dependencias)
+├─ packages/tokens/              # tokens.json + generador + contraste.py
+├─ docs/                         # 00-investigacion, 01-requisitos, 02-diseno, 03-arquitectura, adr/
+└─ .github/workflows/ci.yml
+```
+Convenciones: Conventional Commits (en español), ramas `feat/…`, ADRs en `docs/adr/NNNN-titulo.md` (RNF-MAN-07), código en inglés y textos de interfaz en español (es-PE) centralizados en `ui/copy.ts`. Commits **sin coautor** (regla de alex para la repo pública).
+
+## ADR-17 · Despliegue y entornos
+**Decisión.** Vercel con integración Git: `main` → producción, PR → previsualización. Vite se detecta sin adaptador y publica `dist/` [V]. `vercel.json`: reescritura `/(.*) → /index.html` para enlaces profundos de la SPA [V] y cabeceras de seguridad (ADR-19). `engines.node = "26.x"` [V]. Variables: `VITE_PRESENTER_TOOLS` (ADR-21); ningún secreto en R1. Entornos: local (`pnpm dev`), previsualización, producción. **Plan B de la demo:** `pnpm build && pnpm preview` en la laptop, y la PWA en caché si no hay red.
+**Motivan.** RNF-SEG-01, RNF-MAN-01, RNF-FIA-04, RNF-FLE-01.
+
+## ADR-18 · Rendimiento
+**Decisión.** Sin red en la ruta crítica de una acción (todo local) → respuesta visual ≤ 100 ms (RNF-EFI-02). Presupuesto **SUPUESTO**: JS inicial ≤ 170 KB comprimido, rutas con `lazy()`; fuentes locales `woff2` con `font-display: swap`; ningún efecto de animación en la ruta del barrido; motor con árbol solo de la raíz activa (≤ 56 nodos). Medición con Lighthouse en CI como R2 (EFI-01, 03 están en R2).
+**Motivan.** RNF-EFI-02, 04, RF-AJU-09.
+
+## ADR-19 · Seguridad y privacidad
+**Decisión.** HTTPS de Vercel (RNF-SEG-01). CSP estricta: `default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'` (ajustar `style-src` si algún componente necesita estilos en línea; probar en previsualización). Además `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff`, `Permissions-Policy` sin cámara ni micrófono. **Sin analítica, CDN de terceros ni fuentes externas** (RNF-SEG-02). Sin cookies. Datos 100 % ficticios. `pnpm audit` en CI (aviso, no bloqueo). La clave de Sol AI jamás en el cliente (ADR-20).
+**Motivan.** RNF-SEG-01, 02.
+
+## ADR-20 · Ruta futura de la voz (Sol AI)
+**Contexto.** Bloque VOZ = posterior. Sol AI solo sintetiza voz; su API, límites y licencia **[NV]**.
+**Decisión.** Puerto `TtsPort.speak(fraseId, variables)` con adaptador `NullTts` en R1. Futuro: `HttpTts` → **Vercel Function** `/api/tts` que guarda la clave en variable de entorno del servidor, acepta solo **frases de una lista blanca** con variables no personales (sin nombre ni código del estudiante, C-13), limita longitud y frecuencia, y devuelve audio con cabeceras de caché. La voz arranca desactivada y no habla si se detecta lector de pantalla activo por preferencia del usuario. Esto obliga a añadir `connect-src` y `media-src` propios (mismo origen), sin abrir terceros en el cliente.
+**Consecuencias.** Antes de implementar: verificar API de Sol AI, cuota gratuita y términos.
+**Motivan.** RF-VOZ-* (posterior), RNF-SEG-02.
+
+## ADR-21 · Modo presentador y avisos de demostración
+**Contexto.** alex (2026-12-14) pidió que **no aparezca** «Demostración con datos ficticios» en la interfaz y que lo de la demo quede solo para el equipo. Choca con **RF-DEM-02** (aviso permanente).
+**Decisión.** Las herramientas de demostración (reserva de 90 s RF-DEM-06, restablecer datos RF-DEM-05) solo se muestran en **modo presentador**, activado por `VITE_PRESENTER_TOOLS=true` en el build o `?presentador=1` en la URL (se recuerda en `sessionStorage`). El aviso de datos ficticios pasa a la página de «Acerca de» y al pie del informe, **no** a la interfaz del estudiante. **Requiere cambiar RF-DEM-02 en el catálogo** (hilo de requisitos); hasta entonces es una desviación consciente.
+**Motivan.** RF-DEM-02, 05, 06; instrucción de alex.
+
+---
+## Vetos posibles (resumen; detalle en el mensaje de entrega)
+| Decisión | Alternativa si alex la veta |
+|---|---|
+| ADR-02 React + Vite SPA | Next.js con `output: export` (misma SPA, más peso) o SvelteKit |
+| ADR-05 CSS Modules + variables | Tailwind 4 con `@theme` generado desde tokens |
+| ADR-06 Sin librería headless | React Aria Components, condicionado a pasar CP-08 |
+| ADR-09 Motor en TS puro | XState 5 dentro del paquete |
+| ADR-10 Sin backend | Supabase para reserva y auth (adaptador `Supabase*`), aceptando red en la demo |
+| ADR-16 Monorepo pnpm | Una sola app con carpetas y límites por lint |
+| ADR-21 Sin aviso de datos ficticios en la interfaz | Mantener RF-DEM-02 con texto discreto en el pie |

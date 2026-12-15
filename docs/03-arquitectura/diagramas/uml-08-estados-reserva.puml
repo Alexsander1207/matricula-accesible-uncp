@@ -1,0 +1,20 @@
+@startuml UML_Estados_Reserva
+title Estados de la reserva de cupo (RF-MAT-08..11, RF-DEM-06)
+hide empty description
+[*] --> SinReserva
+SinReserva --> Activa : primer curso agregado / expiresAt = now + D
+Activa --> Activa : actividad o extend() / expiresAt = now + D
+Activa --> Avisada : restante <= 60 s / abrir diálogo urgente, foco en «Mantener»
+Avisada --> Activa : «Mantener mi reserva» / expiresAt = now + D, extensions++
+Avisada --> Vencida : restante = 0 / liberar cupos
+Vencida --> Activa : «Volver a agregar» [hay cupo]
+Vencida --> SinReserva : «Cerrar»
+Activa --> SinReserva : plan vacío (quitar último) / liberar
+Activa --> Confirmada : matrícula confirmada
+Avisada --> Confirmada : matrícula confirmada
+Confirmada --> [*]
+note right of Activa
+  D = 30 min (normal) o 90 s (modo presentador).
+  Aviso a 60 s restantes (S-11).
+end note
+@enduml

@@ -1,0 +1,122 @@
+@startuml UML_Clases_Modulos
+title Módulos de aplicación, puertos y adaptadores (ADR-01, ADR-10)
+hide empty members
+skinparam classAttributeIconSize 0
+package "application/ports" {
+  interface CatalogRepository {
+    + get(): Catalog
+    + findCourse(code): Course
+  }
+  interface StudentRepository {
+    + findByCode(code): Student
+    + demoStudent(): Student
+  }
+  interface PlanRepository {
+    + load(student): PlanEntry[]
+    + save(student, entries): void
+  }
+  interface ReservationRepository {
+    + load(): Reservation
+    + save(r | null): void
+  }
+  interface EnrollmentRepository {
+    + list(): Enrollment[]
+    + add(e): void
+  }
+  interface SettingsRepository {
+    + load(): UserSettings
+    + save(s): void
+  }
+  interface SessionGateway {
+    + current(): Session
+    + open(code): void
+    + close(): void
+  }
+  interface Clock {
+    + now(): number
+  }
+  interface IdGenerator {
+    + enrollmentId(term): string
+  }
+  interface TtsPort {
+    + speak(text): void
+  }
+  interface DemoEnvironment {
+    + isPresenterMode(): boolean
+    + clearAllData(): void
+  }
+}
+package "application/use-cases" {
+  class AuthService
+  class CatalogQueries
+  class PlanService {
+    + add(code, section): Result
+    + remove(code): void
+    + undo(): void
+  }
+  class ReservationService {
+    + start() / touch() / extend()
+    + onWarn(fn) / onExpire(fn)
+  }
+  class EnrollmentService {
+    + review(): Review
+    + confirm(key): Result<Enrollment>
+  }
+  class DemoService {
+    + reset(): void
+  }
+}
+package "application/stores (Zustand)" {
+  class sessionStore
+  class planStore
+  class reservationStore
+  class settingsStore
+}
+package "infrastructure/adapters" {
+  class LocalCatalogRepository
+  class LocalStudentRepository
+  class LocalPlanRepository
+  class LocalReservationRepository
+  class LocalEnrollmentRepository
+  class LocalSettingsRepository
+  class LocalSessionGateway
+  class SystemClock
+  class SequentialIdGenerator
+  class NullTts
+  class LocalDemoEnvironment
+  class StorageAdapter {
+    - ns = "uncp-matricula:v1"
+    + get<T>(key, schema): T | null
+    + set(key, value): void
+  }
+}
+AuthService --> SessionGateway
+AuthService --> StudentRepository
+CatalogQueries --> CatalogRepository
+PlanService --> CatalogRepository
+PlanService --> PlanRepository
+ReservationService --> Clock
+ReservationService --> ReservationRepository
+EnrollmentService --> EnrollmentRepository
+EnrollmentService --> IdGenerator
+DemoService --> DemoEnvironment
+LocalCatalogRepository ..|> CatalogRepository
+LocalStudentRepository ..|> StudentRepository
+LocalPlanRepository ..|> PlanRepository
+LocalReservationRepository ..|> ReservationRepository
+LocalEnrollmentRepository ..|> EnrollmentRepository
+LocalSettingsRepository ..|> SettingsRepository
+LocalSessionGateway ..|> SessionGateway
+SystemClock ..|> Clock
+SequentialIdGenerator ..|> IdGenerator
+NullTts ..|> TtsPort
+LocalDemoEnvironment ..|> DemoEnvironment
+LocalPlanRepository --> StorageAdapter
+LocalReservationRepository --> StorageAdapter
+LocalEnrollmentRepository --> StorageAdapter
+LocalSettingsRepository --> StorageAdapter
+sessionStore --> AuthService
+planStore --> PlanService
+reservationStore --> ReservationService
+settingsStore --> SettingsRepository
+@enduml
