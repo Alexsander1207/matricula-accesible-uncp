@@ -258,7 +258,7 @@ export function createScanEngine(options: ScanEngineOptions): ScanEngine {
           render();
         }, 50);
       });
-      observer.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden', 'disabled', 'open', 'aria-hidden'] });
+      observer.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden', 'disabled', 'open', 'aria-hidden', 'aria-disabled'] });
       window.addEventListener('scan:view', onView);
       window.addEventListener('scan:dialog-open', onDialogOpen);
       window.addEventListener('scan:dialog-close', onDialogClose);
