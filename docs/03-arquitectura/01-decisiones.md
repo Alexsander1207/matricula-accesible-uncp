@@ -274,6 +274,16 @@ Convenciones: Conventional Commits (en español), ramas `feat/…`, ADRs en `doc
 **Consecuencias.** RF-VOZ-11 pasa a Should en R1 y RF-BAR-32 sube a R1. Es la pieza con más riesgo de la noche: hora límite 3:00 a. m. (alex); si no está estable se presenta gesto y voz, y el puntero queda «en pruebas» en el informe.
 **Motivan.** P2, RF-VOZ-11, RF-BAR-32, RF-AJU-18, RNF-SEG-07; instrucción de alex.
 
+## ADR-25 · Bienvenida, arranque sin manos y desplazamiento
+**Contexto.** alex (2026-12-15, 10 p. m.) probó con su cámara: el puntero con la cabeza funciona. Pero una persona nueva no sabe cómo empezar, porque la cámara viene apagada y para calibrarla hay que entrar a Ajustes. Además, sin manos no había forma de subir o bajar la página.
+**Decisión.**
+- **Bienvenida en la primera visita (RF-AJU-19):** pantalla «¿Cómo quieres usar la matrícula?» con tres botones grandes: sin manos con la cámara (enciende la voz y abre la calibración; al guardar quedan gesto, barrido y voz encendidos), pulsador o Espacio (barrido y voz) o teclado, ratón o táctil (nada). Se guarda que ya se vio; se vuelve a abrir desde el ingreso. No sale si ya hay un gesto o un puntero calibrado.
+- **Primera vez con apoyo, después sola:** el permiso de cámara del navegador solo se da con un clic; lo hace una persona de apoyo una vez. Los ajustes y la calibración ya se guardan en el equipo (RF-AJU-10) y el navegador recuerda el permiso, así que en las visitas siguientes la cámara, el barrido y la voz arrancan solos y la app dice «Haz tu gesto para empezar».
+- **Desplazamiento (RF-NAV-20):** dos botones fijos, «Subir» y «Bajar», a la derecha y visibles solo con un modo sin manos encendido. Cada uno mueve la página unas tres cuartas partes de la pantalla. Con el puntero se pulsan por permanencia y, si el puntero sigue encima, se repiten cada 1,2 s; con el barrido son el grupo «Desplazar la página». En los extremos avisan «Ya estás arriba del todo» o «abajo del todo». La página reserva espacio a la derecha para que no tapen contenido (WCAG 2.4.11).
+**Límites declarados.** Chrome no deja que la página hable hasta el primer toque del usuario; el texto y el estado en pantalla sí aparecen siempre. El permiso de cámara se pide una vez por navegador y por equipo.
+**Consecuencias.** Componentes nuevos en la UI: `WelcomeDialog` (`ui/a11y/onboarding`) y `ScrollRail` (`ui/a11y/scroll`). La lógica de desplazamiento (cuánto moverse y si se está en un extremo) es pura y probada sin navegador. El puntero aprende a repetir sobre los controles marcados `data-pointer-repeat`.
+**Motivan.** P1, P2, RF-AJU-19, RF-NAV-20, RF-AJU-10; prueba de alex con su cámara.
+
 ---
 ## Vetos posibles (resumen; detalle en el mensaje de entrega)
 | Decisión | Alternativa si alex la veta |
@@ -288,3 +298,4 @@ Convenciones: Conventional Commits (en español), ramas `feat/…`, ADRs en `doc
 | ADR-22 Pulsador por gesto con MediaPipe | Solo Espacio y pulsadores físicos (volver a la exclusión de la visión) |
 | ADR-23 Guía hablada con la voz del navegador | Esperar a Sol AI (ADR-20) y dejar solo las regiones vivas para el lector de pantalla |
 | ADR-24 Puntero con la cabeza | Solo gesto y barrido; RF-VOZ-11 vuelve a «fuera de alcance» |
+| ADR-25 Bienvenida y botones de desplazamiento | Solo Ajustes para activar la cámara; desplazarse solo con el barrido (que lleva la página al elemento resaltado) |

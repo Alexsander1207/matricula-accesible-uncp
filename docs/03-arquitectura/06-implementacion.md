@@ -12,6 +12,7 @@ El C4 describe el sistema completo (incluye Service Worker y la función de voz 
 | Servicios de accesibilidad | `ui/a11y/announcer.ts`, `ui/a11y/focusManager.ts`, `ui/components/Dialog.tsx`, `ui/a11y/SettingsApplier.tsx` | Announcer, FocusManager, Dialog, SettingsApplier |
 | Puente del barrido | `ui/a11y/scan/useScanEngine.ts` (+ `ScanLayer.tsx`, presentación) | Crea el motor, sincroniza el ajuste y el gesto de 3 Espacios; escucha `scan:switch` |
 | Entradas por cámara | `ui/a11y/camera/` (`CameraLayer.tsx`, `GestureCalibrationDialog.tsx`, `HeadPointerLayer.tsx`, `CameraPreview.tsx`) | Tarjeta de estado, calibraciones, puntero en pantalla y vista previa en espejo (ADR-22, ADR-24) |
+| Bienvenida y desplazamiento | `ui/a11y/onboarding/WelcomeDialog.tsx`, `ui/a11y/scroll/` (`ScrollRail.tsx`, `scrollMath.ts`) | Primera visita: elegir cómo usar la matrícula y configurar el modo sin manos con un botón; botones «Subir» y «Bajar» para puntero y barrido (ADR-25) |
 | Controlador de cámara | `apps/web/src/application/camera/` (`controller.ts`, `gestureModel.ts`, `gestureTraining.ts`, `headPointer.ts`) | Red neuronal del gesto, guion de calibración, pulsador y puntero; lógica pura y probada con una fuente falsa |
 | Guía hablada | `ui/a11y/voice/SpokenGuide.tsx` | Escucha `scan:state` y habla con `TtsPort` (ADR-23) |
 | Adaptador de cámara | `infrastructure/adapters/MediaPipeFaceSource.ts`, `pwa/mediapipePlugin.ts` | MediaPipe servido desde el propio dominio; fuera de la precarga del Service Worker |

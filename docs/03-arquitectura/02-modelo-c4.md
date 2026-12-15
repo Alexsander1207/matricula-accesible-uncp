@@ -77,6 +77,7 @@ La carpeta que implementa cada componente está en [`06-implementacion.md`](06-i
 | Servicios de accesibilidad | UI transversal | `Announcer` (2 regiones vivas), `FocusManager`, `Dialog`, `SettingsApplier` | RNF-INT-18, RF-ERR-04, RF-BAR-27, RF-AJU-09 |
 | Puente del barrido | UI | `useScanEngine`: crea el motor, le pasa T y `announce`, refleja su estado en el indicador; recibe pulsaciones externas (`scan:switch`) | RF-BAR-02, 16, RF-AJU-06 |
 | Entradas por cámara | UI | `CameraLayer` (tarjeta con vista previa y estado), `GestureCalibrationDialog` (calibración guiada de alrededor de un minuto, resultado y prueba), `HeadPointerLayer` (puntero en pantalla y anillo de permanencia) y su calibración de la posición neutra | ADR-22, ADR-24, P1, P2 |
+| Bienvenida y desplazamiento | UI | `WelcomeDialog` (primera visita: cómo usar la matrícula; configurar el modo sin manos con un botón) y `ScrollRail` (botones «Subir» y «Bajar» usables con puntero y barrido) | ADR-25, P1, P2 |
 | Controlador de cámara | Aplicación | `CameraController`: abre la cámara una vez y reparte cada cuadro; gesto: guion de calibración (`gestureTraining`), red neuronal de Voz Propia (`gestureModel`) y pulsador (corto = elegir, 2 s = pausa); puntero: posición neutra, suavizado, mapeo a pantalla y permanencia | ADR-22, ADR-24 |
 | Guía hablada | UI | `SpokenGuide`: escucha `scan:state` y dice el grupo o el elemento resaltado con `TtsPort`; apagada por defecto | ADR-23, RF-VOZ-02, 07, 09 |
 | Motor de barrido | Paquete independiente | Ver nivel 3b | RF-BAR-* (R1), RNF-MAN-04, RNF-EFI-04 |

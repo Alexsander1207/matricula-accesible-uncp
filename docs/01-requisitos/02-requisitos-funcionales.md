@@ -3230,6 +3230,7 @@ Operabilidad por teclado, foco visible y ausencia de gestos.
 | [RF-NAV-17](#rf-nav-17) | Ayuda en lugar coherente | Should |
 | [RF-NAV-18](#rf-nav-18) | Indicador de paso | Should |
 | [RF-NAV-19](#rf-nav-19) | Atrás sin pérdida | Should |
+| [RF-NAV-20](#rf-nav-20) | Desplazamiento sin manos | Should |
 
 <a id="rf-nav-01"></a>
 ### RF-NAV-01 · Operación total por teclado
@@ -3650,6 +3651,28 @@ Operabilidad por teclado, foco visible y ausencia de gestos.
 | Estado y versión | Propuesto, v0.1 |
 
 
+<a id="rf-nav-20"></a>
+### RF-NAV-20 · Desplazamiento sin manos
+
+| Campo | Valor |
+|---|---|
+| ID | **RF-NAV-20** |
+| Nombre | Desplazamiento sin manos |
+| Descripción | El sistema deberá ofrecer, cuando hay un modo sin manos encendido, botones grandes para subir y bajar la página que se puedan usar con el puntero con la cabeza (por permanencia, con repetición) y con el barrido. |
+| Módulo | Navegación por teclado, foco y puntero |
+| Tipo | Funcional |
+| Prioridad (MoSCoW) | Should. Sin esto, una persona sin manos depende de otra cada vez que entra o para leer la página completa. |
+| Actor o perfil | Estudiante (perfiles P1 y P2) |
+| Fuente | Prueba de alex con su cámara (15-dic); ADR-25 |
+| Criterio de aceptación | Con el puntero, quedarse 1,2 s sobre «Bajar» mueve la página hacia abajo y seguir encima la sigue moviendo; con el barrido, el grupo «Desplazar la página» ofrece «Subir» y «Bajar»; en los extremos se avisa «Ya estás arriba del todo» o «abajo del todo»; los botones no tapan contenido enfocado; con «Reducir animaciones» el salto es inmediato. |
+| Verificación | Prueba + Demostración. Verifica: responsable de pruebas funcionales (QA) |
+| Dependencias | [RF-VOZ-11](02-requisitos-funcionales.md#rf-voz-11), [RF-BAR-01](02-requisitos-funcionales.md#rf-bar-01) |
+| Dependencia externa | — |
+| Origen del umbral | 1,2 s: el mismo tiempo de permanencia del puntero (ADR-24). |
+| Trazabilidad | WCAG: 2.1.1 Teclado, 2.4.11 Foco no oculto, 2.5.1 Gestos del puntero<br>Dimensión técnica (Excel): 5. Personalización Inclusiva, peso 0,15<br>Rúbrica: 2. Simulación en vivo: aplicativo web<br>Guía: A06 |
+| Release | Release 1 (demo). Entra el 15-dic por pedido de alex. |
+| Estado y versión | Propuesto, v0.1 |
+
 <a id="aju"></a>
 ## AJU · Panel de ajustes de accesibilidad
 
@@ -3675,6 +3698,7 @@ Personalización en tiempo real de tamaño, contraste, movimiento, barrido y ses
 | [RF-AJU-16](#rf-aju-16) | Reposo tras selección ajustable | Should |
 | [RF-AJU-17](#rf-aju-17) | Ciclos antes de pausa | Could |
 | [RF-AJU-18](#rf-aju-18) | Activar y calibrar entradas por cámara | Should |
+| [RF-AJU-19](#rf-aju-19) | Bienvenida y arranque sin manos | Should |
 
 <a id="rf-aju-01"></a>
 ### RF-AJU-01 · Acceso persistente a ajustes
@@ -4072,6 +4096,28 @@ Personalización en tiempo real de tamaño, contraste, movimiento, barrido y ses
 | Release | Release 1 (demo). Entra el 15-dic por pedido de alex. |
 | Estado y versión | Propuesto, v0.2 |
 
+
+<a id="rf-aju-19"></a>
+### RF-AJU-19 · Bienvenida y arranque sin manos
+
+| Campo | Valor |
+|---|---|
+| ID | **RF-AJU-19** |
+| Nombre | Bienvenida y arranque sin manos |
+| Descripción | El sistema deberá mostrar en la primera visita una bienvenida que pregunte cómo se usará la matrícula y lleve a configurar el modo sin manos con un solo botón, y en las visitas siguientes deberá arrancar solo la cámara, el barrido y la voz que la persona dejó encendidos. |
+| Módulo | Panel de ajustes de accesibilidad |
+| Tipo | Funcional |
+| Prioridad (MoSCoW) | Should. Sin esto, una persona sin manos depende de otra cada vez que entra o para leer la página completa. |
+| Actor o perfil | Estudiante (perfiles P1 y P2) |
+| Fuente | Prueba de alex con su cámara (15-dic); ADR-25 |
+| Criterio de aceptación | Con instalación nueva aparece la bienvenida con tres opciones (sin manos con cámara, pulsador o Espacio, teclado o ratón); «sin manos» enciende la voz y abre la calibración, y al guardar quedan encendidos gesto, barrido y voz; al recargar la página, sin tocar nada, la cámara y el barrido arrancan y se muestra «Haz tu gesto para empezar»; la bienvenida no vuelve a salir y se puede abrir desde el ingreso. |
+| Verificación | Prueba + Demostración. Verifica: responsable de pruebas funcionales (QA) |
+| Dependencias | [RF-AJU-10](02-requisitos-funcionales.md#rf-aju-10), [RF-AJU-18](02-requisitos-funcionales.md#rf-aju-18), [RF-BAR-39](02-requisitos-funcionales.md#rf-bar-39) |
+| Dependencia externa | — |
+| Origen del umbral | 1,2 s: el mismo tiempo de permanencia del puntero (ADR-24). |
+| Trazabilidad | WCAG: —<br>Dimensión técnica (Excel): 5. Personalización Inclusiva, peso 0,15<br>Rúbrica: 2. Simulación en vivo: aplicativo web<br>Guía: A06 |
+| Release | Release 1 (demo). Entra el 15-dic por pedido de alex. |
+| Estado y versión | Propuesto, v0.1 |
 
 <a id="dem"></a>
 ## DEM · Datos ficticios y modo demostración

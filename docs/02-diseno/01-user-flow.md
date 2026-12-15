@@ -13,6 +13,22 @@ Marcas: **SUPUESTO** = valor o decisión sin fuente verificable. **PROPUESTA** =
 
 > **Nota de implementación.** Lo que cambió al programar está en `docs/03-arquitectura/06-implementacion.md` (D1 a D10). En particular, la app no muestra ningún aviso de datos de prueba (D10, ADR-21), y el ingreso rápido de la demo solo aparece en modo presentador.
 
+## 0. Cómo empieza una persona sin manos (ADR-25)
+
+```mermaid
+flowchart LR
+  A[Abre la app por primera vez] --> B[Bienvenida: ¿cómo quieres usarla?]
+  B -->|Sin manos, con la cámara| C[Apoyo pulsa Permitir cámara una vez]
+  C --> D[Calibración guiada con voz, 1 min]
+  D --> E[Gesto, barrido y voz encendidos]
+  B -->|Pulsador o Espacio| F[Barrido y voz encendidos]
+  B -->|Teclado o ratón| G[Ingreso normal]
+  H[Visitas siguientes] --> I[Cámara, barrido y voz arrancan solos]
+  I --> J[«Haz tu gesto para empezar»] --> K[Ingreso → … → Comprobante sin tocar nada]
+```
+
+Para leer más abajo o más arriba, los botones fijos «Subir» y «Bajar» se usan con el puntero (permanencia, con repetición) o como el grupo «Desplazar la página» del barrido (RF-NAV-20).
+
 ## 1. Cómo se cuenta el costo
 
 Modelo de `01-requisitos/05` §1, con las reglas que fija `03-especificacion-barrido.md` §3.1 (el barrido lo especifica ese documento; aquí solo se usa para contar):
