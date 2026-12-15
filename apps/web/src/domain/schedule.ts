@@ -55,3 +55,13 @@ export function formatHour(hour: number): string {
 export function formatSession(s: ClassSession): string {
   return `${WEEKDAYS[s.day]} ${formatHour(s.start)} a ${formatHour(s.end)}`;
 }
+
+/** Resumen corto de una sección: «Lun y Mié 08:00». Si las horas difieren, «Lun 08:00 y Mié 10:00». */
+export function summarizeSessions(sessions: ClassSession[]): string {
+  if (sessions.length === 0) return 'Sin horario';
+  const sorted = [...sessions].sort((a, b) => a.day - b.day || a.start - b.start);
+  const sameStart = sorted.every((s) => s.start === sorted[0]!.start);
+  const join = (parts: string[]) => (parts.length > 1 ? `${parts.slice(0, -1).join(', ')} y ${parts.at(-1)}` : parts[0]!);
+  if (sameStart) return `${join(sorted.map((s) => WEEKDAYS_SHORT[s.day]))} ${formatHour(sorted[0]!.start)}`;
+  return join(sorted.map((s) => `${WEEKDAYS_SHORT[s.day]} ${formatHour(s.start)}`));
+}
