@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router';
-import { BookOpen, CalendarDays, GraduationCap, House, LogOut, Settings } from 'lucide-react';
+import { BookOpen, CalendarDays, FlaskConical, GraduationCap, House, LogOut, Settings } from 'lucide-react';
 import { usePlanStore, useSessionStore } from '../../application/stores';
 import { services } from '../../application/container';
 import { announce } from '../a11y/announcer';
@@ -37,6 +37,15 @@ function PlanCount({ count, className }: { count: number; className?: string }) 
   );
 }
 
+/** Aviso permanente (RF-DEM-02): toda pantalla dice que los datos son ficticios. */
+function DemoNotice() {
+  return (
+    <p className={a.demoNotice}>
+      <FlaskConical aria-hidden="true" size={16} />{copy.demoNotice}
+    </p>
+  );
+}
+
 const navClass = ({ isActive }: { isActive: boolean }) => cx(s.navLink, isActive && 'active');
 
 /** AppShell (ADR-09): enlace de salto, cabecera, navegación, main, pie y barra del plan. */
@@ -68,6 +77,7 @@ export function AppShell() {
       <>
         <a className="skip-link" href="#contenido" data-scan-skip="">{copy.skipLink}</a>
         <main id="contenido" tabIndex={-1}><Outlet /></main>
+        <footer className={a.footerPlain}><DemoNotice /></footer>
         {dialogs}
       </>
     );
@@ -110,7 +120,7 @@ export function AppShell() {
       <main id="contenido" tabIndex={-1} className={s.main}>
         <Outlet />
       </main>
-      <footer className={a.footer}><p>{copy.footerHint}</p></footer>
+      <footer className={a.footer}><DemoNotice /><p>{copy.footerHint}</p></footer>
 
       <nav aria-label="Principal, abajo" className={s.bottomNav} data-scan-group="menu-movil" data-scan-label="Menú">
         <NavLink to="/inicio" className={s.bottomLink}><span className={s.bottomIcon}><House aria-hidden="true" size={22} /></span>{copy.nav.home}</NavLink>

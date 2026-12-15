@@ -1,5 +1,7 @@
-import { Minus, Plus, X } from 'lucide-react';
+import { useState } from 'react';
+import { Minus, Plus, RotateCcw, X } from 'lucide-react';
 import { INTERVAL_STEP, MAX_INTERVAL, MIN_INTERVAL } from '@uncp/scan-engine';
+import { services } from '../../application/container';
 import { useSettingsStore, type FontScale, type Theme } from '../../application/stores';
 import { announce } from '../a11y/announcer';
 import { copy } from '../copy';
@@ -15,6 +17,38 @@ const THEMES: Array<{ id: Theme; sub: string; swatch: [string, string] }> = [
 ];
 
 /** Ajustes de accesibilidad (ADR-06): se aplican al instante sobre <html> y se guardan en este equipo. */
+/**
+ * Restablecer datos (RF-DEM-05, ADR-21): solo en modo presentador. Pide confirmar en el mismo
+ * panel y recarga en el ingreso, para que todos los almacenes arranquen vacíos.
+ */
+function DemoReset() {
+  const t = copy.settings;
+  const [asking, setAsking] = useState(false);
+  const reset = () => {
+    services().demo.resetAll();
+    window.location.replace('/ingreso');
+  };
+  return (
+    <div className={s.group} data-scan-group="aj-demo" data-scan-label={t.demo}>
+      <p style={{ fontWeight: 800 }}>{t.demo}</p>
+      <p className={s.optionSub}>{t.demoIntro}</p>
+      {asking ? (
+        <div role="group" aria-labelledby="demo-confirm" style={{ marginTop: 12 }}>
+          <p id="demo-confirm" style={{ fontWeight: 800, marginBottom: 8 }}>{t.demoConfirm}</p>
+          <div className="row">
+            <button type="button" className={btn('danger', 'compact')} onClick={reset}>{t.demoYes}</button>
+            <button type="button" className={btn('secondary', 'compact')} onClick={() => setAsking(false)}>{t.demoNo}</button>
+          </div>
+        </div>
+      ) : (
+        <button type="button" className={btn('secondary', 'compact')} style={{ marginTop: 12 }} onClick={() => setAsking(true)}>
+          <RotateCcw aria-hidden="true" size={18} />{t.demoReset}
+        </button>
+      )}
+    </div>
+  );
+}
+
 export function SettingsDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const st = useSettingsStore();
   const t = copy.settings;
@@ -89,6 +123,8 @@ export function SettingsDialog({ open, onClose }: { open: boolean; onClose: () =
           </button>
         </div>
       </div>
+
+      {services().demo.isPresenterMode() && <DemoReset />}
 
       <div className={s.footer} data-scan-group="aj-fin" data-scan-label="Terminar">
         <button type="button" className={btn('primary')} onClick={onClose}>{t.done}</button>

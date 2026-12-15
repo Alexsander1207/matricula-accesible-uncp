@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "students": [
+    {
+      "firstName": "Mateo",
+      "lastName": "Rojas Quispe",
+      "code": "2023100587E",
+      "school": "Ingeniería de Sistemas",
+      "cycle": "VI",
+      "initials": "MR",
+      "fictitious": true
+    },
+    {
+      "firstName": "Lucía",
+      "lastName": "Huamán Ccori",
+      "code": "2022100341C",
+      "school": "Ingeniería de Sistemas",
+      "cycle": "VII",
+      "initials": "LH",
+      "fictitious": true
+    },
+    {
+      "firstName": "Diego",
+      "lastName": "Paucar Llallico",
+      "code": "2024100912A",
+      "school": "Ingeniería de Sistemas",
+      "cycle": "V",
+      "initials": "DP",
+      "fictitious": true
+    }
+  ]
+}

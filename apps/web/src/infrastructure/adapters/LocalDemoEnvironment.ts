@@ -24,9 +24,12 @@ export class LocalDemoEnvironment implements DemoEnvironment {
     return this.session.read(PRESENTER_KEY, presenterFlag) === true;
   }
 
+  /** Borra plan, matrículas, reserva, sesión y ajustes; el modo presentador sigue activo. */
   clearAllData(): void {
+    const presenter = this.isPresenterMode();
     this.local.clear();
     this.session.clear();
+    if (presenter) this.session.write(PRESENTER_KEY, true);
   }
 }
 

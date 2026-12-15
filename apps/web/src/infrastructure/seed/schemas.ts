@@ -39,12 +39,18 @@ export const catalogSchema = z.object({
   ),
 });
 
-export const studentSchema = z.object({
-  schemaVersion: z.literal(1),
+const student = z.object({
   firstName: z.string(),
   lastName: z.string(),
   code: z.string(),
   school: z.string(),
   cycle: z.string(),
   initials: z.string(),
+  /** RF-DEM-01: toda cuenta de la demo está marcada como ficticia. */
+  fictitious: z.literal(true),
+});
+
+export const studentsSchema = z.object({
+  schemaVersion: z.literal(1),
+  students: z.array(student).min(1),
 });

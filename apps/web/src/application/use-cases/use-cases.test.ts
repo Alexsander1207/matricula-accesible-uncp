@@ -77,4 +77,19 @@ describe('[RF-AUT-*] AuthService', () => {
     auth.signOut();
     expect(auth.current()).toBeNull();
   });
+  it('[RF-DEM-01] un código de la semilla entra como ese estudiante ficticio', () => {
+    let open: { studentCode: string } | undefined;
+    const gateway: SessionGateway = { current: () => open, open: (c) => void (open = { studentCode: c }), close: () => void (open = undefined) };
+    const auth = new AuthService(new LocalStudentRepository(), gateway);
+    expect(auth.signIn('2022100341C').firstName).toBe('Lucía');
+    expect(auth.current()?.cycle).toBe('VII');
+  });
+});
+
+describe('[RF-DEM-01] datos semilla', () => {
+  it('tienen al menos 25 cursos y 3 estudiantes ficticios', () => {
+    expect(new LocalCatalogRepository().get().courses.length).toBeGreaterThanOrEqual(25);
+    const students = new LocalStudentRepository();
+    for (const code of ['2023100587E', '2022100341C', '2024100912A']) expect(students.findByCode(code)).toBeDefined();
+  });
 });

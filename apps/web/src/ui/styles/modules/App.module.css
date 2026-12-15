@@ -67,6 +67,12 @@
   .fadeIn { animation: fade-in var(--dur-base) var(--ease); }
   @keyframes fade-in { from { opacity: 0; transform: translateY(6px); } }
 
+  .footerPlain { padding: var(--space-4) var(--space-6) var(--space-6); text-align: center; font-size: var(--fs-caption); }
+  .demoNotice {
+    display: inline-flex; align-items: center; gap: 6px; margin-bottom: var(--space-2);
+    padding: 4px 12px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text); font-weight: 700;
+  }
   .footer { padding: var(--space-5) var(--space-6) 160px; text-align: center; color: var(--text-muted); font-size: var(--fs-caption); }
   @media (max-width: 48rem) { .footer { padding-bottom: 240px; } }
   .confettiPiece { position: absolute; top: -12px; width: 8px; height: 14px; border-radius: 2px; animation: fall 2.6s var(--ease) forwards; }

@@ -1,6 +1,7 @@
 import {
   Brain, ChartLine, Cloud, CodeXml, Cpu, Database, Handshake, MousePointerClick,
-  Network, ShieldCheck, Sigma, Smartphone, BookOpen, type LucideIcon,
+  Network, ShieldCheck, Sigma, Smartphone, BookOpen, Layers, Briefcase, Server, CheckCheck,
+  Palette, Globe, Bot, Leaf, Scale, type LucideIcon,
 } from 'lucide-react';
 import type { Course } from '../../domain/types';
 
@@ -8,6 +9,8 @@ const ICONS: Record<string, LucideIcon> = {
   'code-xml': CodeXml, database: Database, network: Network, cpu: Cpu,
   'mouse-pointer-click': MousePointerClick, sigma: Sigma, 'chart-line': ChartLine,
   handshake: Handshake, brain: Brain, smartphone: Smartphone, 'shield-check': ShieldCheck, cloud: Cloud,
+  layers: Layers, briefcase: Briefcase, server: Server, 'check-check': CheckCheck, palette: Palette,
+  globe: Globe, bot: Bot, leaf: Leaf, scale: Scale,
 };
 
 /** Color de familia del curso (tokens --hue-N). */

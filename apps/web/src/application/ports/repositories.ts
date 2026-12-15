@@ -14,6 +14,7 @@ export interface CatalogRepository {
 export interface StudentRepository {
   /** Estudiante semilla de la demo (RF-DEM-01). */
   demoStudent(): Student;
+  findByCode(code: string): Student | undefined;
 }
 
 export interface PlanRepository {

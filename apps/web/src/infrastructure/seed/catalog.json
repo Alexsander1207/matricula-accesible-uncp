@@ -6,69 +6,826 @@
   "reservationSeconds": 90,
   "reservationWarningSeconds": 60,
   "courses": [
-    { "code": "IS-601", "name": "Ingeniería de Software II", "shortName": "Ing. Software II", "credits": 4, "type": "Obligatorio", "cycle": "VI", "icon": "code-xml", "hue": 1, "suggested": true,
+    {
+      "code": "IS-601",
+      "name": "Ingeniería de Software II",
+      "shortName": "Ing. Software II",
+      "credits": 4,
+      "type": "Obligatorio",
+      "cycle": "VI",
+      "icon": "code-xml",
+      "hue": 1,
+      "suggested": true,
       "prerequisite": "Ingeniería de Software I",
       "description": "Gestión de requisitos, arquitectura de software, patrones de diseño y aseguramiento de la calidad en proyectos reales.",
       "sections": [
-        { "id": "A", "teacher": "Dr. Raúl Cárdenas Poma", "room": "Aula B-204", "sessions": [[1, 8, 10], [3, 8, 10]], "seats": 8, "capacity": 30 },
-        { "id": "B", "teacher": "Mg. Carla Rojas Inga", "room": "Aula B-206", "sessions": [[2, 14, 16], [4, 14, 16]], "seats": 15, "capacity": 30 } ] },
-    { "code": "IS-602", "name": "Base de Datos II", "shortName": "Base de Datos II", "credits": 4, "type": "Obligatorio", "cycle": "VI", "icon": "database", "hue": 2, "suggested": true,
+        {
+          "id": "A",
+          "teacher": "Dr. Raúl Cárdenas Poma",
+          "room": "Aula B-204",
+          "sessions": [
+            [
+              1,
+              8,
+              10
+            ],
+            [
+              3,
+              8,
+              10
+            ]
+          ],
+          "seats": 8,
+          "capacity": 30
+        },
+        {
+          "id": "B",
+          "teacher": "Mg. Carla Rojas Inga",
+          "room": "Aula B-206",
+          "sessions": [
+            [
+              2,
+              14,
+              16
+            ],
+            [
+              4,
+              14,
+              16
+            ]
+          ],
+          "seats": 15,
+          "capacity": 30
+        }
+      ]
+    },
+    {
+      "code": "IS-602",
+      "name": "Base de Datos II",
+      "shortName": "Base de Datos II",
+      "credits": 4,
+      "type": "Obligatorio",
+      "cycle": "VI",
+      "icon": "database",
+      "hue": 2,
+      "suggested": true,
       "prerequisite": "Base de Datos I",
       "description": "Optimización de consultas, transacciones, bases de datos distribuidas y NoSQL.",
       "sections": [
-        { "id": "A", "teacher": "Mg. Elvis Huamán Ccora", "room": "Laboratorio 3", "sessions": [[2, 8, 10], [4, 8, 10]], "seats": 5, "capacity": 30 },
-        { "id": "B", "teacher": "Ing. Rosa Meza Salazar", "room": "Laboratorio 2", "sessions": [[3, 16, 18], [5, 16, 18]], "seats": 11, "capacity": 30 } ] },
-    { "code": "IS-603", "name": "Redes de Computadoras", "shortName": "Redes", "credits": 3, "type": "Obligatorio", "cycle": "VI", "icon": "network", "hue": 6, "suggested": true,
+        {
+          "id": "A",
+          "teacher": "Mg. Elvis Huamán Ccora",
+          "room": "Laboratorio 3",
+          "sessions": [
+            [
+              2,
+              8,
+              10
+            ],
+            [
+              4,
+              8,
+              10
+            ]
+          ],
+          "seats": 5,
+          "capacity": 30
+        },
+        {
+          "id": "B",
+          "teacher": "Ing. Rosa Meza Salazar",
+          "room": "Laboratorio 2",
+          "sessions": [
+            [
+              3,
+              16,
+              18
+            ],
+            [
+              5,
+              16,
+              18
+            ]
+          ],
+          "seats": 11,
+          "capacity": 30
+        }
+      ]
+    },
+    {
+      "code": "IS-603",
+      "name": "Redes de Computadoras",
+      "shortName": "Redes",
+      "credits": 3,
+      "type": "Obligatorio",
+      "cycle": "VI",
+      "icon": "network",
+      "hue": 6,
+      "suggested": true,
       "prerequisite": "Arquitectura de Computadoras",
       "description": "Modelo TCP/IP, direccionamiento, enrutamiento, conmutación y configuración de equipos en laboratorio.",
       "sections": [
-        { "id": "A", "teacher": "Ing. Jorge Ticse Arroyo", "room": "Laboratorio de Redes", "sessions": [[1, 9, 11]], "seats": 12, "capacity": 30 },
-        { "id": "B", "teacher": "Ing. Jorge Ticse Arroyo", "room": "Laboratorio de Redes", "sessions": [[5, 8, 11]], "seats": 9, "capacity": 30 } ] },
-    { "code": "IS-604", "name": "Sistemas Operativos", "shortName": "Sist. Operativos", "credits": 4, "type": "Obligatorio", "cycle": "VI", "icon": "cpu", "hue": 3, "suggested": true,
+        {
+          "id": "A",
+          "teacher": "Ing. Jorge Ticse Arroyo",
+          "room": "Laboratorio de Redes",
+          "sessions": [
+            [
+              1,
+              9,
+              11
+            ]
+          ],
+          "seats": 12,
+          "capacity": 30
+        },
+        {
+          "id": "B",
+          "teacher": "Ing. Jorge Ticse Arroyo",
+          "room": "Laboratorio de Redes",
+          "sessions": [
+            [
+              5,
+              8,
+              11
+            ]
+          ],
+          "seats": 9,
+          "capacity": 30
+        }
+      ]
+    },
+    {
+      "code": "IS-604",
+      "name": "Sistemas Operativos",
+      "shortName": "Sist. Operativos",
+      "credits": 4,
+      "type": "Obligatorio",
+      "cycle": "VI",
+      "icon": "cpu",
+      "hue": 3,
+      "suggested": true,
       "prerequisite": "Estructura de Datos",
       "description": "Procesos, hilos, planificación, memoria, sistemas de archivos y concurrencia.",
       "sections": [
-        { "id": "A", "teacher": "Mg. Pedro Lazo Torres", "room": "Aula B-110", "sessions": [[5, 14, 18]], "seats": 0, "capacity": 30 },
-        { "id": "B", "teacher": "Mg. Pedro Lazo Torres", "room": "Aula B-110", "sessions": [[6, 8, 12]], "seats": 0, "capacity": 25 } ] },
-    { "code": "IS-605", "name": "Interacción Humano-Computador", "shortName": "IHC", "credits": 3, "type": "Obligatorio", "cycle": "VI", "icon": "mouse-pointer-click", "hue": 4, "suggested": true,
+        {
+          "id": "A",
+          "teacher": "Mg. Pedro Lazo Torres",
+          "room": "Aula B-110",
+          "sessions": [
+            [
+              5,
+              14,
+              18
+            ]
+          ],
+          "seats": 0,
+          "capacity": 30
+        },
+        {
+          "id": "B",
+          "teacher": "Mg. Pedro Lazo Torres",
+          "room": "Aula B-110",
+          "sessions": [
+            [
+              6,
+              8,
+              12
+            ]
+          ],
+          "seats": 0,
+          "capacity": 25
+        }
+      ]
+    },
+    {
+      "code": "IS-605",
+      "name": "Interacción Humano-Computador",
+      "shortName": "IHC",
+      "credits": 3,
+      "type": "Obligatorio",
+      "cycle": "VI",
+      "icon": "mouse-pointer-click",
+      "hue": 4,
+      "suggested": true,
       "prerequisite": "Ingeniería de Software I",
       "description": "Diseño centrado en las personas, accesibilidad, prototipado y evaluación de usabilidad.",
       "sections": [
-        { "id": "A", "teacher": "Mg. Lucía Paredes Vila", "room": "Aula C-101", "sessions": [[3, 10, 13]], "seats": 14, "capacity": 30 } ] },
-    { "code": "IS-606", "name": "Estadística Aplicada", "shortName": "Estadística", "credits": 3, "type": "Obligatorio", "cycle": "VI", "icon": "sigma", "hue": 5, "suggested": true,
+        {
+          "id": "A",
+          "teacher": "Mg. Lucía Paredes Vila",
+          "room": "Aula C-101",
+          "sessions": [
+            [
+              3,
+              10,
+              13
+            ]
+          ],
+          "seats": 14,
+          "capacity": 30
+        }
+      ]
+    },
+    {
+      "code": "IS-606",
+      "name": "Estadística Aplicada",
+      "shortName": "Estadística",
+      "credits": 3,
+      "type": "Obligatorio",
+      "cycle": "VI",
+      "icon": "sigma",
+      "hue": 5,
+      "suggested": true,
       "prerequisite": "Estadística General",
       "description": "Inferencia, regresión, diseño de experimentos y análisis de datos con software estadístico.",
       "sections": [
-        { "id": "A", "teacher": "Lic. Marco Inga Ríos", "room": "Aula A-302", "sessions": [[4, 10, 13]], "seats": 9, "capacity": 35 } ] },
-    { "code": "IS-607", "name": "Investigación de Operaciones", "shortName": "Inv. Operaciones", "credits": 3, "type": "Obligatorio", "cycle": "VI", "icon": "chart-line", "hue": 2, "suggested": true,
+        {
+          "id": "A",
+          "teacher": "Lic. Marco Inga Ríos",
+          "room": "Aula A-302",
+          "sessions": [
+            [
+              4,
+              10,
+              13
+            ]
+          ],
+          "seats": 9,
+          "capacity": 35
+        }
+      ]
+    },
+    {
+      "code": "IS-607",
+      "name": "Investigación de Operaciones",
+      "shortName": "Inv. Operaciones",
+      "credits": 3,
+      "type": "Obligatorio",
+      "cycle": "VI",
+      "icon": "chart-line",
+      "hue": 2,
+      "suggested": true,
       "prerequisite": "Matemática III",
       "description": "Programación lineal, transporte, redes y modelos de decisión aplicados a sistemas.",
       "sections": [
-        { "id": "A", "teacher": "Dr. Hugo Vilca Mendoza", "room": "Aula A-210", "sessions": [[2, 10, 13]], "seats": 18, "capacity": 35 } ] },
-    { "code": "IS-608", "name": "Ética y Deontología Profesional", "shortName": "Ética", "credits": 2, "type": "Obligatorio", "cycle": "VI", "icon": "handshake", "hue": 3, "suggested": true,
+        {
+          "id": "A",
+          "teacher": "Dr. Hugo Vilca Mendoza",
+          "room": "Aula A-210",
+          "sessions": [
+            [
+              2,
+              10,
+              13
+            ]
+          ],
+          "seats": 18,
+          "capacity": 35
+        }
+      ]
+    },
+    {
+      "code": "IS-608",
+      "name": "Ética y Deontología Profesional",
+      "shortName": "Ética",
+      "credits": 2,
+      "type": "Obligatorio",
+      "cycle": "VI",
+      "icon": "handshake",
+      "hue": 3,
+      "suggested": true,
       "prerequisite": "Ninguno",
       "description": "Responsabilidad profesional, propiedad intelectual y ética en el desarrollo tecnológico.",
       "sections": [
-        { "id": "A", "teacher": "Mg. Ana Torres Baldeón", "room": "Aula A-105", "sessions": [[6, 10, 12]], "seats": 20, "capacity": 40 } ] },
-    { "code": "IS-651", "name": "Inteligencia Artificial", "shortName": "IA", "credits": 3, "type": "Electivo", "cycle": "VI", "icon": "brain", "hue": 4, "suggested": false,
+        {
+          "id": "A",
+          "teacher": "Mg. Ana Torres Baldeón",
+          "room": "Aula A-105",
+          "sessions": [
+            [
+              6,
+              10,
+              12
+            ]
+          ],
+          "seats": 20,
+          "capacity": 40
+        }
+      ]
+    },
+    {
+      "code": "IS-651",
+      "name": "Inteligencia Artificial",
+      "shortName": "IA",
+      "credits": 3,
+      "type": "Electivo",
+      "cycle": "VI",
+      "icon": "brain",
+      "hue": 4,
+      "suggested": false,
       "prerequisite": "Estadística General",
       "description": "Búsqueda, aprendizaje automático supervisado y no supervisado, y redes neuronales.",
       "sections": [
-        { "id": "A", "teacher": "Dr. Iván Cóndor Lazo", "room": "Laboratorio 5", "sessions": [[5, 11, 14]], "seats": 6, "capacity": 25 } ] },
-    { "code": "IS-652", "name": "Desarrollo de Aplicaciones Móviles", "shortName": "Apps Móviles", "credits": 3, "type": "Electivo", "cycle": "VI", "icon": "smartphone", "hue": 1, "suggested": false,
+        {
+          "id": "A",
+          "teacher": "Dr. Iván Cóndor Lazo",
+          "room": "Laboratorio 5",
+          "sessions": [
+            [
+              5,
+              11,
+              14
+            ]
+          ],
+          "seats": 6,
+          "capacity": 25
+        }
+      ]
+    },
+    {
+      "code": "IS-652",
+      "name": "Desarrollo de Aplicaciones Móviles",
+      "shortName": "Apps Móviles",
+      "credits": 3,
+      "type": "Electivo",
+      "cycle": "VI",
+      "icon": "smartphone",
+      "hue": 1,
+      "suggested": false,
       "prerequisite": "Programación Orientada a Objetos",
       "description": "Desarrollo nativo y multiplataforma, diseño adaptable y publicación de aplicaciones.",
       "sections": [
-        { "id": "A", "teacher": "Ing. Diego Salazar Poma", "room": "Laboratorio 4", "sessions": [[1, 15, 18]], "seats": 3, "capacity": 25 } ] },
-    { "code": "IS-653", "name": "Seguridad Informática", "shortName": "Seguridad", "credits": 3, "type": "Electivo", "cycle": "VI", "icon": "shield-check", "hue": 6, "suggested": false,
+        {
+          "id": "A",
+          "teacher": "Ing. Diego Salazar Poma",
+          "room": "Laboratorio 4",
+          "sessions": [
+            [
+              1,
+              15,
+              18
+            ]
+          ],
+          "seats": 3,
+          "capacity": 25
+        }
+      ]
+    },
+    {
+      "code": "IS-653",
+      "name": "Seguridad Informática",
+      "shortName": "Seguridad",
+      "credits": 3,
+      "type": "Electivo",
+      "cycle": "VI",
+      "icon": "shield-check",
+      "hue": 6,
+      "suggested": false,
       "prerequisite": "Redes de Computadoras",
       "description": "Criptografía, seguridad en redes y aplicaciones web, y gestión de incidentes.",
       "sections": [
-        { "id": "A", "teacher": "Mg. Karen Ñaupari Rivera", "room": "Laboratorio 1", "sessions": [[3, 14, 17]], "seats": 10, "capacity": 25 } ] },
-    { "code": "IS-654", "name": "Computación en la Nube", "shortName": "Nube", "credits": 3, "type": "Electivo", "cycle": "VI", "icon": "cloud", "hue": 5, "suggested": false,
+        {
+          "id": "A",
+          "teacher": "Mg. Karen Ñaupari Rivera",
+          "room": "Laboratorio 1",
+          "sessions": [
+            [
+              3,
+              14,
+              17
+            ]
+          ],
+          "seats": 10,
+          "capacity": 25
+        }
+      ]
+    },
+    {
+      "code": "IS-654",
+      "name": "Computación en la Nube",
+      "shortName": "Nube",
+      "credits": 3,
+      "type": "Electivo",
+      "cycle": "VI",
+      "icon": "cloud",
+      "hue": 5,
+      "suggested": false,
       "prerequisite": "Sistemas Operativos",
       "description": "Servicios en la nube, contenedores, despliegue continuo y arquitectura sin servidor.",
       "sections": [
-        { "id": "A", "teacher": "Ing. Óscar Rivera Galarza", "room": "Laboratorio 4", "sessions": [[6, 14, 17]], "seats": 7, "capacity": 25 } ] }
+        {
+          "id": "A",
+          "teacher": "Ing. Óscar Rivera Galarza",
+          "room": "Laboratorio 4",
+          "sessions": [
+            [
+              6,
+              14,
+              17
+            ]
+          ],
+          "seats": 7,
+          "capacity": 25
+        }
+      ]
+    },
+    {
+      "code": "IS-501",
+      "name": "Ingeniería de Software I",
+      "shortName": "Ing. Software I",
+      "credits": 4,
+      "type": "Obligatorio",
+      "cycle": "V",
+      "icon": "layers",
+      "hue": 1,
+      "suggested": false,
+      "prerequisite": "Análisis y Diseño de Sistemas",
+      "description": "Ciclo de vida del software, modelado con UML, estimación y gestión ágil de proyectos pequeños.",
+      "sections": [
+        {
+          "id": "A",
+          "teacher": "Mg. Rosa Huamán Vila",
+          "room": "Aula B-101",
+          "sessions": [
+            [
+              1,
+              14,
+              16
+            ],
+            [
+              3,
+              14,
+              16
+            ]
+          ],
+          "seats": 4,
+          "capacity": 30
+        }
+      ]
+    },
+    {
+      "code": "IS-502",
+      "name": "Base de Datos I",
+      "shortName": "Base de Datos I",
+      "credits": 4,
+      "type": "Obligatorio",
+      "cycle": "V",
+      "icon": "database",
+      "hue": 2,
+      "suggested": false,
+      "prerequisite": "Estructuras de Datos",
+      "description": "Modelo entidad-relación, normalización, SQL básico y diseño de esquemas relacionales.",
+      "sections": [
+        {
+          "id": "A",
+          "teacher": "Ing. Jorge Salazar Meza",
+          "room": "Lab. C-03",
+          "sessions": [
+            [
+              2,
+              8,
+              10
+            ],
+            [
+              5,
+              8,
+              10
+            ]
+          ],
+          "seats": 0,
+          "capacity": 30
+        }
+      ]
+    },
+    {
+      "code": "IS-503",
+      "name": "Arquitectura de Computadoras",
+      "shortName": "Arq. Computadoras",
+      "credits": 3,
+      "type": "Obligatorio",
+      "cycle": "V",
+      "icon": "cpu",
+      "hue": 3,
+      "suggested": false,
+      "prerequisite": "Sistemas Digitales",
+      "description": "Organización del procesador, memoria, entrada y salida, y lenguaje ensamblador.",
+      "sections": [
+        {
+          "id": "A",
+          "teacher": "Dr. Hugo Paredes Ríos",
+          "room": "Aula A-302",
+          "sessions": [
+            [
+              4,
+              8,
+              11
+            ]
+          ],
+          "seats": 6,
+          "capacity": 30
+        }
+      ]
+    },
+    {
+      "code": "IS-504",
+      "name": "Métodos Numéricos",
+      "shortName": "Métodos Numéricos",
+      "credits": 3,
+      "type": "Obligatorio",
+      "cycle": "V",
+      "icon": "sigma",
+      "hue": 5,
+      "suggested": false,
+      "prerequisite": "Cálculo II",
+      "description": "Raíces de ecuaciones, interpolación, integración numérica y su programación.",
+      "sections": [
+        {
+          "id": "A",
+          "teacher": "Mg. Elena Quispe Torres",
+          "room": "Aula A-110",
+          "sessions": [
+            [
+              6,
+              8,
+              11
+            ]
+          ],
+          "seats": 12,
+          "capacity": 30
+        }
+      ]
+    },
+    {
+      "code": "IS-701",
+      "name": "Gestión de Proyectos de TI",
+      "shortName": "Gestión de Proyectos",
+      "credits": 3,
+      "type": "Obligatorio",
+      "cycle": "VII",
+      "icon": "briefcase",
+      "hue": 4,
+      "suggested": false,
+      "prerequisite": "Ingeniería de Software II",
+      "description": "Alcance, cronograma, costos, riesgos y comunicación en proyectos de tecnología.",
+      "sections": [
+        {
+          "id": "A",
+          "teacher": "Mg. Luis Ccanto Rivera",
+          "room": "Aula B-305",
+          "sessions": [
+            [
+              2,
+              10,
+              12
+            ],
+            [
+              4,
+              10,
+              11
+            ]
+          ],
+          "seats": 10,
+          "capacity": 30
+        }
+      ]
+    },
+    {
+      "code": "IS-702",
+      "name": "Sistemas Distribuidos",
+      "shortName": "Sist. Distribuidos",
+      "credits": 4,
+      "type": "Obligatorio",
+      "cycle": "VII",
+      "icon": "server",
+      "hue": 6,
+      "suggested": false,
+      "prerequisite": "Redes de Computadoras",
+      "description": "Comunicación entre procesos, consistencia, tolerancia a fallos y servicios en red.",
+      "sections": [
+        {
+          "id": "A",
+          "teacher": "Dr. Óscar Villanueva Soto",
+          "room": "Lab. C-05",
+          "sessions": [
+            [
+              1,
+              16,
+              18
+            ],
+            [
+              3,
+              16,
+              18
+            ]
+          ],
+          "seats": 7,
+          "capacity": 30
+        }
+      ]
+    },
+    {
+      "code": "IS-703",
+      "name": "Calidad de Software",
+      "shortName": "Calidad de Software",
+      "credits": 3,
+      "type": "Obligatorio",
+      "cycle": "VII",
+      "icon": "check-check",
+      "hue": 1,
+      "suggested": false,
+      "prerequisite": "Ingeniería de Software II",
+      "description": "Normas ISO/IEC 25010, pruebas, revisiones y métricas de calidad del producto.",
+      "sections": [
+        {
+          "id": "A",
+          "teacher": "Mg. Patricia Laura Chávez",
+          "room": "Aula B-210",
+          "sessions": [
+            [
+              5,
+              14,
+              17
+            ]
+          ],
+          "seats": 14,
+          "capacity": 30
+        }
+      ]
+    },
+    {
+      "code": "IS-704",
+      "name": "Inteligencia de Negocios",
+      "shortName": "Int. de Negocios",
+      "credits": 3,
+      "type": "Obligatorio",
+      "cycle": "VII",
+      "icon": "chart-line",
+      "hue": 2,
+      "suggested": false,
+      "prerequisite": "Base de Datos II",
+      "description": "Almacenes de datos, procesos ETL, tableros e indicadores para la toma de decisiones.",
+      "sections": [
+        {
+          "id": "A",
+          "teacher": "Ing. Diana Mamani Cruz",
+          "room": "Lab. C-02",
+          "sessions": [
+            [
+              6,
+              11,
+              14
+            ]
+          ],
+          "seats": 9,
+          "capacity": 30
+        }
+      ]
+    },
+    {
+      "code": "IS-655",
+      "name": "Diseño de Experiencia de Usuario",
+      "shortName": "Diseño UX",
+      "credits": 3,
+      "type": "Electivo",
+      "cycle": "VI",
+      "icon": "palette",
+      "hue": 4,
+      "suggested": false,
+      "prerequisite": "Interacción Humano-Computador",
+      "description": "Investigación con usuarios, prototipos, pruebas de usabilidad y diseño inclusivo.",
+      "sections": [
+        {
+          "id": "A",
+          "teacher": "Mg. Sofía Arana Delgado",
+          "room": "Aula B-108",
+          "sessions": [
+            [
+              5,
+              8,
+              11
+            ]
+          ],
+          "seats": 11,
+          "capacity": 30
+        }
+      ]
+    },
+    {
+      "code": "IS-656",
+      "name": "Desarrollo Web Avanzado",
+      "shortName": "Web Avanzado",
+      "credits": 3,
+      "type": "Electivo",
+      "cycle": "VI",
+      "icon": "globe",
+      "hue": 3,
+      "suggested": false,
+      "prerequisite": "Desarrollo Web",
+      "description": "Aplicaciones de una sola página, accesibilidad web, rendimiento y despliegue continuo.",
+      "sections": [
+        {
+          "id": "A",
+          "teacher": "Ing. Marco Tito Huanca",
+          "room": "Lab. C-04",
+          "sessions": [
+            [
+              6,
+              14,
+              17
+            ]
+          ],
+          "seats": 5,
+          "capacity": 30
+        }
+      ]
+    },
+    {
+      "code": "IS-657",
+      "name": "Robótica Educativa",
+      "shortName": "Robótica",
+      "credits": 3,
+      "type": "Electivo",
+      "cycle": "VI",
+      "icon": "bot",
+      "hue": 6,
+      "suggested": false,
+      "prerequisite": "Sistemas Digitales",
+      "description": "Sensores, actuadores y programación de robots para proyectos de aula.",
+      "sections": [
+        {
+          "id": "A",
+          "teacher": "Dr. Iván Poma Yupanqui",
+          "room": "Lab. D-01",
+          "sessions": [
+            [
+              2,
+              16,
+              19
+            ]
+          ],
+          "seats": 3,
+          "capacity": 30
+        }
+      ]
+    },
+    {
+      "code": "IS-658",
+      "name": "Tecnologías Verdes",
+      "shortName": "Tec. Verdes",
+      "credits": 2,
+      "type": "Electivo",
+      "cycle": "VI",
+      "icon": "leaf",
+      "hue": 5,
+      "suggested": false,
+      "prerequisite": "Ninguno",
+      "description": "Consumo energético de la computación, reciclaje electrónico y software sostenible.",
+      "sections": [
+        {
+          "id": "A",
+          "teacher": "Mg. Gloria Inga Ramos",
+          "room": "Aula A-205",
+          "sessions": [
+            [
+              3,
+              18,
+              20
+            ]
+          ],
+          "seats": 20,
+          "capacity": 30
+        }
+      ]
+    },
+    {
+      "code": "IS-659",
+      "name": "Derecho Informático",
+      "shortName": "Derecho Informático",
+      "credits": 2,
+      "type": "Electivo",
+      "cycle": "VI",
+      "icon": "scale",
+      "hue": 1,
+      "suggested": false,
+      "prerequisite": "Ninguno",
+      "description": "Protección de datos personales, propiedad intelectual y contratos de software en el Perú.",
+      "sections": [
+        {
+          "id": "A",
+          "teacher": "Abg. Ricardo Soto Lazo",
+          "room": "Aula A-101",
+          "sessions": [
+            [
+              4,
+              18,
+              20
+            ]
+          ],
+          "seats": 0,
+          "capacity": 30
+        }
+      ]
+    }
   ]
 }
