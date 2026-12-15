@@ -29,7 +29,12 @@ export function HomeView() {
   const reservation = useReservationStore((s) => s);
   const scanEnabled = useSettingsStore((s) => s.scanEnabled);
   const updateSettings = useSettingsStore((s) => s.update);
-  const plan = resolvePlan(courses, entries);
+  // Tras confirmar, el plan queda vacío: el inicio muestra lo matriculado y no «0 cursos».
+  const enrolled = entries.length === 0 && last ? last : null;
+  const shown = enrolled ? enrolled.entries : entries;
+  const shownCredits = enrolled ? enrolled.credits : credits;
+  const where = enrolled ? 'matriculados' : 'en tu plan';
+  const plan = resolvePlan(courses, shown);
 
   // Paso actual: 0 elegir, 2 revisar, 4 = todo hecho.
   const current = last ? 4 : entries.length > 0 ? 2 : 0;
@@ -82,10 +87,10 @@ export function HomeView() {
         <div className={h.float}>
           <p className="muted" style={{ fontWeight: 700 }}>Créditos</p>
           <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBlock: 12 }}>
-            <CreditRing value={credits} max={catalog.maxCredits} size={104} />
-            <p><strong style={{ fontSize: '1.125rem' }}>{entries.length} {entries.length === 1 ? 'curso' : 'cursos'}</strong><br /><span className="muted">en tu plan</span></p>
+            <CreditRing value={shownCredits} max={catalog.maxCredits} size={104} />
+            <p><strong style={{ fontSize: '1.125rem' }}>{shown.length} {shown.length === 1 ? 'curso' : 'cursos'}</strong><br /><span className="muted">{enrolled ? (shown.length === 1 ? 'matriculado' : 'matriculados') : 'en tu plan'}</span></p>
           </div>
-          <p className="sr-only">{credits} de {catalog.maxCredits} créditos.</p>
+          <p className="sr-only">{shownCredits} de {catalog.maxCredits} créditos.</p>
           {reservation.status !== 'none' && (
             <span className={cx(b.badge, b.warning)}><Timer aria-hidden="true" size={16} />Reserva {formatRemaining(reservation.remaining)}</span>
           )}
@@ -99,7 +104,7 @@ export function HomeView() {
             <Link className={a.statLink} to="/cursos">Ver catálogo</Link>
           </div>
           <p className={a.statLabel}>Cursos</p>
-          <p className={a.statValue}>{entries.length} en tu plan</p>
+          <p className={a.statValue}>{shown.length} {where}</p>
         </li>
         <li className={a.stat}>
           <div className={a.statTop}>
@@ -107,7 +112,7 @@ export function HomeView() {
             <Link className={a.statLink} to="/mi-plan">Ver mi plan</Link>
           </div>
           <p className={a.statLabel}>Horario</p>
-          <p className={a.statValue}>{entries.length === 0 ? 'Aún vacío' : 'Sin cruces'}</p>
+          <p className={a.statValue}>{shown.length === 0 ? 'Aún vacío' : enrolled ? 'Confirmado' : 'Sin cruces'}</p>
         </li>
         <li className={a.stat}>
           <div className={a.statTop}>
@@ -133,7 +138,7 @@ export function HomeView() {
         <section aria-labelledby="t-semana">
           <div className={a.sectionHead}>
             <h2 id="t-semana">Tu semana</h2>
-            {plan.length > 0 && <Link to="/mi-plan" className={a.statLink}>Ver horario completo</Link>}
+            {plan.length > 0 && !enrolled && <Link to="/mi-plan" className={a.statLink}>Ver horario completo</Link>}
           </div>
           {plan.length > 0 ? (
             <WeekGrid entries={plan} />
