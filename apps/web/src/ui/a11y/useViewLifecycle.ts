@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { copy } from '../copy';
 import { useAnnouncer } from './announcer';
+import { focusManager } from './focusManager';
 
 /**
  * ViewLifecycle (ADR-08): al entrar a una vista fija el título del documento,
@@ -11,7 +12,7 @@ export function useViewLifecycle(title: string) {
   useEffect(() => {
     document.title = `${title} · ${copy.appName}`;
     useAnnouncer.getState().clear();
-    headingRef.current?.focus({ preventScroll: false });
+    focusManager.focusHeading(headingRef.current);
     window.dispatchEvent(new CustomEvent('scan:view', { detail: { title } }));
   }, [title]);
   return headingRef;

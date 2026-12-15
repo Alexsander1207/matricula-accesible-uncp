@@ -4,6 +4,7 @@ import { CalendarCheck, CircleX, Eye, EyeOff, GraduationCap, Keyboard, Lock, Set
 import { usePlanStore, useSessionStore } from '../../application/stores';
 import { validateLogin, type LoginErrors } from '../../domain/validation';
 import { services } from '../../application/container';
+import { focusManager } from '../a11y/focusManager';
 import { useViewLifecycle } from '../a11y/useViewLifecycle';
 import { btn } from '../components/button';
 import { copy } from '../copy';
@@ -40,7 +41,7 @@ export function LoginView() {
     const found = validateLogin(code, password);
     setErrors(found);
     if (Object.keys(found).length > 0) {
-      window.setTimeout(() => summaryRef.current?.focus(), 0);
+      focusManager.focusWhenRendered(() => summaryRef.current);
       return;
     }
     enter(code);

@@ -4,7 +4,7 @@ import { BookOpen, CalendarDays, GraduationCap, House, LogOut, Settings } from '
 import { usePlanStore, useSessionStore } from '../../application/stores';
 import { services } from '../../application/container';
 import { announce } from '../a11y/announcer';
-import { ScanController } from '../a11y/ScanController';
+import { ScanLayer } from '../a11y/scan/ScanLayer';
 import { copy } from '../copy';
 import { btn } from '../components/button';
 import { cx } from '../components/cx';
@@ -57,7 +57,7 @@ export function AppShell() {
 
   const dialogs = (
     <>
-      <ScanController />
+      <ScanLayer />
       <SettingsDialog open={settingsOpen} onClose={closeSettings} />
       <Toast />
     </>

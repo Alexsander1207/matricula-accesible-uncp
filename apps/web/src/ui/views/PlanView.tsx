@@ -6,6 +6,7 @@ import { formatRemaining } from '../../domain/reservation';
 import { summarizeSessions } from '../../domain/schedule';
 import { services } from '../../application/container';
 import { announce } from '../a11y/announcer';
+import { focusManager } from '../a11y/focusManager';
 import { useViewLifecycle } from '../a11y/useViewLifecycle';
 import { btn } from '../components/button';
 import { CourseIcon } from '../components/CourseIcon';
@@ -32,7 +33,8 @@ export function PlanView() {
   const plan = resolvePlan(courses, entries);
   const left = catalog.maxCredits - credits;
 
-  const onRemove = (courseCode: string, sectionId: string, name: string, shortName: string) => {
+  const onRemove = (trigger: HTMLElement, courseCode: string, sectionId: string, name: string, shortName: string) => {
+    focusManager.afterRemoval(trigger);
     remove(courseCode);
     announce(`${name} quitado de tu plan. Puedes deshacerlo.`);
     showToast(`Quitaste ${shortName}`, {
@@ -97,7 +99,7 @@ export function PlanView() {
                     <Link className={btn('secondary', 'compact')} to={`/cursos/${course.code}`}>
                       Cambiar<span className="sr-only"> sección de {course.name}</span>
                     </Link>
-                    <button type="button" className={btn('danger', 'compact')} onClick={() => onRemove(course.code, section.id, course.name, course.shortName)}>
+                    <button type="button" className={btn('danger', 'compact')} onClick={(event) => onRemove(event.currentTarget, course.code, section.id, course.name, course.shortName)}>
                       <Trash2 aria-hidden="true" size={18} />Quitar<span className="sr-only"> {course.name}</span>
                     </button>
                   </div>

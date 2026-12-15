@@ -6,6 +6,7 @@ import { formatSession, summarizeSessions } from '../../domain/schedule';
 import type { Course, Section } from '../../domain/types';
 import { services } from '../../application/container';
 import { announce } from '../a11y/announcer';
+import { focusManager } from '../a11y/focusManager';
 import { useViewLifecycle } from '../a11y/useViewLifecycle';
 import { AddCourseButton } from '../components/AddCourseButton';
 import { btn } from '../components/button';
@@ -34,7 +35,8 @@ function SectionCard({ course, section }: { course: Course; section: Section }) 
   const level = section.seats <= 0 ? 'none' : section.seats <= 5 ? 'low' : undefined;
   const titleId = `sec-${section.id}`;
 
-  const onRemove = () => {
+  const onRemove = (trigger: HTMLElement) => {
+    focusManager.afterRemoval(trigger);
     const removed = { courseCode: course.code, sectionId: section.id };
     remove(course.code);
     announce(`${course.name} quitado de tu plan.`);
@@ -68,7 +70,7 @@ function SectionCard({ course, section }: { course: Course; section: Section }) 
         {chosen ? (
           <div className={cx(cc.inPlan, a.fadeIn)}>
             <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><CircleCheck aria-hidden="true" size={22} />En tu plan</span>
-            <button type="button" className={btn('ghost', 'compact')} style={{ color: 'inherit' }} onClick={onRemove}>
+            <button type="button" className={btn('ghost', 'compact')} style={{ color: 'inherit' }} onClick={(event) => onRemove(event.currentTarget)}>
               Quitar<span className="sr-only"> {course.name}</span>
             </button>
           </div>
