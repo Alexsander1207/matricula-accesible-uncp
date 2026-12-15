@@ -8,6 +8,7 @@ import { usePlanStore, useSessionStore } from './application/stores';
 import { Announcer } from './ui/a11y/Announcer';
 import { SettingsApplier } from './ui/a11y/SettingsApplier';
 import { router } from './ui/router';
+import { registerServiceWorker } from './infrastructure/pwa/registerServiceWorker';
 
 const student = useSessionStore.getState().student;
 if (student) usePlanStore.getState().load(student.code);
@@ -21,3 +22,5 @@ createRoot(root).render(
     <RouterProvider router={router} />
   </StrictMode>,
 );
+
+registerServiceWorker();

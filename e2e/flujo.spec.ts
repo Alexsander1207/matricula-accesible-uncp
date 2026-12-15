@@ -29,7 +29,7 @@ test('matrícula de punta a punta con avisos y cruce', async ({ page }) => {
   await expect(page.getByRole('table')).toContainText('7');
   await page.getByRole('button', { name: 'Confirmar matrícula' }).click();
   await expect(page.getByRole('heading', { level: 1, name: /confirmada/ })).toBeFocused();
-  await expect(page.getByText(/Constancia MAT-2027I-/)).toBeVisible();
+  await expect(page.getByRole('main').getByText(/Constancia MAT-2027I-/).first()).toBeVisible();
 });
 
 test('rutas profundas cargan al recargar', async ({ page }) => {

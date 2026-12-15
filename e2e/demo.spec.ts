@@ -17,11 +17,12 @@ test('ajustes en vivo: letra, contraste y movimiento (RF-AJU-02, 03, 05)', async
   await ingresar(page);
   await page.getByRole('button', { name: 'Ajustes de accesibilidad' }).click();
   const html = page.locator('html');
-  await page.getByText('150 %').click();
+  // Con teclado, como lo haría quien no usa el ratón.
+  await page.getByRole('radio', { name: '150 %' }).press('Space');
   await expect(html).toHaveAttribute('data-font', '150');
-  await page.getByText('Alto contraste', { exact: true }).click();
+  await page.getByRole('radio', { name: /Alto contraste/ }).press('Space');
   await expect(html).toHaveAttribute('data-theme', 'alto-contraste');
-  await page.getByRole('switch', { name: 'Reducir animaciones' }).click();
+  await page.getByRole('switch', { name: 'Reducir animaciones' }).press('Space');
   await expect(html).toHaveAttribute('data-motion', 'reduced');
   // Se guardan en este equipo: siguen tras recargar.
   await page.reload();
@@ -66,4 +67,18 @@ test('restablecer datos de la demostración (RF-DEM-05)', async ({ page }) => {
   await page.goto('/mi-plan');
   await expect(page.getByRole('heading', { level: 2, name: 'Interacción Humano-Computador' })).toHaveCount(0);
   await expect(page.getByRole('timer')).toHaveCount(0);
+});
+
+test('funciona sin conexión tras la primera visita (RNF-FIA-04, Service Worker)', async ({ page, context }) => {
+  await ingresar(page);
+  await page.evaluate(async () => { await navigator.serviceWorker.ready; });
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+
+  await context.setOffline(true);
+  await page.goto('/cursos');
+  await expect(page.getByRole('heading', { level: 1, name: 'Elige tus cursos' })).toBeVisible();
+  await page.getByRole('link', { name: 'Ver secciones de Ingeniería de Software II' }).click();
+  await expect(page.getByRole('button', { name: 'Elegir sección A' })).toBeVisible();
+  await context.setOffline(false);
 });

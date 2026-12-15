@@ -18,6 +18,7 @@ El C4 describe el sistema completo (incluye Service Worker y la función de voz 
 | Puertos | `apps/web/src/application/ports/` | Repositorios, SessionGateway, Clock, IdGenerator, TtsPort, DemoEnvironment |
 | Adaptadores locales | `apps/web/src/infrastructure/adapters/` | Local*Repository, StorageAdapter, SystemClock, SequentialIdGenerator, NullTts, LocalDemoEnvironment |
 | Datos semilla | `apps/web/src/infrastructure/seed/` | 25 cursos y 3 estudiantes ficticios, validados con Zod |
+| Service Worker (nivel 2) | `apps/web/pwa/serviceWorkerPlugin.ts`, `src/infrastructure/pwa/registerServiceWorker.ts` | Precarga el build; la demo sigue funcionando sin internet |
 | Raíz de composición | `apps/web/src/bootstrap.ts`, `application/container.ts` | Único punto que une casos de uso con adaptadores |
 
 ## Reglas de dependencia (verificadas por ESLint)
@@ -39,10 +40,10 @@ El C4 describe el sistema completo (incluye Service Worker y la función de voz 
 | D5 | Restablecer datos (RF-DEM-05) solo en modo presentador y con confirmación; conserva el modo presentador | Evita que un visitante borre datos por error | Panel de ajustes en el nivel 3 |
 | D6 | Un código de la semilla entra como ese estudiante; cualquier otro código válido entra con la cuenta de demostración | La autenticación es simulada (ADR-15) y la demo no debe fallar por un código | Ninguno |
 | D7 | La API pública del motor está en `index.ts` (el diagrama decía `api.ts`) | Punto de entrada estándar del paquete | Texto del nivel 3b actualizado |
+| D9 | Service Worker propio (`apps/web/pwa/serviceWorkerPlugin.ts`) en vez de vite-plugin-pwa | Hace lo mismo para la demo (precarga todo, navegación sin red, caché versionada) sin añadir dependencias; se cambia a Workbox si luego se necesita más | El contenedor del nivel 2 se mantiene; cambia la tecnología |
 | D8 | Node 24 en `engines` | Versión disponible en Vercel para el build; la función de voz posterior se decidirá al implementarla | Ninguno en R1 |
 
 ## Pendiente frente al modelo
 
-- **Service Worker** (contenedor del nivel 2): en curso, para que la demo funcione sin conexión (RNF-FIA-04).
 - **Función de voz y Sol AI**: posterior, fuera de R1. `NullTts` ocupa el puerto `TtsPort` mientras tanto.
 - Las figuras PNG son las del modelo aprobado; el `.puml` del nivel 3 ya incluye D1 y D5 y hay que regenerar su figura.
