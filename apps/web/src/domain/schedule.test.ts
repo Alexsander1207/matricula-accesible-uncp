@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { findClashes, formatHour, formatSession, sessionsOverlap } from './schedule';
+import { findClashes, formatHour, formatSession, sessionsOverlap, summarizeSessions } from './schedule';
 import type { ClassSession, Course } from './types';
 
 const s = (day: 1 | 2 | 3 | 4 | 5 | 6, start: number, end: number): ClassSession => ({ day, start, end });
@@ -45,4 +45,16 @@ describe('formato de horario', () => {
     expect(formatHour(9.5)).toBe('09:30');
   });
   it('formatea una sesión legible', () => expect(formatSession(s(3, 14, 17))).toBe('Miércoles 14:00 a 17:00'));
+});
+
+describe('summarizeSessions', () => {
+  it('agrupa días con la misma hora', () => {
+    expect(summarizeSessions([{ day: 3, start: 8, end: 10 }, { day: 1, start: 8, end: 10 }])).toBe('Lun y Mié 08:00');
+  });
+  it('detalla horas distintas', () => {
+    expect(summarizeSessions([{ day: 1, start: 9, end: 11 }, { day: 5, start: 8, end: 10 }])).toBe('Lun 09:00 y Vie 08:00');
+  });
+  it('sin sesiones', () => {
+    expect(summarizeSessions([])).toBe('Sin horario');
+  });
 });
