@@ -25,6 +25,11 @@ export interface MachineConfig {
   reposeMs: number;
   /** En diálogos urgentes no se pausa por inactividad. */
   urgent: boolean;
+  /**
+   * Pasos mínimos antes de pausar. Con una sola opción (p. ej. «Entendido» en la práctica)
+   * 3 vueltas serían solo 3 pasos; así la persona siempre tiene tiempo de pulsar.
+   */
+  minPauseSteps?: number;
 }
 
 export const initialState: MachineState = { status: 'off', groupIndex: null, index: 0, cycles: 0, acceptAfter: 0 };
@@ -51,7 +56,7 @@ export function tick(root: ScanNode[], s: MachineState, cfg: MachineConfig): [Ma
   const next = s.index + 1;
   if (next < list.length) return [{ ...s, index: next }, []];
   const cycles = s.cycles + 1;
-  if (!cfg.urgent && cycles >= cfg.maxCycles) {
+  if (!cfg.urgent && cycles >= cfg.maxCycles && cycles * list.length >= (cfg.minPauseSteps ?? 0)) {
     return [{ ...s, status: 'paused', index: 0, cycles }, [{ type: 'paused' }]];
   }
   return [{ ...s, index: 0, cycles }, []];

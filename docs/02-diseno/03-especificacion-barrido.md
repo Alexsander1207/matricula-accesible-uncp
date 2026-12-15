@@ -445,7 +445,7 @@ Automatizados con Playwright y reloj simulado salvo indicación. La API de reloj
 | CP-07 | Entrar a grupo, activar, «Volver», reinicio tras cambio de vista, reposo ≥ 1 s medido en 10 activaciones | RF-BAR-13, RF-BAR-24, RF-BAR-25 | Auto |
 | CP-08 | **Doble acción:** 1 evento `click` por activación en botón, enlace, casilla y radio enfocados | RF-BAR-09, §5.4 | Auto |
 | CP-09 | Antirrebote: 150 ms → 1 activación; 400 ms → 2 (fuera del reposo) | RF-BAR-26 | Auto |
-| CP-10 | 3 ciclos sin pulsar → «en pausa»; la pulsación siguiente reanuda sin activar | RF-BAR-22, RF-BAR-16 | Auto |
+| CP-10 | 3 ciclos sin pulsar (y al menos 8 pasos) → «en pausa»; la pulsación siguiente reanuda sin activar | RF-BAR-22, RF-BAR-16 | Auto |
 | CP-11 | Diálogo abierto: el cursor solo recorre su contenido y existe «Cancelar» o «Cerrar» | RF-BAR-27 | Auto |
 | CP-12 | Aviso de reserva con T = 6 s: aparece, rompe la pausa, sin pausa automática dentro; «Mantener» alcanzado en 10 de 10; 10 extensiones seguidas | RF-MAT-09, RF-MAT-10, RF-DEM-06, DP-07 | Auto |
 | CP-13 | Cursor visible completo en 1366×768 y a 320 px en todas las posiciones | RF-BAR-21, RF-NAV-04 | Auto (geometría) |

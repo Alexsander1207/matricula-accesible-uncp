@@ -61,7 +61,7 @@ const TEXT_INPUT = 'input:not([type=checkbox]):not([type=radio]):not([type=butto
 
 export function createScanEngine(options: ScanEngineOptions): ScanEngine {
   const root = options.root ?? document.body;
-  const cfgBase = { maxCycles: options.maxCycles ?? 3, reposeMs: options.reposeMs ?? 1000 };
+  const cfgBase = { maxCycles: options.maxCycles ?? 3, reposeMs: options.reposeMs ?? 1000, minPauseSteps: 8 };
   let interval = clampInterval(options.interval);
   let m: MachineState = { ...initialState };
   let tree: ScanNode[] = [];

@@ -61,6 +61,15 @@ describe('máquina de estados', () => {
     expect(s.status).toBe('paused');
     expect(effects).toContain('paused');
   });
+  it('con una sola opción da al menos 8 pasos antes de pausar', () => {
+    const one = buildTree([G('solo', 10, 1)]).slice(0, 1);
+    const slow = { ...cfg, minPauseSteps: 8 };
+    let s = start(0, slow);
+    for (let i = 0; i < 7; i++) [s] = tick(one, s, slow);
+    expect(s.status).toBe('scanning');
+    [s] = tick(one, s, slow);
+    expect(s.status).toBe('paused');
+  });
   it('no se pausa en diálogos urgentes', () => {
     const urgent = { ...cfg, urgent: true };
     let s = start(0, urgent);
