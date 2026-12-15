@@ -1,8 +1,9 @@
-import { FRASES } from './_frases';
+import { FRASES, textoLibre } from './_frases';
 
 /**
- * Voz de la bienvenida con Sol (ADR-25). Función del servidor en Vercel: recibe el id de una
- * frase fija del guion, pide el audio a Sol con la clave que vive solo en la variable de entorno
+ * Voz de la matrícula con Sol (ADR-25). Función del servidor en Vercel: recibe el id de una
+ * frase fija del guion (`id`) o un texto corto de la interfaz (`t`, lo que el barrido lee en voz
+ * alta: «Subir», «Bajar», nombres de botones), pide el audio a Sol con la clave que vive solo en la variable de entorno
  * SOL_API_KEY y lo devuelve como MP3. La respuesta queda en la caché de Vercel, así cada frase se
  * genera una sola vez. Si falta la clave o Sol falla, responde un error y la web usa la voz del
  * navegador.
@@ -32,8 +33,18 @@ function error(status: number, mensaje: string, extra: Record<string, string> = 
 }
 
 export async function GET(request: Request): Promise<Response> {
-  const id = new URL(request.url).searchParams.get('id') ?? '';
-  if (!Object.hasOwn(FRASES, id)) return error(404, 'Frase desconocida.');
+  const params = new URL(request.url).searchParams;
+  const id = params.get('id') ?? '';
+  const crudo = params.get('t');
+  let texto: string;
+  if (crudo !== null) {
+    const limpio = textoLibre(crudo);
+    if (!limpio) return error(404, 'Texto no permitido.');
+    texto = limpio;
+  } else {
+    if (!Object.hasOwn(FRASES, id)) return error(404, 'Frase desconocida.');
+    texto = FRASES[id]!;
+  }
   if (request.headers.get('sec-fetch-site') === 'cross-site') return error(403, 'Solo desde la matrícula.');
 
   const ip = (request.headers.get('x-forwarded-for') ?? '').split(',')[0]?.trim() || 'anon';
@@ -42,7 +53,7 @@ export async function GET(request: Request): Promise<Response> {
   const clave = process.env.SOL_API_KEY;
   if (!clave) return error(503, 'La voz no está configurada.');
 
-  const cuerpo: Record<string, unknown> = { text: FRASES[id], speed: 1.0, output_format: 'mp3' };
+  const cuerpo: Record<string, unknown> = { text: texto, speed: 1.0, output_format: 'mp3' };
   const voz = process.env.SOL_VOICE_ID;
   if (voz) cuerpo.voice_id = voz;
 

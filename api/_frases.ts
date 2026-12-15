@@ -19,3 +19,12 @@ export const FRASES: Readonly<Record<string, string>> = {
   'teclado-listo': 'Listo. Usa la matrícula como cualquier página web.',
   'gesto-listo': 'Haz tu gesto para empezar.',
 };
+
+/** Textos libres: cortos y solo letras, números y puntuación común. No sirve para leer textos largos. */
+const TEXTO_PERMITIDO = /^[\p{L}\p{N} .,;:¿?¡!«»"'()\-–/·%°]{1,80}$/u;
+
+/** Texto libre limpio, o null si no se permite. */
+export function textoLibre(crudo: string): string | null {
+  const t = crudo.normalize('NFC').replace(/\s+/g, ' ').trim();
+  return TEXTO_PERMITIDO.test(t) ? t : null;
+}

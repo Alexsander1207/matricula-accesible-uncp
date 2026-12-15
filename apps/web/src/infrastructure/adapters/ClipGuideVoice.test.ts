@@ -45,8 +45,31 @@ describe('canal único de voz', () => {
     await guide;
     await flush();
     // Solo la última frase libre, y recién al terminar la guía.
-    expect(b.log).toEqual(['<stop>', 'Hola', 'Botón Ingresar']);
+    expect(b.log.filter((x) => x !== '<stop>')).toEqual(['Hola', 'Botón Ingresar']);
     expect(b.maxAtOnce()).toBe(1);
+  });
+
+  it('con Sol, las frases libres (lo que lee el barrido) también suenan con Sol, no con el navegador', async () => {
+    const urls: string[] = [];
+    vi.stubGlobal('fetch', vi.fn(async (u: string) => {
+      urls.push(u);
+      return u.endsWith('manifest.json') ? new Response('{"clips":[]}') : new Response(new Blob([new Uint8Array([1])]), { headers: { 'Content-Type': 'audio/mpeg' } });
+    }));
+    vi.stubGlobal('URL', Object.assign(Object.create(URL), { createObjectURL: () => 'blob:x' }));
+    const played: string[] = [];
+    vi.stubGlobal('Audio', class {
+      private handlers: Record<string, () => void> = {};
+      constructor(public src: string) {}
+      addEventListener(e: string, h: () => void) { this.handlers[e] = h; }
+      play() { played.push(this.src); queueMicrotask(() => { this.handlers.playing?.(); this.handlers.ended?.(); }); return Promise.resolve(); }
+      pause() {}
+    });
+    const b = fakeBrowser();
+    const voice = new ClipGuideVoice(b.tts, '/voz/', '/api/voz');
+    await voice.free.say('Bajar');
+    expect(urls.some((u) => u.includes('t=Bajar'))).toBe(true);
+    expect(played).toEqual(['blob:x']);
+    expect(b.log.filter((x) => x !== '<stop>')).toEqual([]);
   });
 
   it('una frase nueva de la guía corta la anterior', async () => {

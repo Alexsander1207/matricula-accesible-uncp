@@ -4,6 +4,8 @@ import type { GuideVoicePort, TtsPort, VoiceEvent, VoiceSource } from '../../app
 const VOICE_VERSION = 1;
 /** Cuánto se espera a que Sol entregue una frase antes de usar la voz del navegador. */
 const SOL_WAIT_MS = 8000;
+/** Frases libres (lo que lee el barrido): si Sol tarda más, se calla esa frase. */
+const FREE_WAIT_MS = 3000;
 
 /**
  * Canal único de voz (ADR-25). Nunca suenan dos voces a la vez.
@@ -11,11 +13,13 @@ const SOL_WAIT_MS = 8000;
  * - Las frases de la guía (`say(id, text)`) prueban, en orden: un audio grabado `voz/<id>.mp3`
  *   (si está en `voz/manifest.json`), la voz de Sol desde la función propia `/api/voz` (la clave
  *   vive solo en el servidor) y la voz del navegador. Cada frase corta la anterior.
- * - Las frases libres del resto de la app (`free`, que es el `TtsPort` de la app: barrido, cámara,
- *   desplazamiento) usan la voz del navegador, pero no pisan una frase de la guía: esperan a que
- *   termine y solo se dice la última.
- * - Sol se decide una vez por visita: si la primera frase no llega a tiempo o la función responde
- *   error, toda la visita usa la voz del navegador, para no mezclar voces.
+ * - Las frases libres del resto de la app (`free`, que es el `TtsPort` de la app: lo que lee el
+ *   barrido, cámara, desplazamiento) también salen con Sol (`/api/voz?t=`), con la misma voz. No
+ *   pisan una frase de la guía: esperan a que termine y solo se dice la última. Una frase libre
+ *   nueva corta la libre anterior (el barrido ya avanzó).
+ * - Sol se decide una vez por visita: si la primera frase de la guía no llega a tiempo o la función
+ *   responde error, toda la visita usa la voz del navegador, para no mezclar voces. Si Sol funciona
+ *   pero una frase libre tarda, esa frase se calla en vez de sonar con otra voz.
  * - Cada frase que empieza o termina se avisa con el evento `voz:estado` (registro de pruebas).
  */
 export class ClipGuideVoice implements GuideVoicePort {
@@ -23,6 +27,8 @@ export class ClipGuideVoice implements GuideVoicePort {
   private current: { audio: HTMLAudioElement; finish: () => void } | null = null;
   private run = 0;
   private guideBusy = false;
+  /** Qué suena ahora por el canal: una frase de la guía o una frase libre. */
+  private kind: 'guia' | 'libre' | null = null;
   private pending: string | null = null;
   private sol: 'desconocido' | 'disponible' | 'caida';
   private readonly loads = new Map<string, Promise<string | null>>();
@@ -40,19 +46,20 @@ export class ClipGuideVoice implements GuideVoicePort {
   ) {
     this.sol = api ? 'desconocido' : 'caida';
     const say = (text: string): Promise<void> => {
-      if (this.guideBusy) {
+      if (!text.trim()) return Promise.resolve();
+      if (this.guideBusy && this.kind === 'guia') {
         this.pending = text;
         return Promise.resolve();
       }
-      return this.speakBrowser(text);
+      return this.speakFree(text);
     };
     this.free = {
-      available: () => browser.available(),
+      available: () => browser.available() || this.sol !== 'caida',
       speak: (text: string) => void say(text),
       say,
       stop: () => {
         this.pending = null;
-        if (!this.guideBusy) browser.stop();
+        if (this.kind === 'libre') this.stop();
       },
     };
   }
@@ -81,26 +88,30 @@ export class ClipGuideVoice implements GuideVoicePort {
    * Solo un «no configurado» (503) o una frase fuera de la lista apagan Sol para la visita;
    * un tropiezo pasajero (Sol ocupado, red) deja la frase libre para reintentarla.
    */
-  private load(id: string): Promise<string | null> {
-    let p = this.loads.get(id);
+  private load(id: string, text?: string): Promise<string | null> {
+    const key = text === undefined ? id : `t:${text}`;
+    let p = this.loads.get(key);
     if (!p) {
-      p = fetch(`${this.api}?id=${encodeURIComponent(id)}&v=${VOICE_VERSION}`)
+      const query = text === undefined ? `id=${encodeURIComponent(id)}` : `t=${encodeURIComponent(text)}`;
+      p = fetch(`${this.api}?${query}&v=${VOICE_VERSION}`)
         .then(async (res) => {
           if (res.ok && (res.headers.get('content-type') ?? '').startsWith('audio/')) {
             const url = URL.createObjectURL(await res.blob());
             if (this.sol === 'desconocido') this.sol = 'disponible';
             return url;
           }
+          // Un texto libre rechazado (404) solo se calla; no apaga Sol.
+          if (text !== undefined && res.status === 404) return null;
           // index.html (sin función), 404, 403 o 503: Sol no está para esta visita.
           if (res.ok || res.status === 503 || res.status === 404 || res.status === 403) this.sol = 'caida';
-          this.loads.delete(id);
+          this.loads.delete(key);
           return null;
         })
         .catch(() => {
-          this.loads.delete(id);
+          this.loads.delete(key);
           return null;
         });
-      this.loads.set(id, p);
+      this.loads.set(key, p);
     }
     return p;
   }
@@ -114,21 +125,21 @@ export class ClipGuideVoice implements GuideVoicePort {
   }
 
   /** Espera la frase de Sol hasta el límite, reintentando si Sol estuvo ocupado. */
-  private async fromSol(id: string, mine: number): Promise<string | null> {
-    const deadline = Date.now() + SOL_WAIT_MS;
+  private async fromSol(id: string, mine: number, text?: string): Promise<string | null> {
+    const deadline = Date.now() + (text === undefined ? SOL_WAIT_MS : FREE_WAIT_MS);
     while (this.sol !== 'caida' && mine === this.run) {
       const left = deadline - Date.now();
       if (left <= 0) break;
       const url = await Promise.race([
-        this.load(id),
+        this.load(id, text),
         new Promise<'tarde'>((r) => setTimeout(() => r('tarde'), left)),
       ]);
       if (typeof url === 'string') return url;
       if (url === 'tarde') break;
       await new Promise((r) => setTimeout(r, Math.min(1000, Math.max(0, deadline - Date.now()))));
     }
-    // Si la primera frase de la visita no llega a tiempo, toda la visita usa el navegador.
-    if (this.sol === 'desconocido' && mine === this.run) this.sol = 'caida';
+    // Si la primera frase de la guía no llega a tiempo, toda la visita usa el navegador.
+    if (text === undefined && this.sol === 'desconocido' && mine === this.run) this.sol = 'caida';
     return null;
   }
 
@@ -152,6 +163,7 @@ export class ClipGuideVoice implements GuideVoicePort {
     const mine = ++this.run;
     this.cut = new Promise<void>((r) => { this.cutNow = r; });
     this.guideBusy = true;
+    this.kind = 'guia';
     try {
       const clips = await this.available();
       if (mine !== this.run) return;
@@ -171,16 +183,42 @@ export class ClipGuideVoice implements GuideVoicePort {
     }
   }
 
-  /** La guía terminó: suena la última frase libre que esperaba, si hay. */
+  private solDown(): boolean {
+    return this.sol === 'caida';
+  }
+
+  /** Frase libre (lo que lee el barrido): con Sol si está; con el navegador solo si Sol cayó. */
+  private async speakFree(text: string): Promise<void> {
+    this.stop();
+    const mine = ++this.run;
+    this.cut = new Promise<void>((r) => { this.cutNow = r; });
+    this.guideBusy = true;
+    this.kind = 'libre';
+    try {
+      if (this.sol !== 'caida') {
+        const url = await this.fromSol('', mine, text);
+        if (mine !== this.run) return;
+        if (url && (await this.play(url, mine, 'sol', undefined, text))) return;
+        // Sol funciona pero esta frase no llegó: se calla, para no sonar con otra voz.
+        if (mine !== this.run || !this.solDown()) return;
+      }
+      await Promise.race([this.speakBrowser(text), this.cut]);
+    } finally {
+      if (mine === this.run) this.release();
+    }
+  }
+
+  /** Terminó la frase: suena la última frase libre que esperaba, si hay. */
   private release(): void {
     this.guideBusy = false;
+    this.kind = null;
     const next = this.pending;
     this.pending = null;
-    if (next) void this.speakBrowser(next);
+    if (next) void this.speakFree(next);
   }
 
   /** Reproduce el audio; devuelve false si no pudo sonar (para usar el respaldo). */
-  private play(url: string, mine: number, fuente: VoiceSource, id: string, texto: string): Promise<boolean> {
+  private play(url: string, mine: number, fuente: VoiceSource, id: string | undefined, texto: string): Promise<boolean> {
     return new Promise((resolve) => {
       const audio = new Audio(url);
       let settled = false;
@@ -212,6 +250,7 @@ export class ClipGuideVoice implements GuideVoicePort {
     this.cutNow();
     this.run++;
     this.guideBusy = false;
+    this.kind = null;
     if (this.current) {
       this.current.audio.pause();
       this.current.finish();

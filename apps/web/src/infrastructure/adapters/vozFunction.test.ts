@@ -76,6 +76,18 @@ describe('función /api/voz (voz de Sol en el servidor)', () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
+  it('lee textos cortos de la interfaz (lo que dice el barrido) y rechaza textos largos o raros', async () => {
+    env.SOL_API_KEY = 'clave-de-prueba';
+    const fetchMock = vi.fn(async () => new Response(new Uint8Array([1]), { headers: { 'Content-Type': 'audio/mpeg' } }));
+    vi.stubGlobal('fetch', fetchMock);
+    const libre = (t: string) => GET(new Request(`https://matricula.test/api/voz?t=${encodeURIComponent(t)}`, { headers: { 'x-forwarded-for': `10.1.0.${++ip}` } }));
+    expect((await libre('Salir del modo barrido')).status).toBe(200);
+    expect(JSON.parse((fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].body as string).text).toBe('Salir del modo barrido');
+    expect((await libre('x'.repeat(81))).status).toBe(404);
+    expect((await libre('<script>')).status).toBe(404);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
   it('limita las solicitudes por persona', async () => {
     env.SOL_API_KEY = 'clave-de-prueba';
     vi.stubGlobal('fetch', vi.fn(async () => new Response(new Uint8Array([1]), { headers: { 'Content-Type': 'audio/mpeg' } })));
