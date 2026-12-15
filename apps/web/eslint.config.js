@@ -27,6 +27,8 @@ export default tseslint.config(
       'react-hooks/rules-of-hooks': 'error',
       'react-hooks/exhaustive-deps': 'warn',
       'jsx-a11y/no-autofocus': ['error', { ignoreNonDOM: true }],
+      // Safari/VoiceOver quita la semántica de lista cuando list-style es none; role="list" la devuelve.
+      'jsx-a11y/no-redundant-roles': ['error', { ul: ['list'] }],
     },
   },
   layer('domain', ['application', 'infrastructure', 'ui']),

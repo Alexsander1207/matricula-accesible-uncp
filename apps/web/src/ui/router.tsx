@@ -1,4 +1,4 @@
-import { createBrowserRouter, Navigate, Outlet } from 'react-router';
+import { createBrowserRouter, Navigate, Outlet, type RouteObject } from 'react-router';
 import { useSessionStore } from '../application/sessionStore';
 import { AppShell } from './shell/AppShell';
 import { LoginView } from './views/LoginView';
@@ -21,7 +21,7 @@ function RedirectIfSignedIn() {
 }
 
 /** Rutas de la SPA (ADR-05). Ajustes y avisos son diálogos, no rutas. */
-export const router = createBrowserRouter([
+export const routes: RouteObject[] = [
   {
     element: <AppShell />,
     children: [
@@ -41,4 +41,6 @@ export const router = createBrowserRouter([
       { path: '*', element: <NotFoundView /> },
     ],
   },
-]);
+];
+
+export const router = createBrowserRouter(routes);
