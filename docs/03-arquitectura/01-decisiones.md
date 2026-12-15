@@ -284,6 +284,14 @@ Convenciones: Conventional Commits (en español), ramas `feat/…`, ADRs en `doc
 **Consecuencias.** Componentes nuevos en la UI: `WelcomeDialog` (`ui/a11y/onboarding`) y `ScrollRail` (`ui/a11y/scroll`). La lógica de desplazamiento (cuánto moverse y si se está en un extremo) es pura y probada sin navegador. El puntero aprende a repetir sobre los controles marcados `data-pointer-repeat`.
 **Motivan.** P1, P2, RF-AJU-19, RF-NAV-20, RF-AJU-10; prueba de alex con su cámara.
 
+**Actualización (2026-12-15, 10:30 p. m.): inicio guiado por voz.** alex probó la bienvenida y la descartó como inicio: para elegir una opción había que hacer clic, justo lo que la persona sin manos no puede. Se cambia el inicio:
+- **Pantalla de inicio:** en la primera visita la app abre a pantalla completa con «Pulsa cualquier tecla o toca la pantalla para empezar». Cualquier tecla, clic, toque o pulsador sirve. Ese único toque es el que el navegador exige para hablar y para pedir la cámara; si la persona no puede darlo, lo da quien la acompaña.
+- **Opciones que se recorren solas:** la voz se presenta y lee cada opción mientras la resalta (el foco se mueve con ella). Cualquier tecla, toque o pulsador elige la opción resaltada; el teclado y el ratón siguen eligiendo cualquiera directamente. La bienvenida ya no necesita manos.
+- **Práctica y recorrido:** tras calibrar el gesto (o elegir pulsador), una pantalla «Así se usa» explica en tres frases la luz del barrido, Subir/Bajar y Volver, y pide practicar: «cuando la luz esté sobre Entendido, haz tu gesto». Solo al lograrlo entra al ingreso.
+- **Voz con audios grabados:** las frases fijas de la guía se reproducen desde audios en `public/voz/` (listados en `manifest.json`), generados con una voz de calidad (Sol AI) a partir del guion `docs/02-diseno/04-guion-voz.md`. Si falta un audio, se usa la voz del navegador. Las frases que cambian (cursos, conteos) siguen con la voz del navegador. Sin servidor: los audios son archivos estáticos.
+- **Límite declarado:** ninguna página puede hablar antes del primer toque; con la app instalada en Chrome el navegador permite reproducir audio sin ese toque (política de reproducción automática), lo que se comprueba en la demo.
+- **Consecuencias:** `WelcomeDialog` pasa a tener fases (inicio, elegir, práctica); nuevo puerto `GuideVoicePort` con el adaptador `ClipGuideVoice` (audio con respaldo en `TtsPort`); la guía hablada del barrido calla mientras la bienvenida habla.
+
 ---
 ## Vetos posibles (resumen; detalle en el mensaje de entrega)
 | Decisión | Alternativa si alex la veta |

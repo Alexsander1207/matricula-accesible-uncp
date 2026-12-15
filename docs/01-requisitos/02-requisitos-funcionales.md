@@ -4110,7 +4110,7 @@ Personalización en tiempo real de tamaño, contraste, movimiento, barrido y ses
 | Prioridad (MoSCoW) | Should. Sin esto, una persona sin manos depende de otra cada vez que entra o para leer la página completa. |
 | Actor o perfil | Estudiante (perfiles P1 y P2) |
 | Fuente | Prueba de alex con su cámara (15-dic); ADR-25 |
-| Criterio de aceptación | Con instalación nueva aparece la bienvenida con tres opciones (sin manos con cámara, pulsador o Espacio, teclado o ratón); «sin manos» enciende la voz y abre la calibración, y al guardar quedan encendidos gesto, barrido y voz; al recargar la página, sin tocar nada, la cámara y el barrido arrancan y se muestra «Haz tu gesto para empezar»; la bienvenida no vuelve a salir y se puede abrir desde el ingreso. |
+| Criterio de aceptación | Con instalación nueva aparece una pantalla de inicio que se pasa con cualquier tecla, clic o toque; luego la bienvenida lee y resalta sola sus tres opciones (sin manos con cámara, pulsador o Espacio, teclado o ratón) y cualquier tecla o toque elige la resaltada; tras calibrar o elegir pulsador hay una práctica «Así se usa» que se supera eligiendo «Entendido» con el gesto o el pulsador; «sin manos» enciende la voz y abre la calibración, y al guardar quedan encendidos gesto, barrido y voz; al recargar la página, sin tocar nada, la cámara y el barrido arrancan y se muestra «Haz tu gesto para empezar»; la bienvenida no vuelve a salir y se puede abrir desde el ingreso. |
 | Verificación | Prueba + Demostración. Verifica: responsable de pruebas funcionales (QA) |
 | Dependencias | [RF-AJU-10](02-requisitos-funcionales.md#rf-aju-10), [RF-AJU-18](02-requisitos-funcionales.md#rf-aju-18), [RF-BAR-39](02-requisitos-funcionales.md#rf-bar-39) |
 | Dependencia externa | — |
