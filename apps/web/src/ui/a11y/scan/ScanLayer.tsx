@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Dialog } from '../../components/Dialog';
 import { btn } from '../../components/button';
 import sc from '../../styles/modules/Scan.module.css';
@@ -11,6 +12,16 @@ export function ScanLayer() {
   const active = state && state.status !== 'off';
   const chooser = gesture ? 'Espacio o tu gesto eligen' : 'Espacio elige';
   const seconds = state ? state.intervalSeconds.toFixed(1).replace('.', ',') : '';
+
+  // Con la barra fija abajo, la página reserva espacio para que nada enfocado quede tapado (WCAG 2.4.11).
+  useEffect(() => {
+    const root = document.documentElement;
+    if (active) root.dataset.scanBar = '';
+    else delete root.dataset.scanBar;
+    return () => {
+      delete root.dataset.scanBar;
+    };
+  }, [active]);
 
   return (
     <>
