@@ -9,12 +9,12 @@ test('matrícula de punta a punta con avisos y cruce', async ({ page }) => {
 
   await page.getByRole('link', { name: 'Ver secciones de Ingeniería de Software II' }).click();
   await page.getByRole('button', { name: 'Elegir sección A' }).click();
-  await expect(page.getByText('En tu plan')).toBeVisible();
+  await expect(page.getByText('En tu plan', { exact: true })).toBeVisible();
 
   await page.goto('/cursos/IS-603');
   await expect(page.getByText(/Se cruza con/)).toBeVisible();
   await page.getByRole('button', { name: 'Elegir sección B' }).click();
-  await expect(page.getByText('En tu plan')).toBeVisible();
+  await expect(page.getByText('En tu plan', { exact: true })).toBeVisible();
 
   await page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: /Mi plan/ }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Mi plan de matrícula' })).toBeFocused();

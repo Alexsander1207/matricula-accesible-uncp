@@ -76,11 +76,12 @@ export function AppShell() {
     <div className={s.shell}>
       <a className="skip-link" href="#contenido" data-scan-skip="">{copy.skipLink}</a>
       <header className={s.topbar} data-scan-group="menu" data-scan-label="Menú">
-        <NavLink to="/inicio" className={s.brand} aria-label={`${copy.appName}, ir al inicio`}>
+        <NavLink to="/inicio" className={s.brand}>
           <span className={s.brandMark} aria-hidden="true"><GraduationCap size={24} /></span>
-          <span aria-hidden="true">
+          <span>
             <span className={s.brandName} style={{ display: 'block' }}>{copy.appName}</span>
             <span className={s.brandSub}>Periodo {catalog.term}</span>
+            <span className="sr-only">, ir al inicio</span>
           </span>
         </NavLink>
         <nav aria-label={copy.nav.label} className={s.nav}>
