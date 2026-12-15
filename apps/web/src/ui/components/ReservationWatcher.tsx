@@ -56,6 +56,8 @@ export function ReservationWatcher() {
       <h2 id="reserva-titulo">Tu reserva está por vencer</h2>
       <p>Quedan <strong>{formatRemaining(remaining)}</strong>. Si no haces nada, tus vacantes se liberan.</p>
       <div className="row">
+        {/* El foco inicial en «Mantener mi reserva» lo exige la especificación del aviso (ADR-12). */}
+        {/* eslint-disable-next-line jsx-a11y/no-autofocus */}
         <button type="button" className="btn btn-lg" autoFocus onClick={() => { keep(); announce('Reserva mantenida.'); }}>
           Mantener mi reserva
         </button>

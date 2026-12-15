@@ -31,6 +31,7 @@ export function Dialog({ open, onClose, labelledBy, className, urgent, children 
       ref={ref}
       className={className}
       aria-labelledby={labelledBy}
+      role={urgent ? 'alertdialog' : undefined}
       data-scan-urgent={urgent ? '' : undefined}
       onClose={() => {
         window.dispatchEvent(new CustomEvent('scan:dialog-close'));
