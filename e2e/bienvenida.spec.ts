@@ -4,6 +4,13 @@ import { auditar, ingresar } from './ayuda';
 /** ADR-25: bienvenida de la primera visita y desplazamiento sin manos. */
 test.describe('primera visita', () => {
   test.use({ storageState: { cookies: [], origins: [] } });
+  // El Chrome de CI no tiene voces y termina cada frase al instante; aquí se simula una voz
+  // que tarda (como en un equipo real) para comprobar que las opciones esperan a la presentación.
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      if ('speechSynthesis' in window) window.speechSynthesis.speak = () => {};
+    });
+  });
 
   test('abre con una pantalla de inicio, lee las opciones y no vuelve a salir', async ({ page }, testInfo) => {
     await page.goto('/ingreso');
