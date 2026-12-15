@@ -1,12 +1,18 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
+import { CalendarCheck, CircleX, Eye, EyeOff, GraduationCap, Keyboard, Lock, Settings, Sparkles, User } from 'lucide-react';
 import { isPresenterMode } from '../../application/presenter';
 import { usePlanStore } from '../../application/planStore';
 import { useSessionStore } from '../../application/sessionStore';
 import { validateLogin, type LoginErrors } from '../../domain/validation';
-import { demoStudent } from '../../infrastructure/catalog';
+import { catalog, demoStudent } from '../../infrastructure/catalog';
 import { useViewLifecycle } from '../a11y/useViewLifecycle';
+import { btn } from '../components/button';
 import { copy } from '../copy';
+import { useUiStore } from '../uiStore';
+import a from '../styles/modules/App.module.css';
+import al from '../styles/modules/Alert.module.css';
+import f from '../styles/modules/Field.module.css';
 
 export function LoginView() {
   const t = copy.login;
@@ -18,6 +24,7 @@ export function LoginView() {
   const summaryRef = useRef<HTMLDivElement>(null);
   const signIn = useSessionStore((s) => s.signIn);
   const loadPlan = usePlanStore((s) => s.load);
+  const openSettings = useUiStore((s) => s.openSettings);
   const navigate = useNavigate();
   const presenter = isPresenterMode();
 
@@ -38,62 +45,105 @@ export function LoginView() {
     enter(code);
   };
 
-  const errorList = Object.values(errors);
+  const errorList = Object.entries(errors) as [keyof LoginErrors, string][];
   return (
-    <div className="auth" data-scan-group="ingreso" data-scan-label="Ingreso">
-      <p className="eyebrow">Matrícula 2027-I abierta</p>
-      <h1 ref={heading} tabIndex={-1}>{t.title}</h1>
-      <p className="muted">{t.intro}</p>
-
-      {errorList.length > 0 && (
-        <div className="alert alert-error" role="alert" tabIndex={-1} ref={summaryRef}>
-          <p><strong>{t.errorSummary}</strong></p>
-          <ul>{errorList.map((m) => <li key={m}>{m}</li>)}</ul>
+    <div className={a.auth}>
+      <div className={a.authBrand}>
+        <p style={{ display: 'flex', alignItems: 'center', gap: 10, fontWeight: 800, color: 'inherit' }}>
+          <GraduationCap aria-hidden="true" size={32} />Matrícula UNCP
+        </p>
+        <div className="stack">
+          <p style={{ fontSize: '2rem', fontWeight: 800, lineHeight: 1.15, color: 'inherit' }}>Tu matrícula, paso a paso y sin barreras.</p>
+          <p>Periodo {catalog.term}. Cierra el {catalog.closingDate}.</p>
         </div>
-      )}
-
-      {presenter && (
-        <button type="button" className="btn btn-ghost btn-block" onClick={() => enter(demoStudent.code)}>
-          {t.quick}
-        </button>
-      )}
-
-      <form onSubmit={onSubmit} noValidate>
-        <div className="field">
-          <label htmlFor="codigo">{t.code}</label>
-          <input
-            id="codigo"
-            name="codigo"
-            autoComplete="username"
-            value={code}
-            onChange={(e) => setCode(e.target.value)}
-            aria-describedby={errors.code ? 'codigo-h codigo-err' : 'codigo-h'}
-            aria-invalid={errors.code ? true : undefined}
-          />
-          <span className="hint" id="codigo-h">{t.codeHint}</span>
-          {errors.code && <p className="err" id="codigo-err">{errors.code}</p>}
-        </div>
-        <div className="field">
-          <div className="row">
-            <label htmlFor="clave">{t.password}</label>
-            <button type="button" className="btn btn-quiet" aria-pressed={showPassword} aria-controls="clave" onClick={() => setShowPassword((v) => !v)}>
-              {showPassword ? t.hide : t.show}
+        <ul className={a.authList}>
+          <li><Sparkles aria-hidden="true" size={22} />Cursos sugeridos para tu ciclo</li>
+          <li><CalendarCheck aria-hidden="true" size={22} />Te avisamos si un horario se cruza</li>
+          <li><Keyboard aria-hidden="true" size={22} />Funciona con teclado, lector y un solo pulsador</li>
+        </ul>
+      </div>
+      <div className={a.authMain}>
+        <div className={a.authCard} data-scan-group="ingreso" data-scan-label="Ingreso">
+          <div className={a.authTop}>
+            <p className={a.eyebrow}>Matrícula {catalog.term} abierta</p>
+            <button type="button" className={btn('ghost', 'compact')} onClick={openSettings}>
+              <Settings aria-hidden="true" size={18} />Ajustes
             </button>
           </div>
-          <input
-            id="clave"
-            name="clave"
-            type={showPassword ? 'text' : 'password'}
-            autoComplete="current-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            aria-describedby={errors.password ? 'clave-err' : undefined}
-            aria-invalid={errors.password ? true : undefined}
-          />
-          {errors.password && <p className="err" id="clave-err">{errors.password}</p>}
+          <div>
+            <h1 ref={heading} tabIndex={-1}>{t.title}</h1>
+            <p className="muted">{t.intro}</p>
+          </div>
+
+          {errorList.length > 0 && (
+            <div className={`${al.alert} ${al.error}`} role="alert" tabIndex={-1} ref={summaryRef}>
+              <CircleX className={al.icon} aria-hidden="true" size={24} />
+              <div>
+                <p className={al.title}>{t.errorSummary}</p>
+                <ul className={al.text}>
+                  {errorList.map(([k, m]) => <li key={k}><a href={k === 'code' ? '#codigo' : '#clave'}>{m}</a></li>)}
+                </ul>
+              </div>
+            </div>
+          )}
+
+          {presenter && (
+            <button type="button" className={btn('soft', 'large', 'block')} onClick={() => enter(demoStudent.code)}>
+              <Sparkles aria-hidden="true" size={20} />{t.quick}
+            </button>
+          )}
+
+          <form onSubmit={onSubmit} noValidate className="stack">
+            <div className={f.field}>
+              <label className={f.label} htmlFor="codigo">{t.code}</label>
+              <div className={f.control}>
+                <User className={f.icon} aria-hidden="true" size={20} />
+                <input
+                  className={f.input}
+                  id="codigo"
+                  name="codigo"
+                  autoComplete="username"
+                  value={code}
+                  onChange={(e) => setCode(e.target.value)}
+                  aria-describedby={errors.code ? 'codigo-h codigo-err' : 'codigo-h'}
+                  aria-invalid={errors.code ? true : undefined}
+                />
+              </div>
+              <span className={f.help} id="codigo-h">{t.codeHint}</span>
+              {errors.code && <p className={f.error} id="codigo-err"><CircleX aria-hidden="true" size={16} />{errors.code}</p>}
+            </div>
+            <div className={f.field}>
+              <label className={f.label} htmlFor="clave">{t.password}</label>
+              <div className={f.control}>
+                <Lock className={f.icon} aria-hidden="true" size={20} />
+                <input
+                  className={f.input}
+                  id="clave"
+                  name="clave"
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  aria-describedby={errors.password ? 'clave-err' : undefined}
+                  aria-invalid={errors.password ? true : undefined}
+                />
+                <button
+                  type="button"
+                  className={f.trailing}
+                  aria-label={showPassword ? `${t.hide} contraseña` : `${t.show} contraseña`}
+                  aria-pressed={showPassword}
+                  aria-controls="clave"
+                  onClick={() => setShowPassword((v) => !v)}
+                >
+                  {showPassword ? <EyeOff aria-hidden="true" size={20} /> : <Eye aria-hidden="true" size={20} />}
+                </button>
+              </div>
+              {errors.password && <p className={f.error} id="clave-err"><CircleX aria-hidden="true" size={16} />{errors.password}</p>}
+            </div>
+            <button type="submit" className={btn('primary', 'large', 'block')}>{t.submit}</button>
+          </form>
         </div>
-        <button type="submit" className="btn btn-lg btn-block">{t.submit}</button>
-      </form>
+      </div>
     </div>
   );
 }

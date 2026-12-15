@@ -1,8 +1,24 @@
 import { Link } from 'react-router';
+import { ArrowRight, BookOpen, CalendarClock, CalendarDays, Check, ScanLine, Sparkles, Timer } from 'lucide-react';
 import { usePlanStore } from '../../application/planStore';
+import { useReservationStore } from '../../application/reservationStore';
 import { useSessionStore } from '../../application/sessionStore';
-import { catalog } from '../../infrastructure/catalog';
+import { useSettingsStore } from '../../application/settingsStore';
+import { resolvePlan } from '../../domain/plan';
+import { formatRemaining } from '../../domain/reservation';
+import { catalog, courses } from '../../infrastructure/catalog';
 import { useViewLifecycle } from '../a11y/useViewLifecycle';
+import { btn } from '../components/button';
+import { hueStyle } from '../components/CourseIcon';
+import { CreditRing } from '../components/CreditRing';
+import { cx } from '../components/cx';
+import { WeekGrid } from '../components/WeekGrid';
+import { copy } from '../copy';
+import a from '../styles/modules/App.module.css';
+import b from '../styles/modules/Badge.module.css';
+import h from '../styles/modules/Hero.module.css';
+
+const STEPS = ['Elegir cursos', 'Armar horario', 'Revisar', 'Confirmar'] as const;
 
 export function HomeView() {
   const student = useSessionStore((s) => s.student);
@@ -10,22 +26,143 @@ export function HomeView() {
   const entries = usePlanStore((s) => s.entries);
   const credits = usePlanStore((s) => s.credits());
   const last = usePlanStore((s) => s.enrollments.filter((e) => e.studentCode === student?.code).at(-1));
+  const reservation = useReservationStore((s) => s);
+  const scanEnabled = useSettingsStore((s) => s.scanEnabled);
+  const updateSettings = useSettingsStore((s) => s.update);
+  const plan = resolvePlan(courses, entries);
+
+  // Paso actual: 0 elegir, 2 revisar, 4 = todo hecho.
+  const current = last ? 4 : entries.length > 0 ? 2 : 0;
+  const pending = 4 - current;
+  const lead = last
+    ? `Tu matrícula ${catalog.term} está confirmada. Puedes ver tu constancia cuando quieras.`
+    : pending === 4
+      ? `Empieza eligiendo tus cursos. Tienes hasta el ${catalog.closingDate} para confirmar.`
+      : `Te ${pending === 1 ? 'falta 1 paso' : `faltan ${pending} pasos`}. Tienes hasta el ${catalog.closingDate} para confirmar.`;
+
   return (
-    <>
-      <section className="hero" aria-labelledby="t-main" data-scan-group="matricula" data-scan-label="Matrícula">
-        <h1 id="t-main" ref={heading} tabIndex={-1}>Hola, {student?.firstName}</h1>
-        <p>Matrícula {catalog.term} abierta hasta el {catalog.closingDate}.</p>
-        {last ? (
-          <p>Ya confirmaste tu matrícula. <Link to={`/comprobante/${last.id}`}>Ver constancia {last.id}</Link></p>
-        ) : (
-          <Link className="btn btn-lg" to="/cursos">Elegir mis cursos</Link>
-        )}
+    <div className="stack">
+      <section className={h.hero} aria-labelledby="t-main" data-scan-group="matricula" data-scan-label="Matrícula">
+        <div style={{ position: 'relative', zIndex: 1 }}>
+          <span className={cx(b.badge, b.accent)}><Sparkles aria-hidden="true" size={16} />Matrícula {catalog.term} abierta</span>
+          <h1 id="t-main" ref={heading} tabIndex={-1} className={h.greeting} style={{ marginTop: 12 }}>Hola, {student?.firstName}</h1>
+          <p className={h.lead}>{lead}</p>
+          <ol className={h.steps} aria-label="Pasos de tu matrícula">
+            {STEPS.map((label, i) => {
+              const done = i < current;
+              const isCurrent = i === current;
+              return (
+                <li key={label} className={h.step} data-state={done ? 'done' : undefined} aria-current={isCurrent ? 'step' : undefined}>
+                  <span className={h.dot} aria-hidden="true">{done ? <Check size={18} strokeWidth={3} /> : i + 1}</span>
+                  {label}
+                  {done && <span className="sr-only"> (hecho)</span>}
+                </li>
+              );
+            })}
+          </ol>
+          <div className={h.actions}>
+            {last ? (
+              <Link className={btn('primary', 'large')} to={`/comprobante/${last.id}`} style={{ background: 'var(--accent)', color: '#14201A' }}>
+                Ver mi constancia<ArrowRight aria-hidden="true" size={20} />
+              </Link>
+            ) : entries.length > 0 ? (
+              <>
+                <Link className={btn('primary', 'large')} to="/revision" style={{ background: 'var(--accent)', color: '#14201A' }}>
+                  Revisar mi matrícula<ArrowRight aria-hidden="true" size={20} />
+                </Link>
+                <Link className={cx(btn('secondary', 'large'), h.onDark)} to="/cursos"><BookOpen aria-hidden="true" size={20} />Seguir eligiendo</Link>
+              </>
+            ) : (
+              <Link className={btn('primary', 'large')} to="/cursos" style={{ background: 'var(--accent)', color: '#14201A' }}>
+                Elegir mis cursos<ArrowRight aria-hidden="true" size={20} />
+              </Link>
+            )}
+          </div>
+        </div>
+        <div className={h.float}>
+          <p className="muted" style={{ fontWeight: 700 }}>Créditos</p>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBlock: 12 }}>
+            <CreditRing value={credits} max={catalog.maxCredits} size={104} />
+            <p><strong style={{ fontSize: '1.125rem' }}>{entries.length} {entries.length === 1 ? 'curso' : 'cursos'}</strong><br /><span className="muted">en tu plan</span></p>
+          </div>
+          <p className="sr-only">{credits} de {catalog.maxCredits} créditos.</p>
+          {reservation.status !== 'none' && (
+            <span className={cx(b.badge, b.warning)}><Timer aria-hidden="true" size={16} />Reserva {formatRemaining(reservation.remaining)}</span>
+          )}
+        </div>
       </section>
-      <section className="card" aria-labelledby="t-resumen">
-        <h2 id="t-resumen">Tu plan</h2>
-        <p>{entries.length} cursos elegidos · {credits} de {catalog.maxCredits} créditos.</p>
-        <Link to="/mi-plan">Ir a Mi plan</Link>
-      </section>
-    </>
+
+      <ul className={a.stats} role="list" aria-label="Resumen">
+        <li className={a.stat}>
+          <div className={a.statTop}>
+            <span className={a.statIcon} style={hueStyle(1)} aria-hidden="true"><BookOpen size={24} /></span>
+            <Link className={a.statLink} to="/cursos">Ver catálogo</Link>
+          </div>
+          <p className={a.statLabel}>Cursos</p>
+          <p className={a.statValue}>{entries.length} en tu plan</p>
+        </li>
+        <li className={a.stat}>
+          <div className={a.statTop}>
+            <span className={a.statIcon} style={hueStyle(2)} aria-hidden="true"><CalendarDays size={24} /></span>
+            <Link className={a.statLink} to="/mi-plan">Ver mi plan</Link>
+          </div>
+          <p className={a.statLabel}>Horario</p>
+          <p className={a.statValue}>{entries.length === 0 ? 'Aún vacío' : 'Sin cruces'}</p>
+        </li>
+        <li className={a.stat}>
+          <div className={a.statTop}>
+            <span className={a.statIcon} style={hueStyle(3)} aria-hidden="true"><CalendarClock size={24} /></span>
+            <a className={a.statLink} href="#fechas">Fechas</a>
+          </div>
+          <p className={a.statLabel}>Cierre</p>
+          <p className={a.statValue} style={{ textTransform: 'capitalize' }}>{catalog.closingDate}</p>
+        </li>
+        <li className={a.stat}>
+          <div className={a.statTop}>
+            <span className={a.statIcon} style={hueStyle(4)} aria-hidden="true"><ScanLine size={24} /></span>
+            <button type="button" className={a.statButton} onClick={() => updateSettings({ scanEnabled: !scanEnabled })}>
+              {scanEnabled ? 'Desactivar' : 'Activar'}<span className="sr-only"> modo barrido</span>
+            </button>
+          </div>
+          <p className={a.statLabel}>Modo barrido</p>
+          <p className={a.statValue}>{scanEnabled ? 'Activado' : 'Desactivado'}</p>
+        </li>
+      </ul>
+
+      <div className={a.twoCol}>
+        <section aria-labelledby="t-semana">
+          <div className={a.sectionHead}>
+            <h2 id="t-semana">Tu semana</h2>
+            {plan.length > 0 && <Link to="/mi-plan" className={a.statLink}>Ver horario completo</Link>}
+          </div>
+          {plan.length > 0 ? (
+            <WeekGrid entries={plan} />
+          ) : (
+            <div className={a.empty}>
+              <span className={a.emptyIcon} aria-hidden="true"><CalendarDays size={30} /></span>
+              <p><strong>Tu semana está libre.</strong><br />Cuando elijas cursos, aquí verás tu horario.</p>
+              <Link className={btn('primary')} to="/cursos">Ver cursos sugeridos</Link>
+            </div>
+          )}
+        </section>
+        <section aria-labelledby="fechas">
+          <h2 id="fechas" tabIndex={-1} style={{ marginBottom: 12 }}>Fechas importantes</h2>
+          <ul className={a.dates} role="list">
+            {copy.keyDates.map((d) => (
+              <li key={d.title} className={a.date}>
+                <span className={a.dateBox} style={hueStyle(d.hue)} aria-hidden="true">
+                  <span><span className={a.dateDay} style={{ display: 'block' }}>{d.day}</span><span className={a.dateMonth}>{d.month}</span></span>
+                </span>
+                <span>
+                  <span className={a.dateTitle} style={{ display: 'block' }}>{d.title}</span>
+                  <span className="sr-only">{d.day} de marzo. </span>
+                  <span className={a.dateSub}>{d.sub}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+    </div>
   );
 }
