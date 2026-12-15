@@ -42,7 +42,7 @@ Voz sintética con **Sol AI** (https://www.buildsol.ai/) para hacer la web más 
 |---|---|
 | Aplicación móvil Voz Propia | Ya existe; es de otros integrantes |
 | Reconocimiento de voz propio (Web Speech) | Riesgos de privacidad, español local y ruido; Voice Access del sistema cumple la función (INV §c) |
-| Puntero facial o cámara propios | Luz, fatiga, privacidad biométrica, rendimiento (INV §c) |
+| ~~Puntero facial propio~~ (entra el 15 de diciembre) | Luz, fatiga, privacidad biométrica y rendimiento (INV §c) eran el motivo de excluirlo. Por pedido de alex la cámara entra como **pulsador** del barrido (ADR-22) y como **puntero con la cabeza** (ADR-24), con esos riesgos tratados; la guía hablada usa la voz del navegador (ADR-23). Espacio sigue como respaldo |
 | Voice Access, NVDA y demás tecnologías de apoyo | No se implementan; se prueba compatibilidad |
 | Datos reales, integración con sistemas UNCP reales | Regla de la guía: datos ficticios |
 | Recuperación de contraseña, adjuntar archivos, 2FA | Requieren backend real o diálogos del sistema; diferidos |

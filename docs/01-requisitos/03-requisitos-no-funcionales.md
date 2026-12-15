@@ -1,7 +1,7 @@
 ---
 name: Requisitos no funcionales del portal accesible de matrícula
 description: Fichas de requisitos no funcionales mapeadas a ISO/IEC 25010:2023.
-version: 0.1
+version: 0.2
 estado: Propuesto (pendiente de revisión de alex)
 fecha: 2026-12-14
 ---
@@ -15,15 +15,17 @@ fecha: 2026-12-14
 | Característica | Requisitos | Must | Should | Could |
 |---|---|---|---|---|
 | [ADE · Adecuación funcional (Functional suitability)](#ade) | 4 | 4 | 0 | 0 |
-| [EFI · Eficiencia de desempeño (Performance efficiency)](#efi) | 6 | 2 | 3 | 1 |
+| [EFI · Eficiencia de desempeño (Performance efficiency)](#efi) | 7 | 2 | 4 | 1 |
 | [COM · Compatibilidad (Compatibility)](#com) | 9 | 4 | 4 | 1 |
 | [INT · Capacidad de interacción (Interaction capability)](#int) | 31 | 20 | 11 | 0 |
 | [FIA · Fiabilidad (Reliability)](#fia) | 6 | 1 | 5 | 0 |
-| [SEG · Seguridad de la información (Security)](#seg) | 6 | 2 | 3 | 1 |
+| [SEG · Seguridad de la información (Security)](#seg) | 7 | 3 | 3 | 1 |
 | [MAN · Mantenibilidad (Maintainability)](#man) | 10 | 4 | 5 | 1 |
 | [FLE · Flexibilidad (Flexibility)](#fle) | 4 | 1 | 1 | 2 |
 | [PRO · Protección (Safety)](#pro) | 2 | 1 | 0 | 1 |
-| **Total** | **78** | **39** | **32** | **7** |
+| **Total** | **80** | **40** | **33** | **7** |
+
+**Cambio del 15 de diciembre de 2026:** se agregan RNF-SEG-07 y RNF-EFI-07 por las entradas con cámara (ADR-22 y ADR-24).
 
 <a id="ade"></a>
 ## ADE · Adecuación funcional (Functional suitability)
@@ -139,6 +141,7 @@ fecha: 2026-12-14
 | [RNF-EFI-04](#rnf-efi-04) | Precisión temporal del barrido | Must |
 | [RNF-EFI-05](#rnf-efi-05) | Barrido bajo carga de CPU | Should |
 | [RNF-EFI-06](#rnf-efi-06) | Capacidad del catálogo | Could |
+| [RNF-EFI-07](#rnf-efi-07) | Carga diferida del modelo de cámara | Should |
 
 <a id="rnf-efi-01"></a>
 ### RNF-EFI-01 · Carga del contenido principal
@@ -277,6 +280,30 @@ fecha: 2026-12-14
 | Trazabilidad | WCAG: —<br>Dimensión técnica (Excel): 1. Diseño de Interfaz (UI), peso 0,2<br>Rúbrica: 4. Cumplimiento WCAG 2.2 AA y tecnología de apoyo<br>Guía: A06 |
 | Release | Release 2 (backlog) |
 | Estado y versión | Propuesto, v0.1 |
+
+
+<a id="rnf-efi-07"></a>
+### RNF-EFI-07 · Carga diferida del modelo de cámara
+
+| Campo | Valor |
+|---|---|
+| ID | **RNF-EFI-07** |
+| Nombre | Carga diferida del modelo de cámara |
+| Descripción | El sistema deberá descargar el modelo de la cámara (unos 19 MB) solo cuando la persona activa una entrada por cámara, y guardarlo para usarlo sin internet después. |
+| Módulo | Transversal |
+| Tipo | No funcional |
+| ISO/IEC 25010:2023 | Eficiencia de desempeño (Performance efficiency) › Utilización de recursos (resource utilization) |
+| Prioridad (MoSCoW) | Should. Quien no usa la cámara no paga la descarga; la sala puede no tener buena red. |
+| Actor o perfil | Estudiante (perfiles P1 y P2) |
+| Fuente | ADR-22; Voz Propia |
+| Criterio de aceptación | Con la cámara apagada, la carga inicial no pide archivos de /mediapipe; tras activarla una vez, la calibración funciona sin conexión. |
+| Verificación | Prueba + Inspección. Verifica: responsable de desarrollo web |
+| Dependencias | [RF-AJU-18](02-requisitos-funcionales.md#rf-aju-18) |
+| Dependencia externa | — |
+| Origen del umbral | Medido: 19 MB (modelo 3,8 MB y motor WebAssembly 15 MB). |
+| Trazabilidad | WCAG: —<br>Dimensión técnica (Excel): 4. Tecnologías de Apoyo, peso 0,25<br>Rúbrica: 4. Cumplimiento WCAG 2.2 AA y tecnología de apoyo<br>Guía: A05 |
+| Release | Release 1 (demo). Entra el 15-dic con la cámara. |
+| Estado y versión | Propuesto, v0.2 |
 
 
 <a id="com"></a>
@@ -1415,6 +1442,7 @@ fecha: 2026-12-14
 | [RNF-SEG-04](#rnf-seg-04) | Borrado local al cerrar sesión | Should |
 | [RNF-SEG-05](#rnf-seg-05) | Escape de texto libre | Should |
 | [RNF-SEG-06](#rnf-seg-06) | Sesión protegida | Could |
+| [RNF-SEG-07](#rnf-seg-07) | Imagen de cámara solo en el equipo | Must |
 
 <a id="rnf-seg-01"></a>
 ### RNF-SEG-01 · Conexión cifrada
@@ -1553,6 +1581,29 @@ fecha: 2026-12-14
 | Trazabilidad | WCAG: —<br>Dimensión técnica (Excel): 3. Semántica y Arquitectura, peso 0,2<br>Rúbrica: 5. Entregables y sustentación<br>Guía: A08 |
 | Release | Release 2 (backlog) |
 | Estado y versión | Propuesto, v0.1 |
+
+<a id="rnf-seg-07"></a>
+### RNF-SEG-07 · Imagen de cámara solo en el equipo
+
+| Campo | Valor |
+|---|---|
+| ID | **RNF-SEG-07** |
+| Nombre | Imagen de cámara solo en el equipo |
+| Descripción | El sistema deberá procesar la imagen de la cámara solo en el navegador, sin grabarla ni enviarla, pedir la cámara solo al activar una entrada por cámara y guardar únicamente la calibración (señal, umbrales y posición neutra). |
+| Módulo | Transversal |
+| Tipo | No funcional |
+| ISO/IEC 25010:2023 | Seguridad de la información (Security) › Confidencialidad (confidentiality) |
+| Prioridad (MoSCoW) | Must (si la cámara está activa). Privacidad biométrica (INV riesgo 6). |
+| Actor o perfil | Estudiante (perfiles P1 y P2) |
+| Fuente | ADR-22; Voz Propia |
+| Criterio de aceptación | Con la cámara activa no sale ninguna petición con imagen; el modelo se sirve desde el mismo dominio (sin CDN); la política de permisos solo deja usar la cámara al propio sitio; localStorage solo guarda números de calibración. |
+| Verificación | Inspección + Prueba. Verifica: responsable de desarrollo web |
+| Dependencias | [RNF-SEG-02](#rnf-seg-02), [RNF-SEG-03](#rnf-seg-03) |
+| Dependencia externa | — |
+| Origen del umbral | — |
+| Trazabilidad | WCAG: —<br>Dimensión técnica (Excel): 3. Semántica y Arquitectura, peso 0,2<br>Rúbrica: 5. Entregables y sustentación<br>Guía: A08 |
+| Release | Release 1 (demo). Entra el 15-dic con la cámara. |
+| Estado y versión | Propuesto, v0.2 |
 
 
 <a id="man"></a>

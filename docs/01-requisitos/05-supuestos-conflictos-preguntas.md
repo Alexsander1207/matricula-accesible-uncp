@@ -38,6 +38,7 @@ Implicaciones: RF-BAR-11 (dos niveles), RF-CAT-03 (6 cursos por página), RNF-IN
 | S-07 | Reglas ficticias: 22 créditos máximo, 12 mínimo, 5 intentos de ingreso | RF-VAL-06, RF-VAL-07, RF-AUT-07 | No necesitan validación real; documentar como ficticias |
 | S-08 | Windows no trae barrido nativo equivalente a Switch Access; hay un teclado en pantalla con modo de escaneo de teclas | Justifica el barrido propio | **[NV: lo sé por conocimiento general; confirmar antes de afirmarlo en el informe]** |
 | S-09 | El foco del navegador puede sincronizarse con el cursor sin romper lectores | RF-BAR-30 | Decisión de diseño en F2 |
+| S-10 | Umbrales del gesto (sostener 120 ms, 700 ms entre pulsaciones) y del puntero (1,2 s de permanencia), tomados de Voz Propia | RF-BAR-39, RF-VOZ-11 | Prueba con una persona usuaria real; hoy solo probados por el equipo |
 | S-10 | Los valores de Core Web Vitals (LCP 2,5 s, CLS 0,1, INP 200 ms) son umbrales «buenos» | RNF-EFI-01…03 | **[no releído]**; confirmar en web.dev |
 
 ### Todos los umbrales marcados como supuesto o inferencia
@@ -88,7 +89,7 @@ Implicaciones: RF-BAR-11 (dos niveles), RF-CAT-03 (6 cursos por página), RNF-IN
 |---|---|---|---|
 | C-01 | Barrido propio contra el barrido del sistema (Switch Access de Android, Switch Control de iOS, ChromeOS): dos barridos a la vez | RF-BAR-02, RF-BAR-03 | El barrido propio es voluntario y está desactivado por defecto; documentar «no combinar»; en Windows no hay barrido del sistema |
 | C-02 | Barrido propio contra lectores de pantalla (NVDA): ambos interceptan teclas | RF-BAR-09, RF-BAR-30, RNF-COM-03 | Teclas de selección configurables; sincronizar foco; probar y registrar limitaciones |
-| C-03 | Barrido contra Voice Access y puntero de cabeza | RF-BAR-32, RNF-COM-05 | Perfiles no simultáneos; pausa del barrido ante el puntero; barrido apagado con Voice Access |
+| C-03 | Barrido contra Voice Access y puntero de cabeza | RF-BAR-32, RNF-COM-05, RF-VOZ-11 | Perfiles no simultáneos; pausa del barrido ante el puntero (también el puntero con la cabeza propio, ADR-24); barrido apagado con Voice Access |
 | C-04 | «Sin límite de tiempo» contra seguridad (expiración de sesión) | RF-BOR-05…07, RF-MAT-09 | Aviso, extensión repetible, borrador persistente; tope absoluto SUPUESTO (preguntar) |
 | C-05 | Bloqueo por intentos fallidos contra errores por pulsación o temblor | RF-AUT-07, RF-BAR-26 | Bloqueo corto y sin CAPTCHA; mostrar contraseña con teclado en pantalla |
 | C-06 | Pocas paradas de foco contra semántica completa y enlaces de salto | RF-NAV-06, RNF-INT-25 | Salto visible al foco; grupos de barrido reemplazan los saltos para P1 |
@@ -98,7 +99,7 @@ Implicaciones: RF-BAR-11 (dos niveles), RF-CAT-03 (6 cursos por página), RNF-IN
 | C-10 | Reducir animaciones contra el resaltado del barrido | RF-AJU-05, RF-BAR-17 | El resaltado no usa animación; solo estados |
 | C-11 | Borrador local contra privacidad en equipos compartidos | RF-BOR-01, RNF-SEG-04 | Borrado al cerrar sesión salvo «Mantener sesión»; depende de backend |
 | C-12 | Reserva de cupo contra equidad entre estudiantes | RF-MAT-08, RF-MAT-11 | Reserva temporal con liberación; **es política institucional: preguntar** |
-| C-13 | Voz sintética posterior contra lectores de pantalla (doble lectura) y privacidad | RF-VOZ-05, RF-VOZ-09 | Desactivada por defecto; texto sin datos personales |
+| C-13 | Voz sintética contra lectores de pantalla (doble lectura) y privacidad | RF-VOZ-02, RF-VOZ-05, RF-VOZ-09 | Desactivada por defecto; aviso junto al interruptor; la voz del navegador no envía texto a un servidor propio (ADR-23) |
 | C-14 | Atajos de teclado contra dictado de voz | RF-NAV-08, RF-NAV-09 | Sin atajos de un carácter; atajos con Alt opcionales |
 
 ## 4. Dependencias externas

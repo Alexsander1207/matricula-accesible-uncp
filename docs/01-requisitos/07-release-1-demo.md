@@ -1,7 +1,7 @@
 ---
 name: Release 1 para la demostración
 description: Recorte de requisitos para la demo de 8 minutos, guion y qué falta para la etapa 2.
-version: 0.1
+version: 0.2
 estado: Propuesto (pendiente de aprobación de alex)
 fecha: 2026-12-14
 ---
@@ -17,11 +17,13 @@ Entra en Release 1 solo lo necesario para ejecutar **de punta a punta, en 8 minu
 ## 2. Resultado
 | | Release 1 | Release 2 | Posterior | Total |
 |---|---|---|---|---|
-| Funcionales | 92 | 85 | 12 | 189 |
-| No funcionales | 40 | 38 | 0 | 78 |
-| **Total** | 132 | 123 | 12 | 267 |
+| Funcionales | 100 | 83 | 8 | 191 |
+| No funcionales | 42 | 38 | 0 | 80 |
+| **Total** | 142 | 121 | 8 | 271 |
 
 De los 132 de Release 1, 115 son Must y 17 son Should subidos porque la demo los necesita. **14 Must quedan en Release 2** (BOR-03…06, TEC, RNF-COM-05, RNF-INT-23, RNF-INT-28); por eso Alta en el catálogo no significa «entra en la demo».
+
+**Cambio del 15 de diciembre (alex): entradas sin manos.** Entran 10 requisitos más al Release 1 para que P1 y P2 usen la matrícula de verdad: RF-BAR-39 (gesto de cámara como pulsador), RF-AJU-18 (activar y calibrar), RF-VOZ-11 (puntero con la cabeza), RF-VOZ-02, 07 y 09 (guía hablada con la voz del navegador), RF-BAR-32 (pausa ante el puntero), RF-BAR-33 (parcial: prueba dentro de la calibración), RNF-SEG-07 (imagen solo en el equipo) y RNF-EFI-07 (carga diferida del modelo). Espacio sigue siendo el respaldo. Decisiones en ADR-22, ADR-23 y ADR-24.
 
 ## 3. Recorte por módulo
 | Módulo | Release 1 | Release 2 (backlog) | Posterior |
@@ -34,18 +36,18 @@ De los 132 de Release 1, 115 son Must y 17 son Should subidos porque la demo los
 | RF-BOR Borrador y sesión extensible | 01 (1) | 02, 03, 04, 05, 06, 07, 08, 09, 10 (9) | — (0) |
 | RF-ERR Manejo de errores | 01, 02, 04, 05, 06, 07 (6) | 03, 08, 09 (3) | — (0) |
 | RF-TRA Trámite adicional: solicitud de ajuste razonable | — (0) | 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12 (12) | — (0) |
-| RF-BAR Modo de barrido propio | 01, 02, 03, 05, 06, 07, 08, 09, 11, 12, 13, 14, 16, 17, 18, 21, 22, 24, 25, 26, 27, 30, 31 (23) | 04, 10, 15, 19, 20, 23, 28, 29, 32, 33, 34, 35, 36 (13) | — (0) |
+| RF-BAR Modo de barrido propio | 01, 02, 03, 05, 06, 07, 08, 09, 11, 12, 13, 14, 16, 17, 18, 21, 22, 24, 25, 26, 27, 30, 31, 32, 33, 39 (26) | 04, 10, 15, 19, 20, 23, 28, 29, 34, 35, 36 (11) | — (0) |
 | RF-TEC Teclado en pantalla | — (0) | 01, 02, 03, 04, 05, 06, 07, 08, 09, 10 (10) | — (0) |
 | RF-NAV Navegación por teclado, foco y puntero | 01, 02, 03, 04, 05, 06, 07, 08, 10, 11, 12, 13, 14 (13) | 09, 15, 16, 17, 18, 19 (6) | — (0) |
-| RF-AJU Panel de ajustes de accesibilidad | 01, 02, 03, 05, 06, 09, 10, 12 (8) | 04, 07, 08, 11, 13, 14, 15, 16, 17 (9) | — (0) |
+| RF-AJU Panel de ajustes de accesibilidad | 01, 02, 03, 05, 06, 09, 10, 12, 18 (9) | 04, 07, 08, 11, 13, 14, 15, 16, 17 (9) | — (0) |
 | RF-DEM Datos ficticios y modo demostración | 01, 02, 04, 05, 06 (5) | 03, 07, 08 (3) | — (0) |
-| RF-VOZ Voz sintética posterior (Sol AI) y exclusiones | — (0) | — (0) | 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12 (12) |
+| RF-VOZ Voz sintética posterior (Sol AI) y exclusiones | 02, 07, 09, 11 (4) | — (0) | 01, 03, 04, 05, 06, 08, 10, 12 (8) |
 | RNF-ADE Adecuación funcional | 01, 02, 03, 04 (4) | — (0) | — (0) |
-| RNF-EFI Eficiencia de desempeño | 02, 04 (2) | 01, 03, 05, 06 (4) | — (0) |
+| RNF-EFI Eficiencia de desempeño | 02, 04, 07 (3) | 01, 03, 05, 06 (4) | — (0) |
 | RNF-COM Compatibilidad | 01, 02, 06 (3) | 03, 04, 05, 07, 08, 09 (6) | — (0) |
 | RNF-INT Capacidad de interacción | 01, 02, 04, 05, 06, 07, 10, 11, 12, 14, 15, 17, 18, 20, 21, 24, 26, 27, 31 (19) | 03, 08, 09, 13, 16, 19, 22, 23, 25, 28, 29, 30 (12) | — (0) |
 | RNF-FIA Fiabilidad | 02, 04 (2) | 01, 03, 05, 06 (4) | — (0) |
-| RNF-SEG Seguridad de la información | 01, 02 (2) | 03, 04, 05, 06 (4) | — (0) |
+| RNF-SEG Seguridad de la información | 01, 02, 07 (3) | 03, 04, 05, 06 (4) | — (0) |
 | RNF-MAN Mantenibilidad | 01, 02, 04, 07, 08 (5) | 03, 05, 06, 09, 10 (5) | — (0) |
 | RNF-FLE Flexibilidad | 01, 02 (2) | 03, 04 (2) | — (0) |
 | RNF-PRO Protección | 01 (1) | 02 (1) | — (0) |
@@ -62,7 +64,8 @@ De los 132 de Release 1, 115 son Must y 17 son Should subidos porque la demo los
 | Contraste | RNF-INT-04, RNF-INT-05, RF-AJU-03 |
 | ≥ 2 ajustes en vivo | RF-AJU-02, RF-AJU-03, RF-AJU-05, RF-AJU-06, RF-AJU-09 |
 | Matrícula de punta a punta | MAT, VAL, CNF (R1) |
-| Modo de barrido con un solo botón | RF-BAR-01 y los 22 restantes de BAR en R1 |
+| Modo de barrido con un solo botón | RF-BAR-01 y los 25 restantes de BAR en R1 |
+| Uso sin manos con la cámara y la voz | RF-BAR-39, RF-AJU-18, RF-VOZ-11, RF-VOZ-02, 07, 09, RNF-SEG-07 |
 
 ## 5. Exclusiones que no son obvias
 | Excluido | Motivo | Costo de excluirlo |
@@ -72,7 +75,7 @@ De los 132 de Release 1, 115 son Must y 17 son Should subidos porque la demo los
 | **BOR-03…06 (continuar, restaurar, aviso y extensión de sesión), 4 Must** | La única cuenta regresiva de la demo es la reserva de cupo (RF-MAT-08…10); sin expiración de sesión en R1 | WCAG 2.2.1 no está entre los cinco del grupo; RNF-INT-26 se cumple porque el único temporizador es extensible |
 | **RNF-COM-03 NVDA** | La demo prueba tecnología de apoyo con barrido simulado | La consigna menciona NVDA para la web; si el docente lo exige, súbelo a R1 |
 | **RNF-COM-05 coexistencia con Voice Access** | No se demuestra voz en R1 | La compatibilidad con Voice Access (RNF-COM-02) **sí** entra: es solo nombres accesibles correctos |
-| **RF-BAR-04, 10, 19, 20, 23, 29, 32, 33, 34, 35, 36** | Comodidades del barrido; en R1 la tecla es fija (Espacio) y la velocidad se cambia desde ajustes | Ninguna para la demo |
+| **RF-BAR-04, 10, 19, 20, 23, 29, 34, 35, 36** | Comodidades del barrido; en R1 la tecla es fija (Espacio) y la velocidad se cambia desde ajustes | Ninguna para la demo |
 | **EFI-01, 03, 05, 06; FIA-01, 03, 05, 06** | Medición de rendimiento y resiliencia; no cambia lo que se ve | Se miden después, antes de publicar |
 | **Persistencia de borrador completa (BOR-03, 04)** | Solo entra el autoguardado básico (RF-BOR-01) | El plan se recupera tras recargar, no tras expirar sesión |
 

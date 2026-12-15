@@ -1,7 +1,7 @@
 ---
 name: Requisitos funcionales del portal accesible de matrícula
 description: Fichas completas de requisitos funcionales por módulo (ISO/IEC/IEEE 29148).
-version: 0.1
+version: 0.2
 estado: Propuesto (pendiente de revisión de alex)
 fecha: 2026-12-14
 ---
@@ -22,13 +22,15 @@ Formato: ISO/IEC/IEEE 29148 (requisito = «El sistema deberá…», atómico, ve
 | [BOR · Borrador y sesión extensible](#bor) | 10 | 5 | 5 | 0 | 0 |
 | [ERR · Manejo de errores](#err) | 9 | 6 | 2 | 1 | 0 |
 | [TRA · Trámite adicional: solicitud de ajuste razonable](#tra) | 12 | 0 | 9 | 2 | 1 |
-| [BAR · Modo de barrido propio](#bar) | 36 | 18 | 16 | 2 | 0 |
+| [BAR · Modo de barrido propio](#bar) | 37 | 18 | 17 | 2 | 0 |
 | [TEC · Teclado en pantalla](#tec) | 10 | 7 | 3 | 0 | 0 |
 | [NAV · Navegación por teclado, foco y puntero](#nav) | 19 | 12 | 6 | 1 | 0 |
-| [AJU · Panel de ajustes de accesibilidad](#aju) | 17 | 7 | 9 | 1 | 0 |
+| [AJU · Panel de ajustes de accesibilidad](#aju) | 18 | 7 | 10 | 1 | 0 |
 | [DEM · Datos ficticios y modo demostración](#dem) | 8 | 2 | 4 | 2 | 0 |
-| [VOZ · Voz sintética posterior (Sol AI) y exclusiones](#voz) | 12 | 0 | 0 | 10 | 2 |
-| **Total** | **189** | **90** | **73** | **22** | **4** |
+| [VOZ · Voz sintética posterior (Sol AI) y exclusiones](#voz) | 12 | 0 | 1 | 10 | 1 |
+| **Total** | **191** | **90** | **76** | **22** | **3** |
+
+**Cambio del 15 de diciembre de 2026 (pedido de alex):** entran al Release 1 las entradas sin manos tomadas de Voz Propia. Se agregan RF-BAR-39 y RF-AJU-18; RF-VOZ-11 pasa de Won't a Should; RF-VOZ-02, 07 y 09 pasan al Release 1 con la voz del navegador; RF-BAR-32 y RF-BAR-33 (parcial) pasan al Release 1. El número 39 se usa porque RF-BAR-37 y 38 ya existen en el catálogo completo (Excel). Decisiones en ADR-22, ADR-23 y ADR-24.
 
 <a id="aut"></a>
 ## AUT · Autenticación accesible
@@ -2146,6 +2148,7 @@ Barrido automático de un solo botón dentro de la web: grupos, resaltado, selec
 | [RF-BAR-34](#rf-bar-34) | Barrido con dos pulsadores | Could |
 | [RF-BAR-35](#rf-bar-35) | Señal sonora de avance | Could |
 | [RF-BAR-36](#rf-bar-36) | Presets de velocidad | Should |
+| [RF-BAR-39](#rf-bar-39) | Pulsador por gesto de cámara | Should |
 
 <a id="rf-bar-01"></a>
 ### RF-BAR-01 · Operación completa con un solo botón
@@ -2836,20 +2839,20 @@ Barrido automático de un solo botón dentro de la web: grupos, resaltado, selec
 |---|---|
 | ID | **RF-BAR-32** |
 | Nombre | Pausa ante uso del puntero |
-| Descripción | El sistema deberá pausar el barrido cuando se detecta movimiento o clic del mouse. |
+| Descripción | El sistema deberá pausar el barrido cuando se detecta movimiento o clic del mouse o del puntero con la cabeza. |
 | Módulo | Modo de barrido propio |
 | Tipo | Funcional |
 | Prioridad (MoSCoW) | Should. Conflicto con control por cabeza o voz (C-03). |
 | Actor o perfil | Estudiante P1 (un pulsador con barrido) |
 | Fuente | VIS; INV §3 (puntero de cabeza) |
-| Criterio de aceptación | Al mover el mouse con barrido activo, este pasa a «en pausa». |
+| Criterio de aceptación | Al mover el mouse o el puntero con la cabeza con barrido activo, este pasa a «en pausa»; al apagar el puntero, el barrido puede seguir. |
 | Verificación | Prueba. Verifica: responsable de pruebas funcionales (QA) |
 | Dependencias | — |
 | Dependencia externa | — |
 | Origen del umbral | — |
 | Trazabilidad | WCAG: —<br>Dimensión técnica (Excel): 4. Tecnologías de Apoyo, peso 0,25<br>Rúbrica: 4. Cumplimiento WCAG 2.2 AA y tecnología de apoyo<br>Guía: A05 |
-| Release | Release 2 (backlog) |
-| Estado y versión | Propuesto, v0.1 |
+| Release | Release 1 (demo). Pasa de R2 a R1 el 15-dic con el puntero con la cabeza (ADR-24). |
+| Estado y versión | Propuesto, v0.2 |
 
 <a id="rf-bar-33"></a>
 ### RF-BAR-33 · Pantalla de práctica y calibración
@@ -2870,8 +2873,8 @@ Barrido automático de un solo botón dentro de la web: grupos, resaltado, selec
 | Dependencia externa | — |
 | Origen del umbral | — |
 | Trazabilidad | WCAG: —<br>Dimensión técnica (Excel): 4. Tecnologías de Apoyo, peso 0,25<br>Rúbrica: 4. Cumplimiento WCAG 2.2 AA y tecnología de apoyo<br>Guía: A05 |
-| Release | Release 2 (backlog) |
-| Estado y versión | Propuesto, v0.1 |
+| Release | Release 1 (demo), parcial. En R1 la calibración del gesto incluye una prueba con contador de pulsaciones; la pantalla «Probar barrido» completa sigue en R2. |
+| Estado y versión | Propuesto, v0.2 |
 
 <a id="rf-bar-34"></a>
 ### RF-BAR-34 · Barrido con dos pulsadores
@@ -2938,6 +2941,28 @@ Barrido automático de un solo botón dentro de la web: grupos, resaltado, selec
 | Trazabilidad | WCAG: —<br>Dimensión técnica (Excel): 4. Tecnologías de Apoyo, peso 0,25<br>Rúbrica: 4. Cumplimiento WCAG 2.2 AA y tecnología de apoyo<br>Guía: A05 |
 | Release | Release 2 (backlog) |
 | Estado y versión | Propuesto, v0.1 |
+
+<a id="rf-bar-39"></a>
+### RF-BAR-39 · Pulsador por gesto de cámara
+
+| Campo | Valor |
+|---|---|
+| ID | **RF-BAR-39** |
+| Nombre | Pulsador por gesto de cámara |
+| Descripción | El sistema deberá aceptar un gesto de la cara calibrado (por ejemplo abrir la boca o levantar las cejas), detectado con la cámara del equipo, como una pulsación equivalente a la tecla Espacio del barrido. |
+| Módulo | Modo de barrido propio |
+| Tipo | Funcional |
+| Prioridad (MoSCoW) | Should. Entrada real para quien no puede usar un pulsador físico; Espacio sigue como respaldo (alex, 15-dic). |
+| Actor o perfil | Estudiante P1 (un pulsador con barrido) |
+| Fuente | Voz Propia (proyecto previo de alex); INV §3; ADR-22 |
+| Criterio de aceptación | Con un gesto calibrado y el barrido activo, cada gesto sostenido al menos 120 ms produce una sola selección; no hay otra antes de 700 ms; sin rostro a la vista no se dispara nada y se avisa «No veo tu cara». |
+| Verificación | Prueba (lógica sin cámara) + Demostración. Verifica: responsable de pruebas funcionales (QA) |
+| Dependencias | [RF-BAR-01](02-requisitos-funcionales.md#rf-bar-01), [RF-AJU-18](02-requisitos-funcionales.md#rf-aju-18) |
+| Dependencia externa | — |
+| Origen del umbral | SUPUESTO: 120 ms sostenido y 700 ms entre pulsaciones, tomados de Voz Propia; ajustar con una persona usuaria real. |
+| Trazabilidad | WCAG: —<br>Dimensión técnica (Excel): 4. Tecnologías de Apoyo, peso 0,25<br>Rúbrica: 4. Cumplimiento WCAG 2.2 AA y tecnología de apoyo<br>Guía: A05 |
+| Release | Release 1 (demo). Entra el 15-dic por pedido de alex; sin prueba con una persona usuaria real todavía. |
+| Estado y versión | Propuesto, v0.2 |
 
 
 <a id="tec"></a>
@@ -3649,6 +3674,7 @@ Personalización en tiempo real de tamaño, contraste, movimiento, barrido y ses
 | [RF-AJU-15](#rf-aju-15) | Controles de antirrebote y aceptación | Should |
 | [RF-AJU-16](#rf-aju-16) | Reposo tras selección ajustable | Should |
 | [RF-AJU-17](#rf-aju-17) | Ciclos antes de pausa | Could |
+| [RF-AJU-18](#rf-aju-18) | Activar y calibrar entradas por cámara | Should |
 
 <a id="rf-aju-01"></a>
 ### RF-AJU-01 · Acceso persistente a ajustes
@@ -4024,6 +4050,28 @@ Personalización en tiempo real de tamaño, contraste, movimiento, barrido y ses
 | Release | Release 2 (backlog) |
 | Estado y versión | Propuesto, v0.1 |
 
+<a id="rf-aju-18"></a>
+### RF-AJU-18 · Activar y calibrar entradas por cámara
+
+| Campo | Valor |
+|---|---|
+| ID | **RF-AJU-18** |
+| Nombre | Activar y calibrar entradas por cámara |
+| Descripción | El sistema deberá permitir encender y apagar en ajustes el pulsador por gesto y el puntero con la cabeza, apagados por defecto, con una calibración guiada, una prueba y un mensaje claro cuando no hay permiso, cámara o rostro. |
+| Módulo | Panel de ajustes de accesibilidad |
+| Tipo | Funcional |
+| Prioridad (MoSCoW) | Should. Sin calibración por persona el gesto no es fiable (luz, distancia, movilidad distinta). |
+| Actor o perfil | Estudiante (perfiles P1 y P2) |
+| Fuente | Voz Propia; ADR-22; ADR-24 |
+| Criterio de aceptación | Con instalación nueva la cámara no se pide; al activar se explica el permiso, se calibra en unos 15 s y se puede probar; si se niega el permiso se muestra el motivo y la opción queda apagada; Espacio sigue funcionando. |
+| Verificación | Prueba + Demostración. Verifica: responsable de pruebas funcionales (QA) |
+| Dependencias | [RF-AJU-12](02-requisitos-funcionales.md#rf-aju-12), [RF-BAR-39](02-requisitos-funcionales.md#rf-bar-39), [RF-VOZ-11](02-requisitos-funcionales.md#rf-voz-11) |
+| Dependencia externa | — |
+| Origen del umbral | — |
+| Trazabilidad | WCAG: —<br>Dimensión técnica (Excel): 5. Personalización Inclusiva, peso 0,15<br>Rúbrica: 2. Simulación en vivo: aplicativo web<br>Guía: A06 |
+| Release | Release 1 (demo). Entra el 15-dic por pedido de alex. |
+| Estado y versión | Propuesto, v0.2 |
+
 
 <a id="dem"></a>
 ## DEM · Datos ficticios y modo demostración
@@ -4223,6 +4271,8 @@ Datos sintéticos y herramientas para demostrar y medir sin riesgo.
 
 MEJORA POSTERIOR, prioridad baja. Solo voz sintética; Sol AI no hace reconocimiento de voz. No es base del producto.
 
+**Cambio del 15-dic (alex):** la guía hablada entra al Release 1 con la voz del propio navegador, sin Sol AI ni servidor (ADR-23): RF-VOZ-02, 07 y 09. El puntero facial (RF-VOZ-11) entra como puntero con la cabeza (ADR-24). El reconocimiento de voz (RF-VOZ-10) sigue fuera. Los demás quedan para cuando exista Sol AI.
+
 | ID | Nombre | Prioridad |
 |---|---|---|
 | [RF-VOZ-01](#rf-voz-01) | Voz sintética de confirmaciones | Could |
@@ -4235,7 +4285,7 @@ MEJORA POSTERIOR, prioridad baja. Solo voz sintética; Sol AI no hace reconocimi
 | [RF-VOZ-08](#rf-voz-08) | Audios en caché | Could |
 | [RF-VOZ-09](#rf-voz-09) | Sin doble lectura con lector de pantalla | Could |
 | [RF-VOZ-10](#rf-voz-10) | Reconocimiento de voz propio | Won't |
-| [RF-VOZ-11](#rf-voz-11) | Puntero facial propio | Won't |
+| [RF-VOZ-11](#rf-voz-11) | Puntero facial propio | Should |
 | [RF-VOZ-12](#rf-voz-12) | Volumen y velocidad de la voz | Could |
 
 <a id="rf-voz-01"></a>
@@ -4267,7 +4317,7 @@ MEJORA POSTERIOR, prioridad baja. Solo voz sintética; Sol AI no hace reconocimi
 |---|---|
 | ID | **RF-VOZ-02** |
 | Nombre | Voz desactivada por defecto |
-| Descripción | El sistema deberá mantener la voz sintética desactivada hasta que el estudiante la active en ajustes. |
+| Descripción | El sistema deberá mantener la guía hablada desactivada hasta que el estudiante la active en ajustes. |
 | Módulo | Voz sintética posterior (Sol AI) y exclusiones |
 | Tipo | Funcional |
 | Prioridad (MoSCoW) | Could. Evita ruido y duplicación con lectores. |
@@ -4275,12 +4325,12 @@ MEJORA POSTERIOR, prioridad baja. Solo voz sintética; Sol AI no hace reconocimi
 | Fuente | VIS |
 | Criterio de aceptación | Con instalación nueva no se reproduce ningún audio. |
 | Verificación | Prueba. Verifica: responsable de pruebas funcionales (QA) |
-| Dependencias | [RF-VOZ-01](02-requisitos-funcionales.md#rf-voz-01) |
+| Dependencias | — |
 | Dependencia externa | — |
 | Origen del umbral | — |
 | Trazabilidad | WCAG: —<br>Dimensión técnica (Excel): 4. Tecnologías de Apoyo, peso 0,25<br>Rúbrica: 3. Diapositivas y detalle de características<br>Guía: A05 |
-| Release | Posterior (bloque VOZ) |
-| Estado y versión | Propuesto, v0.1 |
+| Release | Release 1 (demo). Pasa al R1 el 15-dic con la voz del navegador (speechSynthesis), sin Sol AI (ADR-23). |
+| Estado y versión | Propuesto, v0.2 |
 
 <a id="rf-voz-03"></a>
 ### RF-VOZ-03 · Silencio de la voz
@@ -4383,14 +4433,14 @@ MEJORA POSTERIOR, prioridad baja. Solo voz sintética; Sol AI no hace reconocimi
 | Prioridad (MoSCoW) | Could. Barrido auditivo. |
 | Actor o perfil | Estudiante (perfiles P1 y P2) |
 | Fuente | VIS |
-| Criterio de aceptación | Con la opción activa se lee cada elemento resaltado. |
+| Criterio de aceptación | Con la guía hablada activa se lee en voz alta cada grupo o elemento resaltado por el barrido; al apagarla, silencio. |
 | Verificación | Demostración. Verifica: responsable de pruebas funcionales (QA) |
-| Dependencias | [RF-VOZ-01](02-requisitos-funcionales.md#rf-voz-01), [RF-BAR-07](02-requisitos-funcionales.md#rf-bar-07) |
+| Dependencias | [RF-VOZ-02](02-requisitos-funcionales.md#rf-voz-02), [RF-BAR-07](02-requisitos-funcionales.md#rf-bar-07) |
 | Dependencia externa | — |
 | Origen del umbral | — |
 | Trazabilidad | WCAG: —<br>Dimensión técnica (Excel): 4. Tecnologías de Apoyo, peso 0,25<br>Rúbrica: 3. Diapositivas y detalle de características<br>Guía: A05 |
-| Release | Posterior (bloque VOZ) |
-| Estado y versión | Propuesto, v0.1 |
+| Release | Release 1 (demo). Pasa al R1 el 15-dic con la voz del navegador (speechSynthesis), sin Sol AI (ADR-23). |
+| Estado y versión | Propuesto, v0.2 |
 
 <a id="rf-voz-08"></a>
 ### RF-VOZ-08 · Audios en caché
@@ -4421,7 +4471,7 @@ MEJORA POSTERIOR, prioridad baja. Solo voz sintética; Sol AI no hace reconocimi
 |---|---|
 | ID | **RF-VOZ-09** |
 | Nombre | Sin doble lectura con lector de pantalla |
-| Descripción | El sistema deberá permitir silenciar la voz propia para evitar doble lectura con un lector de pantalla. |
+| Descripción | El sistema deberá permitir silenciar la guía hablada para evitar doble lectura con un lector de pantalla, y avisar de ese riesgo junto al interruptor. |
 | Módulo | Voz sintética posterior (Sol AI) y exclusiones |
 | Tipo | Funcional |
 | Prioridad (MoSCoW) | Could. Conflicto con TA (C-12). |
@@ -4429,12 +4479,12 @@ MEJORA POSTERIOR, prioridad baja. Solo voz sintética; Sol AI no hace reconocimi
 | Fuente | INV §(c) riesgo 3 [I] |
 | Criterio de aceptación | Con NVDA activo y la voz silenciada solo habla NVDA. |
 | Verificación | Demostración. Verifica: responsable de pruebas funcionales (QA) |
-| Dependencias | [RF-VOZ-03](02-requisitos-funcionales.md#rf-voz-03) |
+| Dependencias | [RF-VOZ-02](02-requisitos-funcionales.md#rf-voz-02) |
 | Dependencia externa | — |
 | Origen del umbral | — |
 | Trazabilidad | WCAG: —<br>Dimensión técnica (Excel): 4. Tecnologías de Apoyo, peso 0,25<br>Rúbrica: 3. Diapositivas y detalle de características<br>Guía: A05 |
-| Release | Posterior (bloque VOZ) |
-| Estado y versión | Propuesto, v0.1 |
+| Release | Release 1 (demo). Pasa al R1 el 15-dic con la voz del navegador (speechSynthesis), sin Sol AI (ADR-23). |
+| Estado y versión | Propuesto, v0.2 |
 
 <a id="rf-voz-10"></a>
 ### RF-VOZ-10 · Reconocimiento de voz propio
@@ -4465,20 +4515,20 @@ MEJORA POSTERIOR, prioridad baja. Solo voz sintética; Sol AI no hace reconocimi
 |---|---|
 | ID | **RF-VOZ-11** |
 | Nombre | Puntero facial propio |
-| Descripción | El sistema deberá controlar el puntero mediante la cámara del equipo. |
+| Descripción | El sistema deberá permitir mover un puntero en pantalla con la cabeza, usando la cámara del equipo, y pulsar el elemento bajo el puntero al quedarse quieto o con el gesto calibrado. |
 | Módulo | Voz sintética posterior (Sol AI) y exclusiones |
 | Tipo | Funcional |
-| Prioridad (MoSCoW) | Won't (esta versión). Fuera de alcance: luz, fatiga, privacidad biométrica y rendimiento (INV riesgo 6). |
+| Prioridad (MoSCoW) | Should. Entra el 15-dic por pedido de alex; luz, fatiga, privacidad biométrica y rendimiento (INV riesgo 6) se tratan en ADR-24. |
 | Actor o perfil | Estudiante (perfiles P1 y P2) |
 | Fuente | INV §(c) riesgo 6 |
-| Criterio de aceptación | Excluido en v1.0. |
-| Verificación | Análisis. Verifica: responsable de desarrollo web |
-| Dependencias | — |
+| Criterio de aceptación | Con el puntero activo y calibrado, la persona lleva el puntero a un botón moviendo la cabeza y lo pulsa quedándose quieta 1,2 s (o con su gesto); sin rostro el puntero se detiene y se avisa; el barrido se pausa mientras se usa. |
+| Verificación | Prueba (lógica sin cámara) + Demostración. Verifica: responsable de pruebas funcionales (QA) |
+| Dependencias | [RF-AJU-18](02-requisitos-funcionales.md#rf-aju-18), [RF-BAR-32](02-requisitos-funcionales.md#rf-bar-32) |
 | Dependencia externa | — |
-| Origen del umbral | — |
+| Origen del umbral | SUPUESTO: 1,2 s de permanencia y la escala de movimiento, tomados de Voz Propia; ajustar con una persona usuaria real. |
 | Trazabilidad | WCAG: —<br>Dimensión técnica (Excel): 4. Tecnologías de Apoyo, peso 0,25<br>Rúbrica: 3. Diapositivas y detalle de características<br>Guía: A05 |
-| Release | Posterior (bloque VOZ) |
-| Estado y versión | Propuesto, v0.1 |
+| Release | Release 1 (demo). Pasa de Won't a R1 el 15-dic; sin prueba con una persona usuaria real todavía. |
+| Estado y versión | Propuesto, v0.2 |
 
 <a id="rf-voz-12"></a>
 ### RF-VOZ-12 · Volumen y velocidad de la voz
