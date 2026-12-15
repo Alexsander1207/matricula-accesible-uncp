@@ -1,0 +1,22 @@
+@startuml C4_Motor_Barrido
+!include <C4/C4_Component>
+LAYOUT_LEFT_RIGHT()
+title Nivel 3b · Componentes del Motor de barrido (packages/scan-engine)
+Container(views, "Vistas de la SPA", "React", "HTML nativo con atributos data-scan-*")
+Container_Boundary(se, "Motor de barrido") {
+  Component(api, "API pública", "index.ts", "createScanEngine: enable, disable, setInterval, subscribe, destroy")
+  Component(filter, "Filtro de teclas", "dom/keyFilter.ts", "Captura Espacio en window (keydown y keyup), antirrebote 300 ms, repeat, gesto triple, Esc, Tab")
+  Component(machine, "Máquina de estados", "core/machine.ts", "Transición pura (estado, evento) -> (estado, efectos)")
+  Component(tree, "Constructor de árbol", "core/tree.ts + dom/domTree.ts", "Grupos ≤ 7 y elementos ≤ 8; MutationObserver 50 ms")
+  Component(sched, "Planificador", "timing/scheduler.ts", "TICK y reposo con plazos absolutos (performance.now)")
+  Component(hl, "Resaltador y foco", "dom/highlighter.ts", "Capa superpuesta de resaltado, etiqueta del grupo, focus(preventScroll), scrollIntoView")
+}
+Rel(filter, machine, "PULSA, PULSA_LIBRE, TECLA_NAV, ESC")
+Rel(sched, machine, "TICK, FIN_REPOSO")
+Rel(machine, hl, "Efecto: resaltar o activar")
+Rel(machine, sched, "Efecto: programar o cancelar")
+Rel(tree, machine, "Árbol de la raíz activa")
+Rel(views, tree, "data-scan-*, scan:view, scan:dialog-*", "DOM")
+Rel(hl, views, "focus() y click()", "DOM")
+Rel(api, machine, "Comandos y suscripción")
+@enduml

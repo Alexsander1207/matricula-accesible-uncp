@@ -1,0 +1,20 @@
+@startuml C4_Contexto
+!include <C4/C4_Context>
+LAYOUT_TOP_DOWN()
+title Nivel 1 · Contexto del Portal de Matrícula Accesible (Release 1)
+Person(est, "Estudiante con discapacidad motora severa", "Se matricula solo, con un pulsador (simulado con Espacio), teclado o voz del sistema")
+Person(pres, "Presentador del equipo", "Ejecuta la demo; usa el modo presentador")
+System(portal, "Portal de Matrícula Accesible", "SPA web: catálogo, plan, validación, reserva de cupo, confirmación, barrido propio y ajustes. Datos ficticios")
+System_Ext(at, "Tecnología de apoyo del usuario", "Pulsador USB que emula Espacio, Windows Voice Access, lupa")
+System_Ext(host, "Vercel", "Hosting estático HTTPS y previsualización por PR")
+System_Ext(gh, "GitHub", "Repositorio público y GitHub Actions")
+System_Ext(sol, "Sol AI (posterior)", "Síntesis de voz. No se usa en R1")
+Rel(est, at, "Opera con")
+Rel(at, portal, "Envía teclas y clics", "Eventos de teclado y puntero")
+Rel(est, portal, "Se matricula en cursos", "Chrome, HTTPS")
+Rel(pres, portal, "Demuestra y restablece datos", "HTTPS, ?presentador=1")
+Rel_L(host, portal, "Sirve archivos estáticos", "HTTPS")
+Rel(gh, host, "Dispara despliegues", "Integración Git")
+Rel_R(portal, sol, "Pide audio de frases fijas (posterior)", "HTTPS vía función propia")
+SHOW_LEGEND()
+@enduml
