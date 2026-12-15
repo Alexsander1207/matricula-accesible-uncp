@@ -27,3 +27,13 @@ docs/
 ```
 
 Empieza por [docs/01-requisitos/README.md](docs/01-requisitos/README.md). Las tablas CSV y el catálogo en Excel se mantienen fuera de la repo.
+
+## Voz de Sol (bienvenida)
+
+La bienvenida habla con la voz de Sol a través de la función `api/voz.ts` (ADR-25). La clave va solo en Vercel:
+
+1. Vercel → proyecto → **Settings → Environment Variables** → `SOL_API_KEY` (marcada como *Sensitive*), para Production y Preview. Opcional: `SOL_VOICE_ID` con un id del catálogo de Sol.
+2. Volver a desplegar para que la función la lea.
+3. Probar: `https://<dominio>/api/voz?id=inicio-hola` debe devolver un MP3. Sin clave responde 503 y la app usa la voz del navegador.
+
+Nunca pongas la clave con prefijo `VITE_` ni en el repositorio: `.env.example` la deja vacía.
