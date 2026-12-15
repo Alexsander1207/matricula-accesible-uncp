@@ -1,8 +1,14 @@
 import type { TtsPort } from '../../application/ports';
 
-/** R1 no sintetiza voz: el lector de pantalla del usuario lee las regiones vivas (ADR-20). */
+/** Sin voz: para pruebas y equipos sin síntesis de voz (ADR-20). */
 export class NullTts implements TtsPort {
+  available(): boolean {
+    return false;
+  }
   speak(): void {
-    /* sin voz en R1 */
+    /* sin voz */
+  }
+  stop(): void {
+    /* sin voz */
   }
 }

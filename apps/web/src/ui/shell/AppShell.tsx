@@ -4,6 +4,11 @@ import { BookOpen, CalendarDays, GraduationCap, House, LogOut, Settings } from '
 import { usePlanStore, useSessionStore } from '../../application/stores';
 import { services } from '../../application/container';
 import { announce } from '../a11y/announcer';
+import { GestureCalibrationDialog } from '../a11y/camera/GestureCalibrationDialog';
+import { CameraLayer } from '../a11y/camera/CameraLayer';
+import { HeadCalibrationDialog } from '../a11y/camera/HeadCalibrationDialog';
+import { HeadPointerLayer } from '../a11y/camera/HeadPointerLayer';
+import { SpokenGuide } from '../a11y/voice/SpokenGuide';
 import { ScanLayer } from '../a11y/scan/ScanLayer';
 import { copy } from '../copy';
 import { btn } from '../components/button';
@@ -58,7 +63,12 @@ export function AppShell() {
   const dialogs = (
     <>
       <ScanLayer />
+      <CameraLayer />
+      <HeadPointerLayer />
+      <SpokenGuide />
       <SettingsDialog open={settingsOpen} onClose={closeSettings} />
+      <GestureCalibrationDialog />
+      <HeadCalibrationDialog />
       <Toast />
     </>
   );

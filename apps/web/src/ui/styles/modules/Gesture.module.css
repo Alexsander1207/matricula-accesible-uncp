@@ -1,0 +1,58 @@
+/* Pulsador por gesto de cámara (ADR-22): tarjeta de estado, diálogo de calibración y vista previa.
+   La vista previa va en espejo para encuadrarse. El estado nunca depende solo del color: siempre hay texto. */
+@layer components {
+  .card {
+    position: fixed; inset-block-start: 88px; inset-inline-end: var(--space-4); z-index: 17;
+    display: grid; grid-template-columns: 96px 1fr; gap: var(--space-3); align-items: center;
+    width: min(300px, calc(100% - 2 * var(--space-4))); padding: var(--space-2);
+    border: 2px solid var(--scan-group); border-radius: var(--radius-lg); background: var(--surface); color: var(--text);
+    box-shadow: 0 8px 24px rgb(0 0 0 / .18);
+  }
+  .preview { display: block; width: 96px; height: 72px; object-fit: cover; border-radius: var(--radius-md); background: var(--surface-alt); transform: scaleX(-1); }
+  .body { display: grid; gap: var(--space-2); font-size: .8125rem; font-weight: 700; }
+  .warn { color: var(--warning-text); }
+  .meter { position: relative; height: 10px; border-radius: 5px; background: var(--surface-alt); border: 1px solid var(--border); overflow: hidden; }
+  .level { position: absolute; inset-block: 0; inset-inline-start: 0; background: var(--scan-group); }
+  .mark { position: absolute; inset-block: -2px; width: 3px; background: var(--text); }
+
+  .dialog { width: min(560px, calc(100vw - 2 * var(--space-4))); padding: var(--space-6); border: 0; border-radius: var(--radius-lg); background: var(--surface); color: var(--text); }
+  .dialog::backdrop { background: rgb(0 0 0 / .62); }
+  .dialog h2 { font-size: 1.5rem; font-weight: 800; }
+  .text { margin-top: var(--space-3); }
+  .stage { display: grid; gap: var(--space-4); justify-items: center; margin-top: var(--space-4); text-align: center; }
+  .stagePreview { width: min(320px, 100%); aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-lg); background: var(--surface-alt); transform: scaleX(-1); border: 3px solid var(--border); }
+  .instruction { font-size: 1.375rem; font-weight: 800; line-height: 1.3; }
+  .instruction[data-phase="hold"] { color: var(--primary); }
+  .stage:has([data-phase="hold"]) .stagePreview { border-color: var(--scan-item); border-width: 6px; }
+  .counter { margin-top: var(--space-3); font-size: 1.25rem; text-align: center; }
+  .error { margin-top: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--error-bg); color: var(--error-text); font-weight: 700; }
+  [data-theme="alto-contraste"] .error { border: 2px solid currentColor; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion="reduced"]) .level { transition: inline-size 80ms linear; }
+  }
+  @media (max-width: 40rem) { .card { inset-block-start: auto; inset-block-end: calc(var(--space-5) + 150px); } }
+}
+
+/* Puntero con la cabeza (ADR-24): un punto con anillo de permanencia. No intercepta clics.
+   El anillo muestra cuánto falta para pulsar; con «Reducir animaciones» avanza por cuartos. */
+@layer components {
+  .pointer {
+    --dwell: 0;
+    position: fixed; inset-block-start: 0; inset-inline-start: 0; z-index: 40; pointer-events: none;
+    width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%;
+  }
+  .ring {
+    position: absolute; inset: 0; border-radius: 50%;
+    background: conic-gradient(var(--scan-item) calc(var(--dwell) * 360deg), transparent 0);
+    -webkit-mask: radial-gradient(circle, transparent 13px, #000 14px);
+    mask: radial-gradient(circle, transparent 13px, #000 14px);
+  }
+  .pointer::before {
+    content: ""; position: absolute; inset: 12px; border-radius: 50%;
+    background: var(--scan-item); border: 3px solid var(--surface); box-shadow: 0 0 0 2px var(--text);
+  }
+  .pointer::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--text); opacity: .5; }
+  .pointer[data-face="no"]::before { background: var(--surface-alt); }
+  :global([data-pointer-target]) { outline: 4px solid var(--scan-item) !important; outline-offset: 3px; }
+}

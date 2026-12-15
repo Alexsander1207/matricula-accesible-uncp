@@ -66,6 +66,15 @@ self.addEventListener('fetch', (event) => {
 }
 
 /**
+ * Archivos grandes que solo usa quien activa el gesto de cámara (unos 19 MB): no se precargan;
+ * el Service Worker los guarda la primera vez que se piden (caché primero) y luego funcionan
+ * sin conexión. Ver ADR-22.
+ */
+export function isOnDemand(file: string): boolean {
+  return file.startsWith('mediapipe/');
+}
+
+/**
  * Plugin de Vite que escribe dist/sw.js con la lista de precarga del build.
  * Reemplaza a vite-plugin-pwa (ADR del stack): mismo comportamiento para la demo,
  * sin dependencias nuevas. Ver docs/03-arquitectura/06-implementacion.md (D9).
@@ -83,7 +92,7 @@ export function serviceWorker(): Plugin {
     },
     writeBundle(_options, bundle) {
       const files = [...new Set([...Object.keys(bundle), ...listPublic(publicDir)])]
-        .filter((f) => !f.endsWith('.map') && f !== 'sw.js')
+        .filter((f) => !f.endsWith('.map') && f !== 'sw.js' && !isOnDemand(f))
         .sort();
       const version = createHash('sha256').update(files.join('\n')).digest('hex').slice(0, 12);
       writeFileSync(join(outDir, 'sw.js'), serviceWorkerSource(version, files));

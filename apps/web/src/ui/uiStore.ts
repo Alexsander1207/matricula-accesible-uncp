@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import type { FaceSourceError } from '../application/ports';
 
 export interface Toast {
   id: number;
@@ -14,6 +15,15 @@ interface UiState {
   /** Aviso visual breve. El texto para lectores de pantalla va aparte, con announce(). */
   showToast: (message: string, action?: Toast['action']) => void;
   dismissToast: () => void;
+  /** Diálogo de calibración del gesto de cámara (ADR-22). */
+  calibrating: boolean;
+  setCalibrating: (open: boolean) => void;
+  /** Diálogo de calibración del puntero con la cabeza (ADR-24). */
+  pointerCalibrating: boolean;
+  setPointerCalibrating: (open: boolean) => void;
+  /** Último motivo por el que la cámara no quedó lista (se muestra en Ajustes). */
+  gestureError: FaceSourceError | null;
+  setGestureError: (error: FaceSourceError | null) => void;
 }
 
 let seq = 0;
@@ -26,4 +36,10 @@ export const useUiStore = create<UiState>((set) => ({
   toast: null,
   showToast: (message, action) => set({ toast: { id: ++seq, message, action } }),
   dismissToast: () => set({ toast: null }),
+  calibrating: false,
+  setCalibrating: (calibrating) => set(calibrating ? { calibrating, gestureError: null } : { calibrating }),
+  pointerCalibrating: false,
+  setPointerCalibrating: (pointerCalibrating) => set(pointerCalibrating ? { pointerCalibrating, gestureError: null } : { pointerCalibrating }),
+  gestureError: null,
+  setGestureError: (gestureError) => set({ gestureError }),
 }));

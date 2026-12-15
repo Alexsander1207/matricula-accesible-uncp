@@ -1,5 +1,6 @@
+import { createCameraController, type FrameLoop, type CameraController } from './camera';
 import type {
-  CatalogRepository, Clock, DemoEnvironment, EnrollmentRepository, IdGenerator, PlanRepository,
+  CatalogRepository, Clock, DemoEnvironment, EnrollmentRepository, FaceSource, IdGenerator, PlanRepository,
   ReservationRepository, SessionGateway, SettingsRepository, StudentRepository, TtsPort,
 } from './ports';
 import {
@@ -19,6 +20,9 @@ export interface Dependencies {
   ids: IdGenerator;
   tts: TtsPort;
   demo: DemoEnvironment;
+  /** Cámara para el pulsador por gesto (ADR-22). */
+  faceSource: FaceSource;
+  frames: FrameLoop;
 }
 
 export interface Services {
@@ -30,6 +34,7 @@ export interface Services {
   demo: DemoService;
   settings: SettingsRepository;
   tts: TtsPort;
+  camera: CameraController;
 }
 
 let current: Services | null = null;
@@ -46,6 +51,7 @@ export function configure(deps: Dependencies): Services {
     demo,
     settings: deps.settings,
     tts: deps.tts,
+    camera: createCameraController(deps.faceSource, deps.frames),
   };
   return current;
 }

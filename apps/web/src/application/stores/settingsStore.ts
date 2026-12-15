@@ -12,6 +12,12 @@ export const DEFAULT_SETTINGS: UserSettings = {
   reduceMotion: false,
   scanEnabled: false,
   scanInterval: 2,
+  gestureEnabled: false,
+  gestureProfile: null,
+  pointerEnabled: false,
+  pointerProfile: null,
+  pointerGain: 'media',
+  voiceGuide: false,
 };
 
 interface SettingsState extends UserSettings {
@@ -19,8 +25,11 @@ interface SettingsState extends UserSettings {
   restore: () => void;
 }
 
-const pick = ({ theme, font, reduceMotion, scanEnabled, scanInterval }: UserSettings): UserSettings =>
-  ({ theme, font, reduceMotion, scanEnabled, scanInterval });
+const pick = (s: UserSettings): UserSettings => ({
+  theme: s.theme, font: s.font, reduceMotion: s.reduceMotion, scanEnabled: s.scanEnabled, scanInterval: s.scanInterval,
+  gestureEnabled: s.gestureEnabled, gestureProfile: s.gestureProfile,
+  pointerEnabled: s.pointerEnabled, pointerProfile: s.pointerProfile, pointerGain: s.pointerGain, voiceGuide: s.voiceGuide,
+});
 
 /** Almacén de ajustes (RF-AJU-*): se aplican al instante y se guardan en este equipo. */
 export const useSettingsStore = create<SettingsState>((set, get) => ({
@@ -31,7 +40,9 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
     services().settings.save(pick(get()));
   },
   restore: () => {
-    set(DEFAULT_SETTINGS);
-    services().settings.save(DEFAULT_SETTINGS);
+    // Las calibraciones son de la persona, no preferencias: se conservan (apagadas).
+    const next = { ...DEFAULT_SETTINGS, gestureProfile: get().gestureProfile, pointerProfile: get().pointerProfile };
+    set(next);
+    services().settings.save(next);
   },
 }));

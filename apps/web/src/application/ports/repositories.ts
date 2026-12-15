@@ -1,3 +1,5 @@
+import type { GestureProfile } from '../camera/calibration';
+import type { PointerGain, PointerProfile } from '../camera/headPointer';
 import type { Catalog, Course, Enrollment, PlanEntry, Student } from '../../domain/types';
 import type { Reservation } from '../../domain/reservation';
 
@@ -39,6 +41,18 @@ export interface UserSettings {
   reduceMotion: boolean;
   scanEnabled: boolean;
   scanInterval: number;
+  /** Pulsador por gesto de cámara (ADR-22). Apagado por defecto. */
+  gestureEnabled: boolean;
+  /** Gesto calibrado de la persona; null hasta calibrar. */
+  gestureProfile: GestureProfile | null;
+  /** Puntero con la cabeza (ADR-24). Apagado por defecto. */
+  pointerEnabled: boolean;
+  /** Posición neutra de la cabeza; null hasta calibrar. */
+  pointerProfile: PointerProfile | null;
+  /** Cuánto se mueve el puntero por cada giro de la cabeza. */
+  pointerGain: PointerGain;
+  /** Guía hablada de lo que resalta el barrido (ADR-23). Apagada por defecto. */
+  voiceGuide: boolean;
 }
 
 export interface SettingsRepository {

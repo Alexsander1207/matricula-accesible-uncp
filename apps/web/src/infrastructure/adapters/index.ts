@@ -7,6 +7,8 @@ export { LocalSessionGateway } from './LocalSessionGateway';
 export { LocalSettingsRepository } from './LocalSettingsRepository';
 export { LocalStudentRepository } from './LocalStudentRepository';
 export { NullTts } from './NullTts';
+export { BrowserSpeechTts } from './BrowserSpeechTts';
 export { SequentialIdGenerator } from './SequentialIdGenerator';
 export { STORAGE_PREFIX, StorageAdapter } from './StorageAdapter';
 export { SystemClock } from './SystemClock';
+export { BLENDSHAPES, MediaPipeFaceSource } from './MediaPipeFaceSource';

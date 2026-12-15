@@ -3,6 +3,8 @@ import { createScanEngine, installTripleSpace, type ScanEngine, type ScanState, 
 import { useSettingsStore } from '../../../application/stores';
 import { announce } from '../announcer';
 
+const PAUSED_BY_POINTER = 'Barrido en pausa mientras usas el puntero con la cabeza.';
+
 export interface ScanBridge {
   /** Estado del motor para el indicador; null antes de montar. */
   state: ScanState | null;
@@ -21,7 +23,9 @@ export interface ScanBridge {
 export function useScanEngine(): ScanBridge {
   const enabled = useSettingsStore((s) => s.scanEnabled);
   const interval = useSettingsStore((s) => s.scanInterval);
+  const pointerActive = useSettingsStore((s) => s.pointerEnabled && s.pointerProfile !== null);
   const update = useSettingsStore((s) => s.update);
+  const pausedByPointer = useRef(false);
   const engine = useRef<ScanEngine | null>(null);
   const gesture = useRef<TripleSpace | null>(null);
   const [state, setState] = useState<ScanState | null>(null);
@@ -33,10 +37,20 @@ export function useScanEngine(): ScanBridge {
     const unsubscribe = e.subscribe((s) => {
       setState(s);
       // Esc o el botón «Salir» apagan el motor: el ajuste debe reflejarlo.
-      if (s.status === 'off' && useSettingsStore.getState().scanEnabled) update({ scanEnabled: false });
+      // La pausa por el puntero con la cabeza no cuenta: el ajuste sigue encendido (RF-BAR-32).
+      if (s.status === 'off' && useSettingsStore.getState().scanEnabled && !pausedByPointer.current) update({ scanEnabled: false });
     });
     gesture.current = installTripleSpace(() => setAsking(true), () => e.getState().status !== 'off');
+    // Pulsador externo (gesto de cámara, ADR-22): misma acción que Espacio. Si el barrido está
+    // apagado, el gesto lo enciende: quien usa la cámara no puede pulsar Espacio 3 veces.
+    const onExternalSwitch = () => {
+      if (e.press()) return;
+      if (pausedByPointer.current) return;
+      update({ scanEnabled: true });
+    };
+    window.addEventListener('scan:switch', onExternalSwitch);
     return () => {
+      window.removeEventListener('scan:switch', onExternalSwitch);
       unsubscribe();
       gesture.current?.dispose();
       e.destroy();
@@ -46,9 +60,17 @@ export function useScanEngine(): ScanBridge {
   useEffect(() => {
     const e = engine.current;
     if (!e) return;
-    if (enabled && e.getState().status === 'off') e.enable();
-    if (!enabled && e.getState().status !== 'off') e.disable();
-  }, [enabled]);
+    // Mientras se usa el puntero con la cabeza, el barrido queda en pausa y vuelve al apagarlo (ADR-24).
+    const want = enabled && !pointerActive;
+    if (want && e.getState().status === 'off') {
+      pausedByPointer.current = false;
+      e.enable();
+    }
+    if (!want && e.getState().status !== 'off') {
+      pausedByPointer.current = enabled && pointerActive;
+      e.disable(pausedByPointer.current ? PAUSED_BY_POINTER : undefined);
+    }
+  }, [enabled, pointerActive]);
 
   useEffect(() => {
     engine.current?.setInterval(interval);

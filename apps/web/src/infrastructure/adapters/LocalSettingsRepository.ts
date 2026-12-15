@@ -10,6 +10,13 @@ const schema = z.object({
   reduceMotion: z.boolean(),
   scanEnabled: z.boolean(),
   scanInterval: z.number(),
+  // Campos nuevos con valor por defecto: los ajustes ya guardados siguen siendo válidos.
+  gestureEnabled: z.boolean().default(false),
+  gestureProfile: z.object({ signal: z.string(), on: z.number(), off: z.number() }).nullable().default(null),
+  pointerEnabled: z.boolean().default(false),
+  pointerProfile: z.object({ neutral: z.object({ x: z.number(), y: z.number() }) }).nullable().default(null),
+  pointerGain: z.enum(['baja', 'media', 'alta']).default('media'),
+  voiceGuide: z.boolean().default(false),
 });
 
 /** Ajustes en localStorage: se recuerdan en este equipo (RF-AJU-10). */

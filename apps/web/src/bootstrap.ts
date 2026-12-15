@@ -4,10 +4,11 @@
  * backend bastaría con pasar aquí adaptadores HTTP.
  */
 import { configure, type Dependencies } from './application/container';
+import { animationFrameLoop } from './application/camera';
 import {
   LocalCatalogRepository, LocalDemoEnvironment, LocalEnrollmentRepository, LocalPlanRepository,
   LocalReservationRepository, LocalSessionGateway, LocalSettingsRepository, LocalStudentRepository,
-  NullTts, SequentialIdGenerator, SystemClock,
+  BrowserSpeechTts, MediaPipeFaceSource, SequentialIdGenerator, SystemClock,
 } from './infrastructure/adapters';
 
 export function localDependencies(overrides: Partial<Dependencies> = {}): Dependencies {
@@ -21,8 +22,10 @@ export function localDependencies(overrides: Partial<Dependencies> = {}): Depend
     settings: new LocalSettingsRepository(),
     session: new LocalSessionGateway(),
     ids: new SequentialIdGenerator(clock),
-    tts: new NullTts(),
+    tts: new BrowserSpeechTts(),
     demo: new LocalDemoEnvironment(),
+    faceSource: new MediaPipeFaceSource(),
+    frames: animationFrameLoop,
     ...overrides,
     clock,
   };
