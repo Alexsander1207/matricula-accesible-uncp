@@ -34,6 +34,11 @@ export interface ScanEngine {
   enable(): void;
   disable(reason?: string): void;
   setInterval(seconds: number): void;
+  /**
+   * Pulsación de un pulsador que no es el teclado (p. ej. un gesto de cámara, ADR-22).
+   * Equivale a Espacio. Devuelve false si el barrido está apagado.
+   */
+  press(): boolean;
   getState(): ScanState;
   subscribe(listener: (state: ScanState) => void): () => void;
   destroy(): void;
@@ -165,16 +170,20 @@ export function createScanEngine(options: ScanEngineOptions): ScanEngine {
     emit();
     clearTimeout(manualTimer);
     // Sin teclas durante 2 pasos, el barrido continúa desde el elemento enfocado.
-    manualTimer = setTimeout(() => {
-      if (m.status !== 'manual') return;
-      rebuild();
-      const focused = document.activeElement as HTMLElement | null;
-      const id = focused?.dataset.scanId;
-      m = { ...m, status: 'scanning', cycles: 0 };
-      if (id) m = focusOn(tree, m, id);
-      render();
-    }, interval * 2000);
+    manualTimer = setTimeout(resumeFromFocus, interval * 2000);
   };
+
+  function resumeFromFocus() {
+    if (m.status !== 'manual') return;
+    clearTimeout(manualTimer);
+    rebuild();
+    const focused = document.activeElement as HTMLElement | null;
+    const id = focused?.dataset.scanId;
+    m = { ...m, status: 'scanning', cycles: 0 };
+    if (id) m = focusOn(tree, m, id);
+    scheduler.restart();
+    render();
+  }
 
   const onView = () => {
     if (m.status === 'off') return;
@@ -263,6 +272,16 @@ export function createScanEngine(options: ScanEngineOptions): ScanEngine {
       interval = clampInterval(seconds);
       scheduler.setInterval(interval * 1000);
       emit();
+    },
+    press() {
+      if (m.status === 'off') return false;
+      if (m.status === 'manual') {
+        // En modo manual (escribiendo), el pulsador externo devuelve el control al barrido.
+        resumeFromFocus();
+        return true;
+      }
+      onSwitch();
+      return true;
     },
     getState: state,
     subscribe(listener) {
