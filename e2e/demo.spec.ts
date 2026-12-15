@@ -3,13 +3,14 @@ import { ingresar } from './ayuda';
 
 /** Pasos del guion de la demo (07-release-1-demo §7) que no cubre flujo.spec.ts. */
 
-test('aviso de datos ficticios en toda pantalla (RF-DEM-02)', async ({ page }) => {
+test('la interfaz del estudiante no muestra avisos de demostración (ADR-21)', async ({ page }) => {
   await page.goto('/ingreso');
-  await expect(page.getByText('Demostración con datos ficticios')).toBeVisible();
+  await expect(page.getByText(/ficticio/i)).toHaveCount(0);
   await ingresar(page);
   for (const ruta of ['/inicio', '/cursos', '/mi-plan']) {
     await page.goto(ruta);
-    await expect(page.getByText('Demostración con datos ficticios')).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.getByText(/ficticio/i)).toHaveCount(0);
   }
 });
 

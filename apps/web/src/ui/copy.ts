@@ -11,7 +11,6 @@ export const copy = {
     { day: '29', month: 'mar', title: 'Rectificación', sub: 'Cambios de sección', hue: 6 },
   ],
   nav: { home: 'Inicio', courses: 'Cursos', plan: 'Mi plan', settings: 'Ajustes', signOut: 'Cerrar sesión', label: 'Principal' },
-  demoNotice: 'Demostración con datos ficticios',
   footerHint: '¿Usas un pulsador? Pulsa Espacio 3 veces para activar el modo de barrido.',
   login: {
     title: 'Ingresa a tu cuenta',

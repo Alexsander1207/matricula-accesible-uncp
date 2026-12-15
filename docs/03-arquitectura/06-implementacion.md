@@ -6,7 +6,7 @@ El C4 describe el sistema completo (incluye Service Worker y la función de voz 
 
 | Componente (C4 nivel 3) | Carpeta o archivo | Notas |
 |---|---|---|
-| AppShell y ViewLifecycle | `apps/web/src/ui/shell/AppShell.tsx`, `ui/a11y/useViewLifecycle.ts` | Landmarks, enlace de salto, aviso de datos ficticios; título, foco al h1 y `scan:view` |
+| AppShell y ViewLifecycle | `apps/web/src/ui/shell/AppShell.tsx`, `ui/a11y/useViewLifecycle.ts` | Landmarks, enlace de salto; título, foco al h1 y `scan:view` |
 | Vistas | `apps/web/src/ui/views/` | Ingreso, Inicio, Cursos, Detalle, Mi plan, Revisión, Comprobante, No encontrada |
 | Panel de ajustes | `ui/components/SettingsDialog.tsx` | Letra, tema, animaciones, barrido y velocidad; restablecer datos en modo presentador |
 | Servicios de accesibilidad | `ui/a11y/announcer.ts`, `ui/a11y/focusManager.ts`, `ui/components/Dialog.tsx`, `ui/a11y/SettingsApplier.tsx` | Announcer, FocusManager, Dialog, SettingsApplier |
@@ -40,8 +40,9 @@ El C4 describe el sistema completo (incluye Service Worker y la función de voz 
 | D5 | Restablecer datos (RF-DEM-05) solo en modo presentador y con confirmación; conserva el modo presentador | Evita que un visitante borre datos por error | Panel de ajustes en el nivel 3 |
 | D6 | Un código de la semilla entra como ese estudiante; cualquier otro código válido entra con la cuenta de demostración | La autenticación es simulada (ADR-15) y la demo no debe fallar por un código | Ninguno |
 | D7 | La API pública del motor está en `index.ts` (el diagrama decía `api.ts`) | Punto de entrada estándar del paquete | Texto del nivel 3b actualizado |
-| D9 | Service Worker propio (`apps/web/pwa/serviceWorkerPlugin.ts`) en vez de vite-plugin-pwa | Hace lo mismo para la demo (precarga todo, navegación sin red, caché versionada) sin añadir dependencias; se cambia a Workbox si luego se necesita más | El contenedor del nivel 2 se mantiene; cambia la tecnología |
 | D8 | Node 24 en `engines` | Versión disponible en Vercel para el build; la función de voz posterior se decidirá al implementarla | Ninguno en R1 |
+| D9 | Service Worker propio (`apps/web/pwa/serviceWorkerPlugin.ts`) en vez de vite-plugin-pwa | Hace lo mismo para la demo (precarga todo, navegación sin red, caché versionada) sin añadir dependencias; se cambia a Workbox si luego se necesita más | El contenedor del nivel 2 se mantiene; cambia la tecnología |
+| D10 | Sin aviso de «datos ficticios» en la interfaz del estudiante; las herramientas de demostración solo en modo presentador | Instrucción de alex del 14 de diciembre, registrada en ADR-21; los datos siguen siendo ficticios en la semilla y se declara en el informe | Ninguno (RF-DEM-02 queda como desviación consciente según ADR-21) |
 
 ## Pendiente frente al modelo
 
