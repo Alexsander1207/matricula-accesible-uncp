@@ -17,19 +17,20 @@ Marcas: **SUPUESTO** = valor o decisión sin fuente verificable. **PROPUESTA** =
 
 ```mermaid
 flowchart LR
-  A[Abre la app por primera vez] --> A2[«Pulsa cualquier tecla o toca la pantalla para empezar»]
-  A2 -->|un toque, propio o de apoyo| B[La voz se presenta y lee las opciones, que se resaltan solas]
-  B -->|Sin manos, con la cámara| C[Apoyo pulsa Permitir cámara una vez]
-  C --> D[Calibración guiada con voz, 1 min]
-  D --> P[Así se usa: luz, Subir/Bajar, Volver; práctica con el gesto]
-  P --> E[Gesto, barrido y voz encendidos]
-  B -->|Pulsador o Espacio| P2[Así se usa: práctica con Espacio] --> F[Barrido y voz encendidos]
+  A[Abre la app por primera vez] --> A2[«Toca cualquier parte de la pantalla o pulsa una tecla para empezar»]
+  A2 -->|un toque, propio o de apoyo| B[La voz Sol se presenta y lee las dos opciones, que se resaltan solas]
+  B -->|Con la cabeza, o nadie elige en una vuelta| C[Apoyo pulsa Permitir cámara una vez]
+  C --> D[«Mira al centro»: fija el centro en 2 s, sin pulsar]
+  D --> P[Así se usa: puntero, Subir/Bajar, Pausar y Centrar; práctica quedándose quieto sobre Entendido]
+  P --> E[Puntero y voz encendidos]
   B -->|Teclado o ratón| G[Ingreso normal]
-  H[Visitas siguientes] --> I[Cámara, barrido y voz arrancan solos]
-  I --> J[«Haz tu gesto para empezar»] --> K[Ingreso → … → Comprobante sin tocar nada]
+  H[Visitas siguientes] --> I[La cámara arranca sola y el puntero sigue a la cabeza]
+  I --> K[Ingreso → … → Comprobante sin tocar nada]
 ```
 
-La bienvenida se elige con cualquier tecla, toque o pulsador cuando la voz llega a la opción, así que no hace falta apuntar. Las frases fijas suenan con audios grabados (guion en `04-guion-voz.md`).
+El pulsador por gesto y la opción «Pulsador o Espacio» ya no se ofrecen en la bienvenida (ADR-22 pospuesto, ADR-24). El barrido con Espacio sigue disponible desde Ajustes y el teclado funciona en todo (WCAG).
+
+La bienvenida se elige con cualquier tecla o toque cuando la voz llega a la opción, así que no hace falta apuntar; sin elegir, empieza con la cabeza. Las frases fijas suenan con audios grabados (guion en `04-guion-voz.md`).
 
 Para leer más abajo o más arriba, los botones fijos «Subir» y «Bajar» se usan con el puntero (permanencia, con repetición) o como el grupo «Desplazar la página» del barrido (RF-NAV-20).
 

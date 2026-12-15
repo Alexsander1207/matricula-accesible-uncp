@@ -6,6 +6,44 @@ const VOICE_VERSION = 1;
 const SOL_WAIT_MS = 8000;
 /** Frases libres (lo que lee el barrido): si Sol tarda más, se calla esa frase. */
 const FREE_WAIT_MS = 3000;
+/** Largo máximo que acepta `/api/voz?t=` (ver `api/_frases.ts`). */
+export const FREE_MAX = 80;
+
+/**
+ * Parte un texto libre en trozos de hasta FREE_MAX caracteres: primero por oraciones, luego por
+ * comas y, si hace falta, por palabras. Así ninguna frase de la interfaz se queda muda por larga.
+ */
+export function splitFree(text: string, max = FREE_MAX): string[] {
+  const clean = text.replace(/\s+/g, ' ').trim();
+  if (clean.length <= max) return clean ? [clean] : [];
+  const out: string[] = [];
+  const push = (piece: string) => {
+    const last = out.length - 1;
+    if (last >= 0 && `${out[last]} ${piece}`.length <= max) out[last] = `${out[last]} ${piece}`;
+    else out.push(piece);
+  };
+  const byWords = (piece: string) => {
+    let line = '';
+    for (const w of piece.split(' ')) {
+      if (line && `${line} ${w}`.length > max) {
+        push(line);
+        line = w;
+      } else line = line ? `${line} ${w}` : w;
+    }
+    if (line) push(line);
+  };
+  for (const sentence of clean.split(/(?<=[.!?:;])\s+/)) {
+    if (sentence.length <= max) {
+      push(sentence);
+      continue;
+    }
+    for (const clause of sentence.split(/(?<=,)\s+/)) {
+      if (clause.length <= max) push(clause);
+      else byWords(clause);
+    }
+  }
+  return out;
+}
 
 /**
  * Canal único de voz (ADR-25). Nunca suenan dos voces a la vez.
@@ -196,9 +234,20 @@ export class ClipGuideVoice implements GuideVoicePort {
     this.kind = 'libre';
     try {
       if (this.sol !== 'caida') {
-        const url = await this.fromSol('', mine, text);
-        if (mine !== this.run) return;
-        if (url && (await this.play(url, mine, 'sol', undefined, text))) return;
+        // La función acepta textos cortos: una frase larga se lee en trozos, uno tras otro.
+        const parts = splitFree(text);
+        let all = true;
+        for (const [i, part] of parts.entries()) {
+          const url = await this.fromSol('', mine, part);
+          if (mine !== this.run) return;
+          if (parts[i + 1]) void this.load('', parts[i + 1]);
+          if (!url || !(await this.play(url, mine, 'sol', undefined, part))) {
+            all = false;
+            break;
+          }
+          if (mine !== this.run) return;
+        }
+        if (all) return;
         // Sol funciona pero esta frase no llegó: se calla, para no sonar con otra voz.
         if (mine !== this.run || !this.solDown()) return;
       }

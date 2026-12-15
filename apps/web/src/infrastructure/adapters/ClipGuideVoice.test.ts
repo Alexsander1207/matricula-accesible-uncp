@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { TtsPort } from '../../application/ports';
-import { ClipGuideVoice } from './ClipGuideVoice';
+import { ClipGuideVoice, splitFree } from './ClipGuideVoice';
 
 /** Voz del navegador de prueba: registra qué suena y deja terminar cada frase a mano. */
 function fakeBrowser() {
@@ -69,6 +69,43 @@ describe('canal único de voz', () => {
     await voice.free.say('Bajar');
     expect(urls.some((u) => u.includes('t=Bajar'))).toBe(true);
     expect(played).toEqual(['blob:x']);
+    expect(b.log.filter((x) => x !== '<stop>')).toEqual([]);
+  });
+
+  it('parte los textos largos en trozos de hasta 80 caracteres sin perder palabras', () => {
+    const long = 'Mueve la cabeza para llevar el puntero y quédate quieto sobre un botón para pulsarlo. «Pausar» y «Centrar» quedan abajo a la derecha, junto a Subir y Bajar, para que los uses cuando quieras.';
+    const parts = splitFree(long);
+    expect(parts.length).toBeGreaterThan(1);
+    for (const p of parts) expect(p.length).toBeLessThanOrEqual(80);
+    expect(parts.join(' ')).toBe(long);
+    expect(splitFree('Bajar')).toEqual(['Bajar']);
+    expect(splitFree('  ')).toEqual([]);
+  });
+
+  it('una frase libre larga suena entera con Sol, en trozos y en orden', async () => {
+    const urls: string[] = [];
+    vi.stubGlobal('fetch', vi.fn(async (u: string) => {
+      urls.push(u);
+      return u.endsWith('manifest.json') ? new Response('{"clips":[]}') : new Response(new Blob([new Uint8Array([1])]), { headers: { 'Content-Type': 'audio/mpeg' } });
+    }));
+    let n = 0;
+    vi.stubGlobal('URL', Object.assign(Object.create(URL), { createObjectURL: () => `blob:${n++}` }));
+    const played: string[] = [];
+    vi.stubGlobal('Audio', class {
+      private handlers: Record<string, () => void> = {};
+      constructor(public src: string) {}
+      addEventListener(e: string, h: () => void) { this.handlers[e] = h; }
+      play() { played.push(this.src); queueMicrotask(() => { this.handlers.playing?.(); this.handlers.ended?.(); }); return Promise.resolve(); }
+      pause() {}
+    });
+    const b = fakeBrowser();
+    const voice = new ClipGuideVoice(b.tts, '/voz/', '/api/voz');
+    const text = 'Mueve la cabeza para llevar el puntero y quédate quieto sobre un botón para pulsarlo.';
+    await voice.free.say(text);
+    const asked = urls.filter((u) => u.includes('t=')).map((u) => decodeURIComponent(/[?&]t=([^&]*)/.exec(u)?.[1] ?? ''));
+    expect(asked.join(' ')).toBe(text);
+    expect(asked.every((t) => t.length <= 80)).toBe(true);
+    expect(played.length).toBe(asked.length);
     expect(b.log.filter((x) => x !== '<stop>')).toEqual([]);
   });
 

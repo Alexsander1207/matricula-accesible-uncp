@@ -4083,20 +4083,20 @@ Personalización en tiempo real de tamaño, contraste, movimiento, barrido y ses
 |---|---|
 | ID | **RF-AJU-18** |
 | Nombre | Activar y calibrar entradas por cámara |
-| Descripción | El sistema deberá permitir encender y apagar en ajustes el pulsador por gesto y el puntero con la cabeza, apagados por defecto, con una calibración guiada, una prueba y un mensaje claro cuando no hay permiso, cámara o rostro. |
+| Descripción | El sistema deberá permitir encender, calibrar y apagar el puntero con la cabeza desde la bienvenida y desde ajustes, apagado por defecto, con una calibración guiada por voz, una práctica y un mensaje claro cuando no hay permiso, cámara o rostro. El pulsador por gesto queda pospuesto (ADR-22) y no se ofrece. |
 | Módulo | Panel de ajustes de accesibilidad |
 | Tipo | Funcional |
-| Prioridad (MoSCoW) | Should. Sin calibración por persona el gesto no es fiable (luz, distancia, movilidad distinta). |
+| Prioridad (MoSCoW) | Should. Sin fijar el centro de cada persona el puntero no es fiable (postura, distancia, movilidad distinta). |
 | Actor o perfil | Estudiante (perfiles P1 y P2) |
-| Fuente | Voz Propia; ADR-22; ADR-24 |
-| Criterio de aceptación | Con instalación nueva la cámara no se pide; al activar se explica el permiso, se calibra en alrededor de un minuto con guía en texto y voz (encuadre, reposo, parpadear y mirar, hablar, 5 repeticiones del gesto), se informa en cuántas de 5 pruebas se reconoció y se puede probar antes de guardar; si se niega el permiso se muestra el motivo y la opción queda apagada; Espacio sigue funcionando. |
+| Fuente | Voz Propia; ADR-22 (pospuesto); ADR-24 |
+| Criterio de aceptación | Con instalación nueva la cámara no se pide; al elegir «Con la cabeza» la voz explica el permiso, pide mirar al centro y fija el centro en 2 segundos sin pulsar nada; si no ve el rostro lo dice y reintenta hasta 3 veces, y siempre se puede volver a las opciones; al guardar sigue una práctica sobre «Entendido»; en ajustes se puede recalibrar, cambiar la sensibilidad y apagarlo; si se niega el permiso se muestra el motivo y la opción queda apagada; teclado y Espacio siguen funcionando. |
 | Verificación | Prueba + Demostración. Verifica: responsable de pruebas funcionales (QA) |
 | Dependencias | [RF-AJU-12](02-requisitos-funcionales.md#rf-aju-12), [RF-BAR-39](02-requisitos-funcionales.md#rf-bar-39), [RF-VOZ-11](02-requisitos-funcionales.md#rf-voz-11) |
 | Dependencia externa | — |
 | Origen del umbral | — |
 | Trazabilidad | WCAG: —<br>Dimensión técnica (Excel): 5. Personalización Inclusiva, peso 0,15<br>Rúbrica: 2. Simulación en vivo: aplicativo web<br>Guía: A06 |
 | Release | Release 1 (demo). Entra el 15-dic por pedido de alex. |
-| Estado y versión | Propuesto, v0.2 |
+| Estado y versión | Propuesto, v0.3 (15-dic: el gesto sale del Release; queda el puntero) |
 
 
 <a id="rf-aju-19"></a>
@@ -4106,20 +4106,20 @@ Personalización en tiempo real de tamaño, contraste, movimiento, barrido y ses
 |---|---|
 | ID | **RF-AJU-19** |
 | Nombre | Bienvenida y arranque sin manos |
-| Descripción | El sistema deberá mostrar en la primera visita una bienvenida que pregunte cómo se usará la matrícula y lleve a configurar el modo sin manos con un solo botón, y en las visitas siguientes deberá arrancar solo la cámara, el barrido y la voz que la persona dejó encendidos. |
+| Descripción | El sistema deberá mostrar en la primera visita una bienvenida que pregunte cómo se usará la matrícula y lleve al puntero con la cabeza sin usar las manos, y en las visitas siguientes deberá arrancar sola la cámara y la voz que la persona dejó encendidas. |
 | Módulo | Panel de ajustes de accesibilidad |
 | Tipo | Funcional |
 | Prioridad (MoSCoW) | Should. Sin esto, una persona sin manos depende de otra cada vez que entra o para leer la página completa. |
 | Actor o perfil | Estudiante (perfiles P1 y P2) |
 | Fuente | Prueba de alex con su cámara (15-dic); ADR-25 |
-| Criterio de aceptación | Con instalación nueva aparece una pantalla de inicio que se pasa con cualquier tecla, clic o toque; luego la bienvenida lee y resalta sola sus tres opciones (sin manos con cámara, pulsador o Espacio, teclado o ratón) y cualquier tecla o toque elige la resaltada; tras calibrar o elegir pulsador hay una práctica «Así se usa» que se supera eligiendo «Entendido» con el gesto o el pulsador; «sin manos» enciende la voz y abre la calibración, y al guardar quedan encendidos gesto, barrido y voz; al recargar la página, sin tocar nada, la cámara y el barrido arrancan y se muestra «Haz tu gesto para empezar»; la bienvenida no vuelve a salir y se puede abrir desde el ingreso. |
+| Criterio de aceptación | Con instalación nueva aparece una pantalla de inicio que se pasa con cualquier tecla, clic o toque en cualquier parte; luego la bienvenida lee con una sola voz (Sol) y resalta sola sus dos opciones («Con la cabeza» primero, luego teclado o ratón) y cualquier tecla o toque elige la resaltada; si nadie elige en una vuelta, empieza con la cabeza; «Con la cabeza» enciende la voz y calibra sin manos (RF-AJU-18), y tras calibrar hay una práctica «Así se usa» que se supera quedándose quieto 1,2 s sobre «Entendido»; quedan encendidos el puntero y la voz, con «Pausar» y «Centrar» abajo a la derecha; al recargar la página, sin tocar nada, la cámara arranca y el puntero sigue a la cabeza; la bienvenida no vuelve a salir y se puede abrir desde el ingreso. |
 | Verificación | Prueba + Demostración. Verifica: responsable de pruebas funcionales (QA) |
 | Dependencias | [RF-AJU-10](02-requisitos-funcionales.md#rf-aju-10), [RF-AJU-18](02-requisitos-funcionales.md#rf-aju-18), [RF-BAR-39](02-requisitos-funcionales.md#rf-bar-39) |
 | Dependencia externa | — |
 | Origen del umbral | 1,2 s: el mismo tiempo de permanencia del puntero (ADR-24). |
 | Trazabilidad | WCAG: —<br>Dimensión técnica (Excel): 5. Personalización Inclusiva, peso 0,15<br>Rúbrica: 2. Simulación en vivo: aplicativo web<br>Guía: A06 |
 | Release | Release 1 (demo). Entra el 15-dic por pedido de alex. |
-| Estado y versión | Propuesto, v0.1 |
+| Estado y versión | Propuesto, v0.2 (15-dic: dos opciones, el puntero reemplaza al gesto) |
 
 <a id="dem"></a>
 ## DEM · Datos ficticios y modo demostración
