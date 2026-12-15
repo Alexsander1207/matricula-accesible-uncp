@@ -12,7 +12,18 @@ const schema = z.object({
   scanInterval: z.number(),
   // Campos nuevos con valor por defecto: los ajustes ya guardados siguen siendo válidos.
   gestureEnabled: z.boolean().default(false),
-  gestureProfile: z.object({ signal: z.string(), on: z.number(), off: z.number() }).nullable().default(null),
+  // La red del gesto (ADR-22). Un perfil del formato anterior (umbral) se descarta: hay que calibrar de nuevo.
+  gestureProfile: z
+    .object({
+      movement: z.string(),
+      model: z.object({
+        baseline: z.array(z.number()), keep: z.array(z.number().int()), scale: z.array(z.number()),
+        hidden: z.array(z.array(z.number())), hiddenBias: z.array(z.number()), out: z.array(z.number()), outBias: z.number(),
+      }),
+    })
+    .nullable()
+    .catch(null)
+    .default(null),
   pointerEnabled: z.boolean().default(false),
   pointerProfile: z.object({ neutral: z.object({ x: z.number(), y: z.number() }) }).nullable().default(null),
   pointerGain: z.enum(['baja', 'media', 'alta']).default('media'),

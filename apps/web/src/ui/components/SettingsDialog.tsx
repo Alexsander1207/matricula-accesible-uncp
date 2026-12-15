@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Camera, Minus, Plus, RotateCcw, X } from 'lucide-react';
 import { INTERVAL_STEP, MAX_INTERVAL, MIN_INTERVAL } from '@uncp/scan-engine';
 import { services } from '../../application/container';
-import { gestureLabel } from '../../application/camera';
 import { useSettingsStore, type FontScale, type Theme } from '../../application/stores';
 import { announce } from '../a11y/announcer';
 import { copy } from '../copy';
@@ -75,7 +74,7 @@ function GestureSettings() {
     } else {
       setGestureError(null);
       update({ gestureEnabled: true, scanEnabled: true });
-      announce(`Control con gesto encendido: ${gestureLabel(profile.signal)}. El barrido está activo.`);
+      announce(`Control con gesto encendido: ${profile.movement}. El barrido está activo.`);
     }
   };
 
@@ -87,7 +86,7 @@ function GestureSettings() {
       </div>
       <p className={s.optionSub} id="gesto-d">{t.intro} {t.privacy}</p>
       <p style={{ marginTop: 8, fontWeight: 700 }}>
-        {profile ? <>{t.yours}: {gestureLabel(profile.signal)}</> : t.none}
+        {profile ? <>{t.yours}: {profile.movement}</> : t.none}
       </p>
       {error && <p role="alert" className={g.error}>{t.errors[error]}</p>}
       <button type="button" className={btn('secondary', 'compact')} style={{ marginTop: 12 }} onClick={() => setCalibrating(true)}>

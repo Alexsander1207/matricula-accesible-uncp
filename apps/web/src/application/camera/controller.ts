@@ -1,16 +1,17 @@
-import { FaceSourceFailure, type FaceSource, type FaceSourceError, type HeadPoint } from '../ports/FaceSource';
-import type { Frame, GestureProfile } from './calibration';
-import { createSwitchDetector, type SwitchDetector } from './detector';
+import { FaceSourceFailure, type FaceReading, type FaceSource, type FaceSourceError, type HeadPoint } from '../ports/FaceSource';
+import { ON, predict, rebase, recentre, stepSwitch, SWITCH_START, type Frame, type GestureModel } from './gestureModel';
 
-export type CameraStatus = 'apagado' | 'cargando' | 'listo' | 'sin-rostro' | 'error';
+export type CameraStatus = 'apagado' | 'cargando' | 'ajustando' | 'listo' | 'sin-rostro' | 'error';
 
 export interface CameraSnapshot {
   status: CameraStatus;
   error: FaceSourceError | null;
-  /** Nivel de la señal del gesto (0 a 1) mientras escucha; sirve para el indicador. */
+  /** Probabilidad suavizada del gesto (0 a 1) mientras escucha; sirve para el indicador. */
   level: number;
-  /** Umbral de disparo del gesto calibrado, para dibujar la marca en el indicador. */
+  /** Umbral de disparo, para dibujar la marca en el indicador (null si no escucha). */
   threshold: number | null;
+  /** El gesto está en pausa (se mantuvo 2 s): no elige hasta mantenerlo otra vez. */
+  paused: boolean;
 }
 
 export interface FrameLoop {
@@ -21,12 +22,12 @@ export interface FrameLoop {
 export interface CameraController {
   /** Enciende la cámara (idempotente). No lanza: el error queda en el estado. */
   open(): Promise<boolean>;
-  /** Escucha el gesto calibrado y llama a `onPress` en cada pulsación. */
-  listen(profile: GestureProfile, onPress: () => void): void;
+  /** Escucha el gesto aprendido y llama a `onPress` en cada pulsación (gesto corto). */
+  listen(model: GestureModel, onPress: () => void, onPause?: (paused: boolean) => void): void;
   /** Deja de escuchar (la cámara sigue encendida, p. ej. para calibrar). */
   mute(): void;
-  /** Junta lecturas durante `ms`. `missing` cuenta los cuadros sin rostro. */
-  record(ms: number): Promise<{ frames: Frame[]; missing: number }>;
+  /** Recibe cada cuadro nuevo (null sin rostro), para la calibración. */
+  watch(listener: (reading: FaceReading | null, now: number) => void): () => void;
   /** Recibe la posición de la cabeza en cada cuadro (null sin rostro), para el puntero (ADR-24). */
   watchHead(listener: (head: HeadPoint | null, now: number) => void): () => void;
   names(): readonly string[];
@@ -38,51 +39,115 @@ export interface CameraController {
 
 /** Cuadros seguidos sin rostro antes de avisar «No te veo» (unos 0,7 s). */
 const MISSING_FRAMES = 20;
+/**
+ * Mejora sobre Voz Propia: si MediaPipe pierde la cara 1 a 5 cuadros a mitad del gesto (pasa con
+ * poca luz o al abrir mucho la boca), el gesto no se corta. Más que eso, sí se suelta.
+ */
+const GRACE_FRAMES = 5;
+/** Cuadros de reposo para tomar la postura de hoy antes de escuchar (unos 1,5 s). */
+const SETTLE_FRAMES = 45;
 
 /**
- * Controlador de cámara (ADR-22, ADR-24): abre la cámara una sola vez y reparte cada cuadro al
- * pulsador por gesto (detector con antirrebote) y al puntero con la cabeza. No sabe nada del
- * barrido ni de la página: quien lo usa decide qué hace la pulsación o el puntero.
+ * Controlador de cámara (ADR-22, ADR-24): abre la cámara una sola vez y reparte cada cuadro a la
+ * red del gesto (pulsador con antirrebote), al puntero con la cabeza y a la calibración. No sabe
+ * nada del barrido ni de la página: quien lo usa decide qué hace la pulsación o el puntero.
  */
 export function createCameraController(source: FaceSource, loop: FrameLoop): CameraController {
-  let snapshot: CameraSnapshot = { status: 'apagado', error: null, level: 0, threshold: null };
+  let snapshot: CameraSnapshot = { status: 'apagado', error: null, level: 0, threshold: null, paused: false };
   const listeners = new Set<(s: CameraSnapshot) => void>();
+  const watchers = new Set<(r: FaceReading | null, now: number) => void>();
+  const heads = new Set<(head: HeadPoint | null, now: number) => void>();
   let opening: Promise<boolean> | null = null;
   let cancel: (() => void) | null = null;
-  let detector: SwitchDetector | null = null;
-  let onPress: (() => void) | null = null;
-  let recorder: ((frame: Frame | null) => void) | null = null;
   let missing = 0;
-  const heads = new Set<(head: HeadPoint | null, now: number) => void>();
+
+  // Estado del gesto escuchado.
+  let model: GestureModel | null = null;
+  let onPress: (() => void) | null = null;
+  let onPause: ((paused: boolean) => void) | null = null;
+  let settle: Frame[] = [];
+  let settling = false;
+  let sw = SWITCH_START;
+  let smooth = 0;
+  let paused = false;
 
   const set = (patch: Partial<CameraSnapshot>) => {
     const next = { ...snapshot, ...patch };
-    if (next.status === snapshot.status && next.error === snapshot.error && Math.abs(next.level - snapshot.level) < 0.02 && next.threshold === snapshot.threshold) return;
+    if (next.status === snapshot.status && next.error === snapshot.error && next.paused === snapshot.paused && Math.abs(next.level - snapshot.level) < 0.02 && next.threshold === snapshot.threshold) return;
     snapshot = next;
     listeners.forEach((l) => l(snapshot));
+  };
+
+  const faceStatus = () => (missing >= MISSING_FRAMES ? 'sin-rostro' : settling ? 'ajustando' : 'listo');
+
+  const hearGesture = (x: Frame | null, now: number) => {
+    if (!model) return;
+    if (!x) {
+      if (missing > GRACE_FRAMES) {
+        sw = SWITCH_START;
+        smooth = 0;
+        set({ level: 0 });
+      }
+      return;
+    }
+    if (settling) {
+      settle.push(x);
+      if (settle.length < SETTLE_FRAMES) return;
+      // Empieza desde la postura de hoy, no la del día en que se entrenó.
+      model = rebase(model, settle);
+      settle = [];
+      settling = false;
+      return;
+    }
+    const p = predict(model, x);
+    smooth = (smooth + p) / 2;
+    if (sw.phase === 'idle') model = recentre(model, x, p);
+    const step = stepSwitch(sw, smooth, now);
+    sw = step.state;
+    if (step.event === 'stuck') {
+      // Cambió la postura: aprende el nuevo reposo y deshace la pausa que eso causó.
+      settling = true;
+      settle = [];
+      smooth = 0;
+      if (paused) {
+        paused = false;
+        onPause?.(false);
+      }
+    } else if (step.event === 'pause') {
+      paused = !paused;
+      onPause?.(paused);
+    } else if (step.event === 'select' && !paused) {
+      onPress?.();
+    }
+    set({ level: smooth, paused });
   };
 
   const tick = (now: number) => {
     const reading = source.read(now);
     if (reading === 'sin-cambios') return;
-    const frame = reading ? reading.scores : null;
     missing = reading ? 0 : missing + 1;
+    watchers.forEach((w) => w(reading, now));
     heads.forEach((h) => h(reading ? reading.head : null, now));
-    recorder?.(frame);
-    if (detector) {
-      if (detector.update(frame, now)) onPress?.();
-      set({ level: detector.level() });
-    }
-    if (missing >= MISSING_FRAMES && snapshot.status === 'listo') set({ status: 'sin-rostro' });
-    if (missing === 0 && snapshot.status === 'sin-rostro') set({ status: 'listo' });
+    hearGesture(reading ? reading.features : null, now);
+    if (snapshot.status !== 'cargando') set({ status: faceStatus() });
+  };
+
+  const mute = () => {
+    model = null;
+    onPress = null;
+    onPause = null;
+    settling = false;
+    settle = [];
+    sw = SWITCH_START;
+    smooth = 0;
+    paused = false;
+    set({ level: 0, threshold: null, paused: false, status: snapshot.status === 'ajustando' ? 'listo' : snapshot.status });
   };
 
   const close = () => {
     cancel?.();
     cancel = null;
-    detector = null;
-    onPress = null;
-    recorder = null;
+    mute();
     opening = null;
     source.close();
     set({ status: 'apagado', level: 0, threshold: null });
@@ -96,7 +161,7 @@ export function createCameraController(source: FaceSource, loop: FrameLoop): Cam
         () => {
           missing = 0;
           cancel = loop.run(tick);
-          set({ status: 'listo' });
+          set({ status: settling ? 'ajustando' : 'listo' });
           return true;
         },
         (e: unknown) => {
@@ -108,26 +173,21 @@ export function createCameraController(source: FaceSource, loop: FrameLoop): Cam
       );
       return opening;
     },
-    listen(profile, press) {
-      detector = createSwitchDetector(source.names(), profile);
+    listen(next, press, pause) {
+      model = next;
       onPress = press;
-      set({ threshold: profile.on });
+      onPause = pause ?? null;
+      settling = true;
+      settle = [];
+      sw = SWITCH_START;
+      smooth = 0;
+      paused = false;
+      set({ threshold: ON, paused: false, status: snapshot.status === 'listo' ? 'ajustando' : snapshot.status });
     },
-    mute() {
-      detector = null;
-      onPress = null;
-      set({ level: 0, threshold: null });
-    },
-    record(ms) {
-      return new Promise((resolve) => {
-        const frames: Frame[] = [];
-        let lost = 0;
-        recorder = (f) => (f ? frames.push(f) : lost++);
-        setTimeout(() => {
-          recorder = null;
-          resolve({ frames, missing: lost });
-        }, ms);
-      });
+    mute,
+    watch(listener) {
+      watchers.add(listener);
+      return () => watchers.delete(listener);
     },
     watchHead(listener) {
       heads.add(listener);

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { services } from '../../../application/container';
-import { calibrate, gestureLabel, type Frame, type GestureProfile } from '../../../application/camera';
+import { createTrainingSession, describeMovement, REPS, SCRIPT_SECONDS, type Cue, type GestureProfile } from '../../../application/camera';
 import { useSettingsStore } from '../../../application/stores';
 import { btn } from '../../components/button';
 import { Dialog } from '../../components/Dialog';
@@ -13,28 +13,30 @@ import { CameraPreview } from './CameraPreview';
 type Phase =
   | { kind: 'intro' }
   | { kind: 'loading' }
-  | { kind: 'rest' }
-  | { kind: 'ready'; n: number }
-  | { kind: 'hold'; n: number }
-  | { kind: 'release' }
-  | { kind: 'result'; profile: GestureProfile }
+  | { kind: 'training'; cue: Cue; stage: number; hearts: number }
+  | { kind: 'result'; profile: GestureProfile; detected: number; total: number }
   | { kind: 'error'; message: string };
 
-const REST_MS = 4000;
-const READY_MS = 1200;
-const HOLD_MS = 2200;
-const RELEASE_MS = 900;
-const REPS = 3;
-/** Si más del 40 % de los cuadros no mostró un rostro, la calibración no es confiable. */
-const MAX_MISSING = 0.4;
+const t = copy.gesture.calibration;
 
-const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+function say(cue: Cue): string {
+  switch (cue.kind) {
+    case 'encuadre': return t.framing[cue.view];
+    case 'reposo': return t.rest;
+    case 'distraer': return t.distract;
+    case 'hablar': return t.talk;
+    case 'gesto': return t.gesture(cue.n, cue.of);
+    case 'descanso': return t.relax;
+    case 'aprendiendo': return t.learning;
+  }
+}
 
 /**
- * Calibración del gesto (ADR-22): unos 15 s. La persona se queda en reposo (parpadear y mirar
- * cuentan como reposo) y luego hace su gesto 3 veces; la lógica pura elige la señal facial que
- * mejor separa ambas cosas. Al final puede probarlo antes de guardar. Quien acompaña maneja los
- * botones con teclado o barrido; la persona solo hace el gesto.
+ * Calibración del gesto (ADR-22, RF-AJU-18), con el guion de Voz Propia: revisa el encuadre,
+ * graba el reposo, lo que no es el gesto (parpadear, mirar, hablar) y 5 repeticiones; una red
+ * pequeña aprende el gesto en el equipo y se prueba con repeticiones que no vio antes de
+ * aceptarlo. Cada indicación se muestra grande, se anuncia al lector y, con la guía hablada
+ * encendida, se dice en voz alta. Quien acompaña maneja los botones; la persona solo se mueve.
  */
 export function GestureCalibrationDialog() {
   const open = useUiStore((s) => s.calibrating);
@@ -42,116 +44,131 @@ export function GestureCalibrationDialog() {
   const update = useSettingsStore((s) => s.update);
   const [phase, setPhase] = useState<Phase>({ kind: 'intro' });
   const [count, setCount] = useState(0);
+  const stopWatching = useRef<(() => void) | null>(null);
   const run = useRef(0);
-  const t = copy.gesture.calibration;
+
+  const speak = (text: string, urgent = false) => {
+    announce(text, urgent ? 'assertive' : 'polite');
+    const { tts } = services();
+    if (useSettingsStore.getState().voiceGuide && tts.available()) tts.speak(text);
+  };
+
+  const stop = () => {
+    run.current++;
+    stopWatching.current?.();
+    stopWatching.current = null;
+    services().camera.mute();
+  };
 
   useEffect(() => {
     if (open) {
       setPhase({ kind: 'intro' });
       setCount(0);
     }
+    return () => {
+      stopWatching.current?.();
+      stopWatching.current = null;
+    };
   }, [open]);
 
-  const instruction = (p: Phase): string => {
-    switch (p.kind) {
-      case 'intro': return t.intro;
-      case 'loading': return t.loading;
-      case 'rest': return t.rest;
-      case 'ready': return t.ready(p.n);
-      case 'hold': return t.hold(p.n);
-      case 'release': return t.release;
-      case 'result': return `${t.found(gestureLabel(p.profile.signal))} ${t.test}`;
-      case 'error': return p.message;
-    }
-  };
-
-  const go = (p: Phase) => {
-    setPhase(p);
-    if (p.kind !== 'intro') announce(instruction(p), p.kind === 'error' ? 'assertive' : 'polite');
-  };
-
   const start = async () => {
-    const id = ++run.current;
-    const alive = () => run.current === id;
-    const gesture = services().camera;
+    stop();
+    const id = run.current;
+    const camera = services().camera;
     setCount(0);
-    go({ kind: 'loading' });
-    const ok = await gesture.open();
-    if (!alive()) return;
+    setPhase({ kind: 'loading' });
+    speak(t.loading);
+    const ok = await camera.open();
+    if (run.current !== id) return;
     if (!ok) {
-      go({ kind: 'error', message: copy.gesture.errors[gesture.get().error ?? 'modelo'] });
+      const message = copy.gesture.errors[camera.get().error ?? 'modelo'];
+      setPhase({ kind: 'error', message });
+      speak(message, true);
       return;
     }
-    gesture.mute();
-    go({ kind: 'rest' });
-    const rest = await gesture.record(REST_MS);
-    let missing = rest.missing;
-    const reps: Frame[][] = [];
-    for (let n = 1; n <= REPS; n++) {
-      if (!alive()) return;
-      go({ kind: 'ready', n });
-      await wait(READY_MS);
-      if (!alive()) return;
-      go({ kind: 'hold', n });
-      const rep = await gesture.record(HOLD_MS);
-      reps.push(rep.frames);
-      missing += rep.missing;
-      if (!alive()) return;
-      go({ kind: 'release' });
-      await wait(RELEASE_MS);
-    }
-    if (!alive()) return;
-    const seen = rest.frames.length + reps.reduce((sum, r) => sum + r.length, 0);
-    const result = calibrate(gesture.names(), rest.frames, reps);
-    if (missing > (seen + missing) * MAX_MISSING || (!result.ok && result.reason === 'sin-rostro')) {
-      go({ kind: 'error', message: t.noFace });
-      return;
-    }
-    if (!result.ok) {
-      go({ kind: 'error', message: t.unclear });
-      return;
-    }
-    gesture.listen(result.profile, () => setCount((c) => c + 1));
-    go({ kind: 'result', profile: result.profile });
+    camera.mute();
+    const session = createTrainingSession();
+    let shown = '';
+    stopWatching.current = camera.watch((reading, now) => {
+      if (run.current !== id) return;
+      const u = session.step(reading?.features ?? null, reading?.framing ?? 'none', now);
+      const text = say(u.cue);
+      if (text !== shown) {
+        shown = text;
+        speak(text);
+      }
+      setPhase((p) => (p.kind === 'training' && p.cue === u.cue && p.stage === u.stage && p.hearts === u.hearts ? p : { kind: 'training', cue: u.cue, stage: u.stage, hearts: u.hearts }));
+      if (!u.result) return;
+      stopWatching.current?.();
+      stopWatching.current = null;
+      const r = u.result;
+      if (!r.ok) {
+        const message = r.reason === 'sin-rostro' ? t.noFace : t.unclear;
+        setPhase({ kind: 'error', message });
+        speak(message, true);
+        return;
+      }
+      const movement = describeMovement(camera.names()[r.model.keep[0]!] ?? '');
+      const profile: GestureProfile = { model: r.model, movement };
+      // Prueba antes de guardar: cada gesto corto sube el contador.
+      camera.listen(r.model, () => setCount((c) => c + 1));
+      setPhase({ kind: 'result', profile, detected: r.evaluation.detected, total: r.evaluation.total });
+      speak(`${t.found(movement, r.evaluation.detected, r.evaluation.total)} ${t.test}`);
+    });
   };
 
   const close = () => {
-    run.current++;
-    services().camera.mute();
+    stop();
     setCalibrating(false);
   };
 
   const save = (profile: GestureProfile) => {
-    run.current++;
-    services().camera.mute();
+    stop();
     update({ gestureProfile: profile, gestureEnabled: true, scanEnabled: true });
     setCalibrating(false);
     announce(t.saved);
   };
 
-  const camera = phase.kind !== 'intro' && phase.kind !== 'error';
-  const big = phase.kind === 'hold' || phase.kind === 'ready' || phase.kind === 'rest' || phase.kind === 'release';
+  const camera = phase.kind === 'loading' || phase.kind === 'training' || phase.kind === 'result';
+  const big = phase.kind === 'training';
+  const stage = phase.kind === 'training' ? phase.stage : phase.kind === 'result' ? 3 : -1;
 
   return (
     <Dialog open={open} onClose={close} labelledBy="gesto-titulo" className={g.dialog}>
       <h2 id="gesto-titulo">{t.title}</h2>
       {phase.kind === 'intro' && (
         <>
-          <p className={g.text}>{t.intro}</p>
+          <p className={g.text}>{t.intro(SCRIPT_SECONDS)}</p>
           <p className={g.text}>{t.steps}</p>
           <p className={`${g.text} muted`}>{copy.gesture.privacy}</p>
         </>
       )}
+      {stage >= 0 && (
+        <ol className={g.steps} aria-label="Pasos de la calibración">
+          {t.steps4.map((name, i) => (
+            <li key={name} aria-current={i === stage ? 'step' : undefined} data-done={i < stage || undefined}>{i + 1}. {name}</li>
+          ))}
+        </ol>
+      )}
       {camera && (
         <div className={g.stage}>
           <CameraPreview className={g.stagePreview} />
-          <p className={big ? g.instruction : g.text} data-phase={phase.kind}>{instruction(phase)}</p>
+          {phase.kind === 'loading' && <p className={g.text}>{t.loading}</p>}
+          {phase.kind === 'training' && (
+            <p className={big ? g.instruction : g.text} data-phase={phase.cue.kind === 'gesto' ? 'hold' : phase.cue.kind}>{say(phase.cue)}</p>
+          )}
+          {phase.kind === 'training' && phase.stage === 2 && (
+            <p className={g.hearts} aria-label={t.reps(phase.hearts, REPS)}>
+              <span aria-hidden="true">{'♥'.repeat(phase.hearts)}{'♡'.repeat(REPS - phase.hearts)}</span>
+            </p>
+          )}
+          {phase.kind === 'result' && <p className={g.text}>{t.found(phase.profile.movement, phase.detected, phase.total)} {t.test}</p>}
         </div>
       )}
       {phase.kind === 'result' && (
-        <p className={g.counter}><strong>{t.count(count)}</strong></p>
+        <p className={g.counter} aria-live="polite"><strong>{t.count(count)}</strong></p>
       )}
-      {phase.kind === 'error' && <p className={g.error}>{instruction(phase)}</p>}
+      {phase.kind === 'error' && <p className={g.error}>{phase.message}</p>}
 
       <div className="row" data-scan-group="gesto-acciones" data-scan-label="Acciones" style={{ marginTop: 24 }}>
         {phase.kind === 'intro' && (

@@ -42,7 +42,14 @@ export function CameraLayer() {
         announce(t.errors[reason], 'assertive');
         return;
       }
-      if (gestureOn && profile) camera.listen(profile, pressGesture);
+      if (gestureOn && profile) {
+        camera.listen(profile.model, pressGesture, (paused) => {
+          const said = paused ? t.pausedSay : t.resumedSay;
+          announce(paused ? t.paused : said);
+          const { tts } = services();
+          if (useSettingsStore.getState().voiceGuide && tts.available()) tts.speak(said);
+        });
+      }
     });
     return () => {
       cancelled = true;
@@ -55,8 +62,11 @@ export function CameraLayer() {
   if ((!gestureOn && !pointerOn) || calibrating || snap.status === 'apagado' || snap.status === 'error') return null;
   const percent = Math.round(Math.min(1, snap.level) * 100);
   const mark = snap.threshold !== null ? Math.round(Math.min(1, snap.threshold) * 100) : null;
-  const text =
-    pointerOn && (snap.status === 'listo' || snap.status === 'sin-rostro') ? copy.pointer.status[snap.status] : t.status[snap.status];
+  const text = snap.paused
+    ? t.paused
+    : pointerOn && (snap.status === 'listo' || snap.status === 'sin-rostro')
+      ? copy.pointer.status[snap.status]
+      : t.status[snap.status];
 
   const turnOffPointer = () => {
     update({ pointerEnabled: false });

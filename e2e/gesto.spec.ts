@@ -46,14 +46,22 @@ test.describe('[ADR-22] control con un gesto', () => {
     await page.addInitScript((key) => {
       localStorage.setItem(key, JSON.stringify({
         schemaVersion: 1, theme: 'claro', font: '100', reduceMotion: false, scanEnabled: false, scanInterval: 2,
-        gestureEnabled: true, gestureProfile: { signal: 'jawOpen', on: 0.5, off: 0.2 },
+        gestureEnabled: true,
+        // Red mínima válida (abrir la boca): en reposo da 0,02, lejos del umbral de 0,8.
+        gestureProfile: {
+          movement: 'abrir la boca',
+          model: {
+            baseline: Array(55).fill(0), keep: [25], scale: [0.1],
+            hidden: Array.from({ length: 8 }, () => [1]), hiddenBias: Array(8).fill(0), out: Array(8).fill(1), outBias: -4,
+          },
+        },
       }));
     }, AJUSTES);
     await ingresar(page);
     const tarjeta = page.getByRole('complementary', { name: 'Control con un gesto (cámara)' });
     // La cámara falsa de Chromium en CI no siempre entrega cuadros al modelo, así que aquí se
-    // acepta «lista» o «sin cara». Lo que sí se exige: el modelo carga y nada se dispara solo.
-    await expect(tarjeta.getByRole('status')).toHaveText(/No veo tu cara|Cámara lista/, { timeout: 30_000 });
+    // acepta «ajustando», «lista» o «sin cara». Lo que sí se exige: el modelo carga y nada se dispara solo.
+    await expect(tarjeta.getByRole('status')).toHaveText(/No veo tu cara|Quédate en reposo|Gesto corto/, { timeout: 30_000 });
     await page.waitForTimeout(3000);
     await expect(page.getByText('Barrido activo')).toBeHidden();
     await auditar(page, info, 'gesto-activo');

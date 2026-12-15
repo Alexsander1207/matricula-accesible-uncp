@@ -24,6 +24,11 @@
   .instruction { font-size: 1.375rem; font-weight: 800; line-height: 1.3; }
   .instruction[data-phase="hold"] { color: var(--primary); }
   .stage:has([data-phase="hold"]) .stagePreview { border-color: var(--scan-item); border-width: 6px; }
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-1); margin-top: var(--space-4); padding: 0; list-style: none; text-align: center; font-size: .875rem; font-weight: 700; }
+  .steps li { padding: var(--space-1); border: 2px solid var(--border); border-radius: var(--radius-md); color: var(--text-muted); }
+  .steps li[data-done] { color: var(--text); }
+  .steps li[aria-current="step"] { background: var(--primary); border-color: var(--primary); color: var(--text-on-primary); }
+  .hearts { font-size: 2rem; letter-spacing: .15em; color: var(--primary); }
   .counter { margin-top: var(--space-3); font-size: 1.25rem; text-align: center; }
   .error { margin-top: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--error-bg); color: var(--error-text); font-weight: 700; }
   [data-theme="alto-contraste"] .error { border: 2px solid currentColor; }

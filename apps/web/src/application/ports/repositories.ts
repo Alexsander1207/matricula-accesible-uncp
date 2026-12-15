@@ -1,4 +1,4 @@
-import type { GestureProfile } from '../camera/calibration';
+import type { GestureProfile } from '../camera/gestureModel';
 import type { PointerGain, PointerProfile } from '../camera/headPointer';
 import type { Catalog, Course, Enrollment, PlanEntry, Student } from '../../domain/types';
 import type { Reservation } from '../../domain/reservation';

@@ -1,4 +1,4 @@
-import type { Frame } from '../camera/calibration';
+import type { Frame, Framing } from '../camera/gestureModel';
 
 /** Motivos por los que la cámara no queda lista. La UI muestra un mensaje y la salida con Espacio. */
 export type FaceSourceError = 'permiso-denegado' | 'sin-camara' | 'no-soportado' | 'modelo';
@@ -20,23 +20,27 @@ export interface HeadPoint {
   y: number;
 }
 
-/** Lo que la cámara entrega por cuadro: señales del gesto y posición de la cabeza. */
+/** Lo que la cámara entrega por cuadro cuando ve un rostro. */
 export interface FaceReading {
-  scores: Frame;
+  /** Señales para la red del gesto: músculos de la cara (0 a 1) más posición e inclinación de la cabeza. */
+  features: Frame;
+  /** Posición de la cabeza para el puntero. */
   head: HeadPoint;
+  /** Si la cara está bien encuadrada (para guiar la calibración). */
+  framing: Framing;
 }
 
 /**
  * Puerto de entradas por cámara (ADR-22, ADR-24): una fuente que, cuadro a cuadro, entrega las
- * señales faciales de la persona (0 a 1) y la posición de su cabeza. El adaptador real usa la
- * cámara y MediaPipe en el navegador; ningún video sale del equipo. Las pruebas usan una fuente falsa.
+ * señales faciales de la persona y la posición de su cabeza. El adaptador real usa la cámara y
+ * MediaPipe en el navegador; ningún video sale del equipo. Las pruebas usan una fuente falsa.
  */
 export interface FaceSource {
   /** Pide permiso de cámara y carga el modelo. Lanza FaceSourceFailure si no se puede. */
   open(): Promise<void>;
   /** Video de la cámara para la vista previa (null si está cerrada). */
   readonly stream: MediaStream | null;
-  /** Nombres de las señales, en el orden de cada Frame. */
+  /** Nombres de las señales, en el orden de `features`. */
   names(): readonly string[];
   /** Lectura del cuadro actual; null si no se ve un rostro, 'sin-cambios' si aún no hay cuadro nuevo. */
   read(now: number): FaceReading | null | 'sin-cambios';
