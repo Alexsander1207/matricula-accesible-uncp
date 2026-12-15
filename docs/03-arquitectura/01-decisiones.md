@@ -1,7 +1,7 @@
 ---
 name: Decisiones de arquitectura (ADR) del Release 1
-description: 21 ADR con opciones, decisión, consecuencias y trazabilidad; stack con versiones verificadas.
-version: 0.1
+description: 24 ADR con opciones, decisión, consecuencias y trazabilidad; stack con versiones verificadas.
+version: 0.2
 estado: Decidido (etapa 3, por encargo de alex: decidir sin esperar revisión; vetos al final)
 fecha: 2026-12-14
 ---
@@ -9,7 +9,7 @@ fecha: 2026-12-14
 
 **Leyenda.** [V] versión o dato verificado hoy (registro npm, documentación oficial de Vercel). [NV] no verificado: comprobar antes de afirmarlo en el informe. **SUPUESTO**: valor elegido por criterio, sin fuente. Los IDs de requisitos son los del Release 1 (`07-release-1-demo.md`). Roles en vez de nombres: Responsable web, Responsable de diseño inclusivo, Responsable de evaluación WCAG, Responsable de calidad.
 
-> **Cómo se implementó.** Lo que cambió al programar (Node 24 en vez de 26, Service Worker propio en vez de vite-plugin-pwa, puertos extra, etc.) está en [`06-implementacion.md`](06-implementacion.md), decisiones D1 a D10.
+> **Cómo se implementó.** Lo que cambió al programar (Node 24 en vez de 26, Service Worker propio en vez de vite-plugin-pwa, puertos extra, etc.) está en [`06-implementacion.md`](06-implementacion.md), decisiones D1 a D13.
 
 ## 0. Impulsores de la arquitectura
 Lo que de verdad condiciona el diseño (todo lo demás se resuelve con buenas prácticas):
@@ -22,6 +22,7 @@ Lo que de verdad condiciona el diseño (todo lo demás se resuelve con buenas pr
 | I-4 | Ajustes en vivo ≤ 300 ms sin perder plan ni foco | RF-AJU-09, OBJ-07 | Temas y escala como atributos en `<html>` + variables CSS; sin recargar ni re-renderizar el árbol |
 | I-5 | Demo en vivo sin depender de red; datos ficticios; nada a terceros | RNF-FIA-04, RNF-SEG-02, RF-DEM-01 | Sin backend en R1; datos empaquetados; funcionamiento sin conexión |
 | I-6 | Evidencia verificable de accesibilidad y trazabilidad a pruebas | RNF-MAN-02, 08, RNF-ADE-02, 03 | Dominio puro testeable, pruebas en Chromium real, axe y contraste en CI |
+| I-7 | Uso real sin manos (15-dic): gesto, cabeza y voz, sin servidor y sin enviar la imagen | RF-BAR-39, RF-AJU-18, RF-VOZ-11, RF-VOZ-02, 07, 09, RNF-SEG-07, RNF-EFI-07 | Entradas como adaptadores detrás de puertos (`FaceSource`, `TtsPort`); todas llegan al barrido o a un clic normal; el resto de la app no sabe de dónde vino la pulsación |
 
 ## Resumen de la stack (Release 1)
 | Capa | Elección | Versión |
@@ -39,6 +40,8 @@ Lo que de verdad condiciona el diseño (todo lo demás se resuelve con buenas pr
 | Pruebas unitarias y de componentes | Vitest (+ modo navegador con Playwright) | 5.1.x [V: admite `vite ^8`, Node ≥ 22.12] |
 | E2E y accesibilidad | Playwright Test + @axe-core/playwright | 1.66.x + 4.14.x [V] |
 | Lint | ESLint **9** + typescript-eslint + eslint-plugin-jsx-a11y | 9.39.x [V]. No ESLint 10: `jsx-a11y` 6.10.2 declara `eslint ≤ ^9` [V] |
+| Visión por computadora (cámara) | `@mediapipe/tasks-vision` (Face Landmarker), cargado bajo demanda, servido desde el propio dominio | 1.3.0 (ADR-22, ADR-24) |
+| Voz | `speechSynthesis` del navegador (Web Speech API), sin dependencias | — (ADR-23) |
 | Despliegue | Vercel (Git, previsualización por PR) + GitHub Actions | — |
 
 ---
@@ -213,12 +216,14 @@ Convenciones: Conventional Commits (en español), ramas `feat/…`, ADRs en `doc
 **Motivan.** RNF-EFI-02, 04, RF-AJU-09.
 
 ## ADR-19 · Seguridad y privacidad
-**Decisión.** HTTPS de Vercel (RNF-SEG-01). CSP estricta: `default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'` (ajustar `style-src` si algún componente necesita estilos en línea; probar en previsualización). Además `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff`, `Permissions-Policy` sin cámara ni micrófono. **Sin analítica, CDN de terceros ni fuentes externas** (RNF-SEG-02). Sin cookies. Datos 100 % ficticios. `pnpm audit` en CI (aviso, no bloqueo). La clave de Sol AI jamás en el cliente (ADR-20).
+**Decisión.** HTTPS de Vercel (RNF-SEG-01). CSP estricta: `default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'` (ajustar `style-src` si algún componente necesita estilos en línea; probar en previsualización). Además `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff`, `Permissions-Policy` sin micrófono; cámara solo para el propio sitio y solo cuando la persona activa el gesto o el puntero (ADR-22, ADR-24). **Sin analítica, CDN de terceros ni fuentes externas** (RNF-SEG-02). Sin cookies. Datos 100 % ficticios. `pnpm audit` en CI (aviso, no bloqueo). La clave de Sol AI jamás en el cliente (ADR-20).
 **Motivan.** RNF-SEG-01, 02.
 
 ## ADR-20 · Ruta futura de la voz (Sol AI)
+> **Actualizado el 15-dic:** la guía hablada ya no espera a Sol AI. Entra en R1 con la voz del navegador (ADR-23) detrás del mismo `TtsPort`. Lo que sigue describe la ruta con Sol AI para frases con voz propia del proyecto.
+
 **Contexto.** Bloque VOZ = posterior. Sol AI solo sintetiza voz; su API, límites y licencia **[NV]**.
-**Decisión.** Puerto `TtsPort.speak(fraseId, variables)` con adaptador `NullTts` en R1. Futuro: `HttpTts` → **Vercel Function** `/api/tts` que guarda la clave en variable de entorno del servidor, acepta solo **frases de una lista blanca** con variables no personales (sin nombre ni código del estudiante, C-13), limita longitud y frecuencia, y devuelve audio con cabeceras de caché. La voz arranca desactivada y no habla si se detecta lector de pantalla activo por preferencia del usuario. Esto obliga a añadir `connect-src` y `media-src` propios (mismo origen), sin abrir terceros en el cliente.
+**Decisión.** Puerto `TtsPort` con adaptador `NullTts` en la primera versión y `BrowserSpeechTts` desde el 15-dic (ADR-23). Futuro: `HttpTts` → **Vercel Function** `/api/tts` que guarda la clave en variable de entorno del servidor, acepta solo **frases de una lista blanca** con variables no personales (sin nombre ni código del estudiante, C-13), limita longitud y frecuencia, y devuelve audio con cabeceras de caché. La voz arranca desactivada y no habla si se detecta lector de pantalla activo por preferencia del usuario. Esto obliga a añadir `connect-src` y `media-src` propios (mismo origen), sin abrir terceros en el cliente.
 **Consecuencias.** Antes de implementar: verificar API de Sol AI, cuota gratuita y términos.
 **Motivan.** RF-VOZ-* (posterior), RNF-SEG-02.
 
@@ -226,6 +231,44 @@ Convenciones: Conventional Commits (en español), ramas `feat/…`, ADRs en `doc
 **Contexto.** alex (2026-12-14) pidió que **no aparezca** «Demostración con datos ficticios» en la interfaz y que lo de la demo quede solo para el equipo. Choca con **RF-DEM-02** (aviso permanente).
 **Decisión.** Las herramientas de demostración (reserva de 90 s RF-DEM-06, restablecer datos RF-DEM-05) solo se muestran en **modo presentador**, activado por `VITE_PRESENTER_TOOLS=true` en el build o `?presentador=1` en la URL (se recuerda en `sessionStorage`). El aviso de datos ficticios pasa a la página de «Acerca de» y al pie del informe, **no** a la interfaz del estudiante. **Requiere cambiar RF-DEM-02 en el catálogo** (hilo de requisitos); hasta entonces es una desviación consciente.
 **Motivan.** RF-DEM-02, 05, 06; instrucción de alex.
+
+## ADR-22 · Pulsador por gesto de cámara
+**Contexto.** alex (2026-12-15) observó que el barrido con Espacio no basta para P1 y P2: una persona con cuadriplejia muchas veces no puede pulsar ninguna tecla. Pidió llevar a la matrícula lo mejor de **Voz Propia** (su web de comunicación con gestos, https://accesibilidad-cuadriplejia.vercel.app/), que reconoce un gesto aprendido de cada persona con la cámara. La visión (§7) y **RF-VOZ-11** dejaban fuera la cámara por cuatro riesgos: luz, fatiga, privacidad biométrica y rendimiento.
+**Decisión.** Añadir un **pulsador por gesto** como otra entrada del barrido, no como puntero. Un gesto voluntario de la cara (abrir la boca, levantar las cejas, fruncir los labios…) equivale a pulsar Espacio; el resto de la app no cambia.
+- **Modelo:** MediaPipe Face Landmarker (`@mediapipe/tasks-vision` 1.3.0, el mismo de Voz Propia), en el navegador, con CPU. Da 52 señales faciales (0 a 1) por cuadro.
+- **Calibración por persona** (unos 15 s): reposo (parpadear y mirar cuentan como reposo) y 3 repeticiones del gesto. Se elige la señal que mejor separa gesto y reposo en **todas** las repeticiones, con umbral de subida y de bajada. Voz Propia entrena una red pequeña; aquí basta un umbral por señal: se explica en una línea, se prueba sin cámara y no entrena en el navegador.
+- **Antirrebote:** el gesto debe sostenerse 120 ms, bajar del umbral de bajada antes de contar otra vez y respetar 700 ms entre pulsaciones; sin rostro, se suelta todo.
+- **Arquitectura:** puerto `FaceSource` (compartido con el puntero, ADR-24), adaptador `MediaPipeFaceSource`, `CameraController` (abre la cámara una vez y reparte cada cuadro), detector y calibración del gesto como lógica pura y en la UI `CameraLayer` y `GestureCalibrationDialog`. La pulsación viaja como evento `scan:switch` al puente del barrido, que llama a `engine.press()` (misma ruta que Espacio). Si el barrido está apagado, el gesto lo enciende.
+- **Respuesta a los cuatro riesgos:** *luz*: calibración en el lugar real, aviso «No veo tu cara» y Espacio siempre disponible; *fatiga*: un solo gesto por elección, elegido por la persona, y velocidad del barrido ajustable; *privacidad*: apagado por defecto, la imagen se procesa en el equipo y nunca se envía ni se graba, solo se guardan el nombre de la señal y dos números; *rendimiento*: la librería y el modelo (unos 19 MB) se cargan solo al activar el gesto y el Service Worker los guarda tras el primer uso (sin internet después).
+- **Seguridad:** sin CDN: el wasm y el modelo se sirven desde el propio dominio. La CSP agrega solo `'wasm-unsafe-eval'` en `script-src` y `Permissions-Policy` pasa a `camera=(self)` (ADR-19).
+**Fuera de esta decisión.** El puntero con la cabeza (ADR-24) y la guía hablada (ADR-23) se decidieron aparte el mismo día. Siguen fuera los comandos de voz (dependen de internet y del ruido del aula) y una red neuronal propia (mejora posterior, detrás del mismo puerto).
+**Consecuencias.** Nuevos requisitos RF-BAR-39 y RF-AJU-18; la visión ya no excluye la cámara. Hay que probarlo con una persona frente a la cámara; las pruebas automáticas usan una fuente falsa y la cámara simulada de Chromium.
+**Motivan.** P1, P2, RF-BAR-* (un pulsador), RNF-SEG-02, RNF-FIA-04; instrucción de alex.
+
+## ADR-23 · Guía hablada con la voz del navegador
+**Contexto.** alex (2026-12-15) aprobó la guía hablada de Voz Propia: oír en voz alta lo que el barrido resalta, para quien no puede seguir la pantalla todo el tiempo o se cansa de mirarla. RF-VOZ-07, 02 y 09 estaban en «Posterior» porque dependían de Sol AI (ADR-20), un servicio externo con clave y límites sin verificar.
+**Opciones.**
+| Opción | A favor | En contra |
+|---|---|---|
+| **`speechSynthesis` del navegador** | Sin servidor, sin clave, gratis, funciona sin internet si el sistema tiene voces locales (Windows trae voces en español) | La voz depende del equipo; Chrome a veces corta frases largas |
+| Sol AI por una función de Vercel (ADR-20) | Voz propia y uniforme | Red en cada frase, clave, cuota y privacidad sin verificar; no llega a la exposición |
+| Solo el lector de pantalla | Ya funciona con las regiones vivas | P1 no suele usar lector; NVDA no lee el resaltado del barrido si no hay foco |
+**Decisión.** Adaptador **`BrowserSpeechTts`** del puerto `TtsPort` que ya existía (antes `NullTts`). Elige una voz `es-PE`, luego cualquier `es-*`; habla frases cortas y **cancela la anterior** al resaltar otra cosa (no se acumula). Un componente de UI, **Guía hablada**, escucha `scan:state` y dice la etiqueta del grupo o elemento resaltado, y además los avisos importantes del barrido. Apagada por defecto (RF-VOZ-02); se enciende en Ajustes con un aviso: «Si usas un lector de pantalla, déjala apagada para no oír todo dos veces» (RF-VOZ-09). Velocidad de voz normal; el texto en pantalla no cambia.
+**Consecuencias.** Sin cambios en la CSP (no hay red). Si el navegador no tiene voces, el interruptor se muestra desactivado con el motivo. Sol AI queda como mejora sin tocar el puerto.
+**Motivan.** RF-VOZ-02, 07, 09; P1; instrucción de alex.
+
+## ADR-24 · Puntero con la cabeza y clic por permanencia
+**Contexto.** alex (2026-12-15) pidió también el puntero con la cabeza de Voz Propia (RF-VOZ-11, excluido en la visión por luz, fatiga, privacidad y rendimiento). Para P2 (movilidad de cuello y cabeza, sin manos) el barrido es lento: con el puntero llega directo al botón.
+**Decisión.** Un **puntero en pantalla** que sigue a la cabeza y pulsa por **permanencia**.
+- **Señal:** los mismos puntos de MediaPipe que ya usa el gesto (ADR-22), en el mismo cuadro: la nariz (punto 1) respecto al óvalo de la cara (puntos 234, 454, 10 y 152), así el puntero no depende de la distancia a la cámara. Como en Voz Propia, la imagen va en espejo.
+- **Calibración:** 2 s mirando al centro para fijar la posición neutra; después la persona prueba llevar el puntero a las esquinas. La ganancia es ajustable (Baja, Media, Alta) para quien mueve poco el cuello.
+- **Suavizado y zona muerta:** promedio exponencial y una zona muerta pequeña alrededor del centro, para que el temblor no mueva el puntero.
+- **Clic:** al quedar **1,2 s** sobre un control (botón, enlace, campo, casilla) se pulsa una sola vez, con un anillo que se llena; para pulsar otra vez hay que salir y volver. Si el gesto está calibrado, el gesto también pulsa lo que está bajo el puntero. Con «Reducir animaciones», el anillo cambia por pasos y sin transición.
+- **Relación con el barrido:** mientras el puntero está activo el barrido queda en pausa (RF-BAR-32) y el gesto deja de avanzar el barrido; al apagar el puntero todo vuelve como estaba.
+- **Arquitectura:** comparte `FaceSource` y `CameraController` con el gesto (una sola cámara y un solo modelo). Lógica pura del puntero (normalizar, suavizar, mapear a pantalla y detectar la permanencia) en la capa de aplicación, probada sin cámara; en la UI, `HeadPointerLayer` dibuja el puntero (`aria-hidden`) y resuelve el control bajo él con `elementFromPoint`.
+- **Riesgos:** *luz* y *rostro perdido*: el puntero se detiene y avisa «No veo tu cara»; *fatiga*: ganancia ajustable, permanencia en vez de gesto repetido y botón grande de apagar en la tarjeta; *privacidad* y *rendimiento*: igual que ADR-22 (nada sale del equipo; mismo modelo ya cargado).
+**Consecuencias.** RF-VOZ-11 pasa a Should en R1 y RF-BAR-32 sube a R1. Es la pieza con más riesgo de la noche: hora límite 3:00 a. m. (alex); si no está estable se presenta gesto y voz, y el puntero queda «en pruebas» en el informe.
+**Motivan.** P2, RF-VOZ-11, RF-BAR-32, RF-AJU-18, RNF-SEG-07; instrucción de alex.
 
 ---
 ## Vetos posibles (resumen; detalle en el mensaje de entrega)
@@ -238,3 +281,6 @@ Convenciones: Conventional Commits (en español), ramas `feat/…`, ADRs en `doc
 | ADR-10 Sin backend | Supabase para reserva y auth (adaptador `Supabase*`), aceptando red en la demo |
 | ADR-16 Monorepo pnpm | Una sola app con carpetas y límites por lint |
 | ADR-21 Sin aviso de datos ficticios en la interfaz | Mantener RF-DEM-02 con texto discreto en el pie |
+| ADR-22 Pulsador por gesto con MediaPipe | Solo Espacio y pulsadores físicos (volver a la exclusión de la visión) |
+| ADR-23 Guía hablada con la voz del navegador | Esperar a Sol AI (ADR-20) y dejar solo las regiones vivas para el lector de pantalla |
+| ADR-24 Puntero con la cabeza | Solo gesto y barrido; RF-VOZ-11 vuelve a «fuera de alcance» |

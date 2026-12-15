@@ -10,12 +10,17 @@ El C4 describe el sistema completo (incluye Service Worker y la función de voz 
 | Vistas | `apps/web/src/ui/views/` | Ingreso, Inicio, Cursos, Detalle, Mi plan, Revisión, Comprobante, No encontrada |
 | Panel de ajustes | `ui/components/SettingsDialog.tsx` | Letra, tema, animaciones, barrido y velocidad; restablecer datos en modo presentador |
 | Servicios de accesibilidad | `ui/a11y/announcer.ts`, `ui/a11y/focusManager.ts`, `ui/components/Dialog.tsx`, `ui/a11y/SettingsApplier.tsx` | Announcer, FocusManager, Dialog, SettingsApplier |
-| Puente del barrido | `ui/a11y/scan/useScanEngine.ts` (+ `ScanLayer.tsx`, presentación) | Crea el motor, sincroniza el ajuste y el gesto de 3 Espacios |
+| Puente del barrido | `ui/a11y/scan/useScanEngine.ts` (+ `ScanLayer.tsx`, presentación) | Crea el motor, sincroniza el ajuste y el gesto de 3 Espacios; escucha `scan:switch` |
+| Entradas por cámara | `ui/a11y/camera/` (`CameraLayer.tsx`, `GestureCalibrationDialog.tsx`, `HeadPointerLayer.tsx`, `CameraPreview.tsx`) | Tarjeta de estado, calibraciones, puntero en pantalla y vista previa en espejo (ADR-22, ADR-24) |
+| Controlador de cámara | `apps/web/src/application/camera/` (`controller.ts`, `calibration.ts`, `detector.ts`, `headPointer.ts`) | Lógica pura y probada con una fuente falsa |
+| Guía hablada | `ui/a11y/voice/SpokenGuide.tsx` | Escucha `scan:state` y habla con `TtsPort` (ADR-23) |
+| Adaptador de cámara | `infrastructure/adapters/MediaPipeFaceSource.ts`, `pwa/mediapipePlugin.ts` | MediaPipe servido desde el propio dominio; fuera de la precarga del Service Worker |
+| Adaptador de voz | `infrastructure/adapters/BrowserSpeechTts.ts` | Voz del navegador; reemplaza a `NullTts` |
 | Motor de barrido | `packages/scan-engine/` | Ver nivel 3b |
 | Almacenes de estado | `apps/web/src/application/stores/` | session, plan, settings, reservation (Zustand 5); solo delegan |
 | Casos de uso y servicios | `apps/web/src/application/use-cases/` | AuthService, CatalogQueries, PlanService, EnrollmentService, ReservationService, DemoService |
 | Dominio | `apps/web/src/domain/` | Tipos, cruces, cupos, créditos, reserva; TS puro y probado |
-| Puertos | `apps/web/src/application/ports/` | Repositorios, SessionGateway, Clock, IdGenerator, TtsPort, DemoEnvironment |
+| Puertos | `apps/web/src/application/ports/` | Repositorios, SessionGateway, Clock, IdGenerator, TtsPort, DemoEnvironment, FaceSource |
 | Adaptadores locales | `apps/web/src/infrastructure/adapters/` | Local*Repository, StorageAdapter, SystemClock, SequentialIdGenerator, NullTts, LocalDemoEnvironment |
 | Datos semilla | `apps/web/src/infrastructure/seed/` | 25 cursos y 3 estudiantes ficticios, validados con Zod |
 | Service Worker (nivel 2) | `apps/web/pwa/serviceWorkerPlugin.ts`, `src/infrastructure/pwa/registerServiceWorker.ts` | Precarga el build; la demo sigue funcionando sin internet |
@@ -43,8 +48,13 @@ El C4 describe el sistema completo (incluye Service Worker y la función de voz 
 | D8 | Node 24 en `engines` | Versión disponible en Vercel para el build; la función de voz posterior se decidirá al implementarla | Ninguno en R1 |
 | D9 | Service Worker propio (`apps/web/pwa/serviceWorkerPlugin.ts`) en vez de vite-plugin-pwa | Hace lo mismo para la demo (precarga todo, navegación sin red, caché versionada) sin añadir dependencias; se cambia a Workbox si luego se necesita más | El contenedor del nivel 2 se mantiene; cambia la tecnología |
 | D10 | Sin aviso de «datos ficticios» en la interfaz del estudiante; las herramientas de demostración solo en modo presentador | Instrucción de alex del 14 de diciembre, registrada en ADR-21; los datos siguen siendo ficticios en la semilla y se declara en el informe | Ninguno (RF-DEM-02 queda como desviación consciente según ADR-21) |
+| D11 | Pulsador por gesto de cámara con MediaPipe, calibrado por persona con un umbral por señal (no una red neuronal) | Pedido de alex del 15 de diciembre para que P1 y P2 usen la matrícula sin manos, tomando lo mejor de Voz Propia; el umbral se explica y se prueba sin cámara | Nuevos componentes en el nivel 3 (`c4-3-componentes.puml`), ADR-22; CSP con `'wasm-unsafe-eval'` y cámara solo para el propio sitio |
+| D12 | Guía hablada con `speechSynthesis` del navegador en vez de Sol AI | Llega a la exposición sin servidor ni clave y sin enviar texto afuera; el puerto `TtsPort` ya existía | ADR-23; `BrowserSpeechTts` reemplaza a `NullTts`; RF-VOZ-02, 07, 09 pasan al R1 |
+| D13 | Puntero con la cabeza que comparte cámara y modelo con el gesto; el puerto pasa de `GestureSource` a `FaceSource` | Una sola cámara y un solo modelo para las dos entradas; el cuadro trae señales y posición de la cabeza | ADR-24; RF-VOZ-11 y RF-BAR-32 en R1; hora límite 3:00 a. m. del 15-dic |
 
 ## Pendiente frente al modelo
 
 - **Función de voz y Sol AI**: posterior, fuera de R1. `NullTts` ocupa el puerto `TtsPort` mientras tanto.
-- Las figuras PNG son las del modelo aprobado; el `.puml` del nivel 3 ya incluye D1 y D5 y hay que regenerar su figura.
+- Las figuras PNG son las del modelo aprobado; el `.puml` del nivel 3 ya incluye D1, D5, D11, D12 y D13 y hay que regenerar su figura.
+- **Gesto con una persona real**: las pruebas automáticas cubren calibración, antirrebote, controlador y la carga del modelo con la cámara simulada; falta probarlo con alguien frente a la cámara (luz del aula, distancia, cansancio).
+- **De Voz Propia queda para después**: comandos de voz y una red neuronal propia para el gesto (ADR-22). El puntero con la cabeza y la guía hablada entraron el 15-dic (ADR-23, ADR-24).

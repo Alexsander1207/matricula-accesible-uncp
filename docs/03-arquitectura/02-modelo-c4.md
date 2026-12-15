@@ -7,7 +7,7 @@ fecha: 2026-12-15
 ---
 # 02 · Modelo C4
 
-**Notación.** C4 de Simon Brown, dibujado con **C4-PlantUML** (biblioteca estándar incluida en PlantUML). La fuente de cada nivel está en `diagramas/c4-*.puml` y la imagen en `figuras/C4_*.png`. Las decisiones que justifican cada elemento están en [`01-decisiones.md`](01-decisiones.md) (ADR-xx); lo que cambió al programar está en [`06-implementacion.md`](06-implementacion.md) (D1 a D10).
+**Notación.** C4 de Simon Brown, dibujado con **C4-PlantUML** (biblioteca estándar incluida en PlantUML). La fuente de cada nivel está en `diagramas/c4-*.puml` y la imagen en `figuras/C4_*.png`. Las decisiones que justifican cada elemento están en [`01-decisiones.md`](01-decisiones.md) (ADR-xx); lo que cambió al programar está en [`06-implementacion.md`](06-implementacion.md) (D1 a D13).
 
 | Nivel | Fuente | Figura |
 |---|---|---|
@@ -75,14 +75,19 @@ La carpeta que implementa cada componente está en [`06-implementacion.md`](06-i
 | Vistas | UI | Ingreso, Inicio, Cursos (sugeridos/todos), Detalle, Mi plan, Revisión, Comprobante; diálogos de cruce y de reserva | RF-AUT, CAT, MAT, VAL, CNF, ERR |
 | Panel de ajustes | UI | Letra, tema, animaciones, velocidad, modo barrido; restablecer (solo presentador) | RF-AJU-01…12, RF-BAR-02, RF-DEM-05 |
 | Servicios de accesibilidad | UI transversal | `Announcer` (2 regiones vivas), `FocusManager`, `Dialog`, `SettingsApplier` | RNF-INT-18, RF-ERR-04, RF-BAR-27, RF-AJU-09 |
-| Puente del barrido | UI | `useScanEngine`: crea el motor, le pasa T y `announce`, refleja su estado en el indicador | RF-BAR-02, 16, RF-AJU-06 |
+| Puente del barrido | UI | `useScanEngine`: crea el motor, le pasa T y `announce`, refleja su estado en el indicador; recibe pulsaciones externas (`scan:switch`) | RF-BAR-02, 16, RF-AJU-06 |
+| Entradas por cámara | UI | `CameraLayer` (tarjeta con vista previa y estado), `GestureCalibrationDialog` (calibración de unos 15 s y prueba), `HeadPointerLayer` (puntero en pantalla y anillo de permanencia) y su calibración de la posición neutra | ADR-22, ADR-24, P1, P2 |
+| Controlador de cámara | Aplicación | `CameraController`: abre la cámara una vez y reparte cada cuadro; gesto: `calibrate()` elige la señal de la persona y el detector aplica el antirrebote; puntero: posición neutra, suavizado, mapeo a pantalla y permanencia | ADR-22, ADR-24 |
+| Guía hablada | UI | `SpokenGuide`: escucha `scan:state` y dice el grupo o el elemento resaltado con `TtsPort`; apagada por defecto | ADR-23, RF-VOZ-02, 07, 09 |
 | Motor de barrido | Paquete independiente | Ver nivel 3b | RF-BAR-* (R1), RNF-MAN-04, RNF-EFI-04 |
 | Almacenes de estado | Aplicación (orquestación) | `session`, `plan`, `settings`, `reservation` | RF-BOR-01, RF-AJU-10 |
 | Casos de uso y servicios | Aplicación | `AuthService`, `CatalogQueries`, `PlanService` (agregar, quitar, deshacer), `EnrollmentService` (revalidar, confirmar idempotente, comprobante), `ReservationService`, `DemoService` | RF-MAT-*, RF-CNF-*, RF-VAL-10, RF-DEM-* |
 | Dominio | Dominio | Tipos y reglas puras: solape de sesiones, cupo, duplicados, créditos, orden del horario | RF-VAL-01, 02, 04, 09, RNF-ADE-02…04 |
-| Puertos | Aplicación | Interfaces: repositorios, `SessionGateway`, `Clock`, `IdGenerator`, `TtsPort`, `DemoEnvironment` | ADR-10 |
+| Puertos | Aplicación | Interfaces: repositorios, `SessionGateway`, `Clock`, `IdGenerator`, `TtsPort`, `DemoEnvironment`, `FaceSource` | ADR-10, ADR-22, ADR-24 |
 | Adaptadores locales | Infraestructura | Implementan puertos con JSON y Web Storage; validan con Zod | RNF-FLE-02, RNF-FIA-02 |
 | Datos semilla | Infraestructura | 25 cursos y 3 estudiantes | RF-DEM-01 |
+| Adaptador de cámara | Infraestructura | `MediaPipeFaceSource`: cámara frontal y MediaPipe Face Landmarker en el navegador; da las 52 señales y la posición de la nariz respecto a la cara; carga diferida; nada sale del equipo | ADR-22, ADR-24, RNF-SEG-07 |
+| Adaptador de voz | Infraestructura | `BrowserSpeechTts`: `speechSynthesis` con voz `es-PE` o `es`; cancela la frase anterior | ADR-23 |
 
 | Origen | Destino | Para qué | Mecanismo |
 |---|---|---|---|
@@ -100,6 +105,11 @@ La carpeta que implementa cada componente está en [`06-implementacion.md`](06-i
 | Adaptadores | Puertos | Implementan | `implements` |
 | Adaptadores | Datos semilla | Cargan y validan | `import` + Zod |
 | Adaptadores | Almacenamiento | Persisten | Web Storage API |
+| Entradas por cámara | Controlador de cámara | Abre la cámara, calibra y escucha | Llamada directa |
+| Controlador de cámara | Puertos | Lee cuadros | `FaceSource.read()` |
+| Entradas por cámara | Puente del barrido | Entrega cada gesto como una pulsación; pausa el barrido mientras se usa el puntero | `scan:switch` → `engine.press()`; `scan:pointer` |
+| Entradas por cámara | Vistas | Pulsa el control bajo el puntero (permanencia o gesto) | `elementFromPoint` → `click()` |
+| Guía hablada | Puertos | Dice lo resaltado | `scan:state` → `TtsPort.speak()` |
 
 ## Nivel 3b · Componentes del motor de barrido
 Detalle funcional en `docs/02-diseno/03-especificacion-barrido.md` §2–§5.
