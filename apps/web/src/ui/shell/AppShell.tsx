@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router';
 import { BookOpen, CalendarDays, GraduationCap, House, LogOut, Settings } from 'lucide-react';
-import { usePlanStore } from '../../application/planStore';
-import { useSessionStore } from '../../application/sessionStore';
-import { catalog } from '../../infrastructure/catalog';
+import { usePlanStore, useSessionStore } from '../../application/stores';
+import { services } from '../../application/container';
 import { announce } from '../a11y/announcer';
 import { ScanController } from '../a11y/ScanController';
 import { copy } from '../copy';
@@ -16,6 +15,8 @@ import { Toast } from '../components/Toast';
 import { useUiStore } from '../uiStore';
 import a from '../styles/modules/App.module.css';
 import s from '../styles/modules/AppShell.module.css';
+
+const catalog = services().catalog.catalog();
 
 /** Cuenta del plan que «salta» un instante cuando cambia (se apaga con movimiento reducido). */
 function PlanCount({ count, className }: { count: number; className?: string }) {

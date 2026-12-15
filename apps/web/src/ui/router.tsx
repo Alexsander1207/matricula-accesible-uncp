@@ -1,5 +1,5 @@
 import { createBrowserRouter, Navigate, Outlet, type RouteObject } from 'react-router';
-import { useSessionStore } from '../application/sessionStore';
+import { useSessionStore } from '../application/stores';
 import { AppShell } from './shell/AppShell';
 import { LoginView } from './views/LoginView';
 import { HomeView } from './views/HomeView';

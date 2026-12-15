@@ -1,12 +1,9 @@
 import { Link } from 'react-router';
 import { ArrowRight, BookOpen, CalendarClock, CalendarDays, Check, ScanLine, Sparkles, Timer } from 'lucide-react';
-import { usePlanStore } from '../../application/planStore';
-import { useReservationStore } from '../../application/reservationStore';
-import { useSessionStore } from '../../application/sessionStore';
-import { useSettingsStore } from '../../application/settingsStore';
+import { usePlanStore, useReservationStore, useSessionStore, useSettingsStore } from '../../application/stores';
 import { resolvePlan } from '../../domain/plan';
 import { formatRemaining } from '../../domain/reservation';
-import { catalog, courses } from '../../infrastructure/catalog';
+import { services } from '../../application/container';
 import { useViewLifecycle } from '../a11y/useViewLifecycle';
 import { btn } from '../components/button';
 import { hueStyle } from '../components/CourseIcon';
@@ -17,6 +14,9 @@ import { copy } from '../copy';
 import a from '../styles/modules/App.module.css';
 import b from '../styles/modules/Badge.module.css';
 import h from '../styles/modules/Hero.module.css';
+
+const catalog = services().catalog.catalog();
+const courses = catalog.courses;
 
 const STEPS = ['Elegir cursos', 'Armar horario', 'Revisar', 'Confirmar'] as const;
 

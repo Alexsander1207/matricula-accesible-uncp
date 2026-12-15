@@ -1,16 +1,19 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router';
 import { ArrowLeft, CircleCheck, Info } from 'lucide-react';
-import { usePlanStore } from '../../application/planStore';
+import { usePlanStore } from '../../application/stores';
 import { resolvePlan } from '../../domain/plan';
 import { formatSession } from '../../domain/schedule';
-import { catalog, courses } from '../../infrastructure/catalog';
+import { services } from '../../application/container';
 import { announce } from '../a11y/announcer';
 import { useViewLifecycle } from '../a11y/useViewLifecycle';
 import { btn } from '../components/button';
 import a from '../styles/modules/App.module.css';
 import al from '../styles/modules/Alert.module.css';
 import r from '../styles/modules/Review.module.css';
+
+const catalog = services().catalog.catalog();
+const courses = catalog.courses;
 
 export function ReviewView() {
   const heading = useViewLifecycle('Revisa tu matrícula');
@@ -65,9 +68,15 @@ export function ReviewView() {
           onClick={() => {
             if (busy) return;
             setBusy(true);
-            const enrollment = confirm();
-            announce(`Matrícula confirmada. Constancia ${enrollment.id}.`, 'assertive');
-            navigate(`/comprobante/${enrollment.id}`);
+            try {
+              const enrollment = confirm();
+              announce(`Matrícula confirmada. Constancia ${enrollment.id}.`, 'assertive');
+              navigate(`/comprobante/${enrollment.id}`);
+            } catch (error) {
+              // RF-VAL-10: la revalidación encontró un problema; el plan queda como estaba.
+              setBusy(false);
+              announce(error instanceof Error ? `${error.message} Revisa tu plan.` : 'No pudimos confirmar. Revisa tu plan.', 'assertive');
+            }
           }}
         >
           <CircleCheck aria-hidden="true" size={22} />Confirmar matrícula

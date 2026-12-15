@@ -1,14 +1,17 @@
 import { useState, type ReactNode } from 'react';
 import { TriangleAlert } from 'lucide-react';
-import { usePlanStore } from '../../application/planStore';
+import { usePlanStore } from '../../application/stores';
 import { alternativeSections, type AddResult } from '../../domain/plan';
 import { formatSession } from '../../domain/schedule';
 import type { Course } from '../../domain/types';
-import { catalog, findCourse } from '../../infrastructure/catalog';
+import { services } from '../../application/container';
 import { announce } from '../a11y/announcer';
 import { useUiStore } from '../uiStore';
 import { btn } from './button';
 import { Dialog } from './Dialog';
+
+const catalog = services().catalog.catalog();
+const findCourse = (code: string) => services().catalog.findCourse(code);
 
 interface Props {
   course: Course;

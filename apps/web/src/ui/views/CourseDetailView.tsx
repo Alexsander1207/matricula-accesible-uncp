@@ -1,10 +1,10 @@
 import { Link, useParams } from 'react-router';
 import { Ban, ChevronRight, CircleCheck, Clock, House, MapPin, TriangleAlert, Users } from 'lucide-react';
-import { usePlanStore } from '../../application/planStore';
+import { usePlanStore } from '../../application/stores';
 import { addToPlan } from '../../domain/plan';
 import { formatSession, summarizeSessions } from '../../domain/schedule';
 import type { Course, Section } from '../../domain/types';
-import { catalog, courses, findCourse } from '../../infrastructure/catalog';
+import { services } from '../../application/container';
 import { announce } from '../a11y/announcer';
 import { useViewLifecycle } from '../a11y/useViewLifecycle';
 import { AddCourseButton } from '../components/AddCourseButton';
@@ -17,6 +17,10 @@ import b from '../styles/modules/Badge.module.css';
 import cc from '../styles/modules/CourseCard.module.css';
 import sc from '../styles/modules/SectionCard.module.css';
 import { NotFoundView } from './NotFoundView';
+
+const catalog = services().catalog.catalog();
+const courses = catalog.courses;
+const findCourse = (code: string) => services().catalog.findCourse(code);
 
 function SectionCard({ course, section }: { course: Course; section: Section }) {
   const entries = usePlanStore((s) => s.entries);

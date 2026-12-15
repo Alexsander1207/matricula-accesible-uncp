@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router';
-import { usePlanStore } from '../../application/planStore';
-import { useReservationStore } from '../../application/reservationStore';
+import { usePlanStore, useReservationStore } from '../../application/stores';
 import { formatRemaining } from '../../domain/reservation';
 import { announce } from '../a11y/announcer';
 import { Timer } from 'lucide-react';

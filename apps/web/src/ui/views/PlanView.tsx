@@ -1,11 +1,10 @@
 import { Link } from 'react-router';
 import { ArrowRight, BookOpen, CalendarDays, ChevronRight, Clock, House, ListChecks, Timer, Trash2 } from 'lucide-react';
-import { usePlanStore } from '../../application/planStore';
-import { useReservationStore } from '../../application/reservationStore';
+import { usePlanStore, useReservationStore } from '../../application/stores';
 import { resolvePlan } from '../../domain/plan';
 import { formatRemaining } from '../../domain/reservation';
 import { summarizeSessions } from '../../domain/schedule';
-import { catalog, courses } from '../../infrastructure/catalog';
+import { services } from '../../application/container';
 import { announce } from '../a11y/announcer';
 import { useViewLifecycle } from '../a11y/useViewLifecycle';
 import { btn } from '../components/button';
@@ -17,6 +16,9 @@ import a from '../styles/modules/App.module.css';
 import al from '../styles/modules/Alert.module.css';
 import cc from '../styles/modules/CourseCard.module.css';
 import p from '../styles/modules/Plan.module.css';
+
+const catalog = services().catalog.catalog();
+const courses = catalog.courses;
 
 export function PlanView() {
   const heading = useViewLifecycle('Mi plan de matrícula');

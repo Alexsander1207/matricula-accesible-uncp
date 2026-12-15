@@ -1,13 +1,11 @@
 import { z } from 'zod';
-import raw from '../data/catalog.json';
-import studentRaw from '../data/student.json';
-import type { Course, Student } from '../domain/types';
 
-const sessionSchema = z
+/** Esquemas Zod de los datos semilla: se validan al cargar (RNF-FIA-02). */
+const classSession = z
   .tuple([z.number().int().min(1).max(6), z.number(), z.number()])
   .transform(([day, start, end]) => ({ day: day as 1 | 2 | 3 | 4 | 5 | 6, start, end }));
 
-const catalogSchema = z.object({
+export const catalogSchema = z.object({
   schemaVersion: z.literal(1),
   term: z.string(),
   closingDate: z.string(),
@@ -32,7 +30,7 @@ const catalogSchema = z.object({
           id: z.string(),
           teacher: z.string(),
           room: z.string(),
-          sessions: z.array(sessionSchema),
+          sessions: z.array(classSession),
           seats: z.number().int().min(0),
           capacity: z.number().int().positive(),
         }),
@@ -41,7 +39,7 @@ const catalogSchema = z.object({
   ),
 });
 
-const studentSchema = z.object({
+export const studentSchema = z.object({
   schemaVersion: z.literal(1),
   firstName: z.string(),
   lastName: z.string(),
@@ -50,12 +48,3 @@ const studentSchema = z.object({
   cycle: z.string(),
   initials: z.string(),
 });
-
-/** CatalogRepository local: datos semilla validados con Zod al cargar. */
-export const catalog = catalogSchema.parse(raw);
-export const courses: Course[] = catalog.courses;
-export const demoStudent: Student = studentSchema.parse(studentRaw);
-
-export function findCourse(code: string): Course | undefined {
-  return courses.find((c) => c.code === code);
-}

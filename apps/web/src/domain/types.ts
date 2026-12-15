@@ -58,3 +58,14 @@ export interface Enrollment {
   credits: number;
   confirmedAt: string;
 }
+
+/** Catálogo de un periodo: reglas del periodo y cursos ofertados. */
+export interface Catalog {
+  term: string;
+  /** Fecha de cierre de la matrícula, AAAA-MM-DD. */
+  closingDate: string;
+  maxCredits: number;
+  reservationSeconds: number;
+  reservationWarningSeconds: number;
+  courses: Course[];
+}

@@ -1,0 +1,31 @@
+/**
+ * Raíz de composición (ADR-10): conecta los puertos de la aplicación con los
+ * adaptadores locales. Es el único archivo que conoce ambas capas; para usar un
+ * backend bastaría con pasar aquí adaptadores HTTP.
+ */
+import { configure, type Dependencies } from './application/container';
+import {
+  LocalCatalogRepository, LocalDemoEnvironment, LocalEnrollmentRepository, LocalPlanRepository,
+  LocalReservationRepository, LocalSessionGateway, LocalSettingsRepository, LocalStudentRepository,
+  NullTts, SequentialIdGenerator, SystemClock,
+} from './infrastructure/adapters';
+
+export function localDependencies(overrides: Partial<Dependencies> = {}): Dependencies {
+  const clock = overrides.clock ?? new SystemClock();
+  return {
+    catalog: new LocalCatalogRepository(),
+    students: new LocalStudentRepository(),
+    plans: new LocalPlanRepository(),
+    enrollments: new LocalEnrollmentRepository(),
+    reservations: new LocalReservationRepository(),
+    settings: new LocalSettingsRepository(),
+    session: new LocalSessionGateway(),
+    ids: new SequentialIdGenerator(clock),
+    tts: new NullTts(),
+    demo: new LocalDemoEnvironment(),
+    ...overrides,
+    clock,
+  };
+}
+
+configure(localDependencies());

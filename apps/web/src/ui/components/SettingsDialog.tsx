@@ -1,6 +1,6 @@
 import { Minus, Plus, X } from 'lucide-react';
 import { INTERVAL_STEP, MAX_INTERVAL, MIN_INTERVAL } from '@uncp/scan-engine';
-import { useSettingsStore, type FontScale, type Theme } from '../../application/settingsStore';
+import { useSettingsStore, type FontScale, type Theme } from '../../application/stores';
 import { announce } from '../a11y/announcer';
 import { copy } from '../copy';
 import s from '../styles/modules/SettingsDialog.module.css';

@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { ArrowRight, Ban, Check, ChevronLeft, ChevronRight, CircleCheck, Clock, House, Search, SearchX, Users } from 'lucide-react';
-import { usePlanStore } from '../../application/planStore';
+import { usePlanStore } from '../../application/stores';
 import { alternativeSections } from '../../domain/plan';
 import { summarizeSessions } from '../../domain/schedule';
 import type { Course, PlanEntry } from '../../domain/types';
-import { catalog, courses } from '../../infrastructure/catalog';
+import { services } from '../../application/container';
 import { useViewLifecycle } from '../a11y/useViewLifecycle';
 import { btn } from '../components/button';
 import { CourseIcon, hueStyle } from '../components/CourseIcon';
@@ -14,6 +14,9 @@ import a from '../styles/modules/App.module.css';
 import b from '../styles/modules/Badge.module.css';
 import c from '../styles/modules/CourseCard.module.css';
 import f from '../styles/modules/Field.module.css';
+
+const catalog = services().catalog.catalog();
+const courses = catalog.courses;
 
 const PAGE_SIZE = 6;
 type Filter = 'cupos' | 'cruces' | 'electivos';

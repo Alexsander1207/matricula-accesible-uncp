@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createScanEngine, installTripleSpace, type ScanEngine, type ScanState, type TripleSpace } from '@uncp/scan-engine';
-import { useSettingsStore } from '../../application/settingsStore';
+import { useSettingsStore } from '../../application/stores';
 import { Dialog } from '../components/Dialog';
 import { announce } from './announcer';
 import { btn } from '../components/button';

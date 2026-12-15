@@ -1,13 +1,18 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { useReservationStore, WARNING_MS } from './reservationStore';
+import { localDependencies } from '../../bootstrap';
+import { configure } from '../container';
+import type { ReservationRepository } from '../ports';
+import { useReservationStore } from './reservationStore';
 
 let now = 0;
-const fakeClock = { now: () => now };
+const memory: ReservationRepository = { load: () => undefined, save: () => undefined };
+const services = configure(localDependencies({ clock: { now: () => now }, reservations: memory }));
+const WARNING_MS = services.reservation.warningMs;
 
-describe('[RF-RES-02] servicio de reserva con reloj falso', () => {
+describe('[RF-MAT-08…10] ReservationService con reloj falso', () => {
   beforeEach(() => {
     now = 0;
-    useReservationStore.setState({ reservation: null, status: 'none', remaining: 0, clock: fakeClock });
+    useReservationStore.setState({ reservation: null, status: 'none', remaining: 0 });
   });
 
   it('inicia una reserva de 30 min fuera del modo presentador', () => {

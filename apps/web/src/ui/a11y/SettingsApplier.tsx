@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useSettingsStore } from '../../application/settingsStore';
+import { useSettingsStore } from '../../application/stores';
 
 /** Refleja los ajustes como atributos de <html> (ADR-06). */
 export function SettingsApplier() {

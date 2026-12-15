@@ -1,10 +1,10 @@
+import './bootstrap';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { RouterProvider } from 'react-router/dom';
 import '@uncp/tokens/tokens.css';
 import './ui/styles/global.css';
-import { usePlanStore } from './application/planStore';
-import { useSessionStore } from './application/sessionStore';
+import { usePlanStore, useSessionStore } from './application/stores';
 import { Announcer } from './ui/a11y/Announcer';
 import { SettingsApplier } from './ui/a11y/SettingsApplier';
 import { router } from './ui/router';

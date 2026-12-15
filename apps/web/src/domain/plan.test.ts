@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import catalogJson from '../data/catalog.json';
+import catalogJson from '../infrastructure/seed/catalog.json';
 import { addToPlan, alternativeSections, removeFromPlan, totalCredits } from './plan';
 import type { Course, PlanEntry } from './types';
 

@@ -7,10 +7,13 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { usePlanStore } from '../application/planStore';
-import { useSessionStore } from '../application/sessionStore';
-import { courses, demoStudent } from '../infrastructure/catalog';
+import { usePlanStore, useSessionStore } from '../application/stores';
+import { services } from '../application/container';
 import { routes } from './router';
+
+const catalog = services().catalog.catalog();
+const courses = catalog.courses;
+const demoStudent = services().auth.demoAccount();
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 

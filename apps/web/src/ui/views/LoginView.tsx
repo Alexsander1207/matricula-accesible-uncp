@@ -1,11 +1,9 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
 import { CalendarCheck, CircleX, Eye, EyeOff, GraduationCap, Keyboard, Lock, Settings, Sparkles, User } from 'lucide-react';
-import { isPresenterMode } from '../../application/presenter';
-import { usePlanStore } from '../../application/planStore';
-import { useSessionStore } from '../../application/sessionStore';
+import { usePlanStore, useSessionStore } from '../../application/stores';
 import { validateLogin, type LoginErrors } from '../../domain/validation';
-import { catalog, demoStudent } from '../../infrastructure/catalog';
+import { services } from '../../application/container';
 import { useViewLifecycle } from '../a11y/useViewLifecycle';
 import { btn } from '../components/button';
 import { copy } from '../copy';
@@ -13,6 +11,9 @@ import { useUiStore } from '../uiStore';
 import a from '../styles/modules/App.module.css';
 import al from '../styles/modules/Alert.module.css';
 import f from '../styles/modules/Field.module.css';
+
+const catalog = services().catalog.catalog();
+const demoStudent = services().auth.demoAccount();
 
 export function LoginView() {
   const t = copy.login;
@@ -26,7 +27,7 @@ export function LoginView() {
   const loadPlan = usePlanStore((s) => s.load);
   const openSettings = useUiStore((s) => s.openSettings);
   const navigate = useNavigate();
-  const presenter = isPresenterMode();
+  const presenter = services().demo.isPresenterMode();
 
   const enter = (studentCode: string) => {
     signIn(studentCode);

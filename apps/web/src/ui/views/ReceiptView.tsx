@@ -1,9 +1,9 @@
 import { Link, useParams } from 'react-router';
 import { Check, House, Printer } from 'lucide-react';
-import { usePlanStore } from '../../application/planStore';
+import { usePlanStore } from '../../application/stores';
 import { resolvePlan } from '../../domain/plan';
 import { summarizeSessions } from '../../domain/schedule';
-import { catalog, courses } from '../../infrastructure/catalog';
+import { services } from '../../application/container';
 import { useViewLifecycle } from '../a11y/useViewLifecycle';
 import { btn } from '../components/button';
 import { CourseIcon } from '../components/CourseIcon';
@@ -12,6 +12,9 @@ import cc from '../styles/modules/CourseCard.module.css';
 import p from '../styles/modules/Plan.module.css';
 import rc from '../styles/modules/Receipt.module.css';
 import { NotFoundView } from './NotFoundView';
+
+const catalog = services().catalog.catalog();
+const courses = catalog.courses;
 
 const PIECES = Array.from({ length: 18 }, (_, i) => ({
   left: `${(i * 37) % 100}%`,

@@ -1,10 +1,11 @@
 import { Link, useLocation } from 'react-router';
 import { CalendarCheck, Timer } from 'lucide-react';
-import { usePlanStore } from '../../application/planStore';
-import { useReservationStore } from '../../application/reservationStore';
+import { usePlanStore, useReservationStore } from '../../application/stores';
 import { formatRemaining } from '../../domain/reservation';
-import { catalog } from '../../infrastructure/catalog';
+import { services } from '../../application/container';
 import s from '../styles/modules/PlanBar.module.css';
+
+const catalog = services().catalog.catalog();
 
 const HIDDEN_ON = ['/mi-plan', '/revision', '/comprobante'];
 
