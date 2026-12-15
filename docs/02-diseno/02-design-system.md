@@ -7,7 +7,7 @@ fecha: 2026-12-14
 ---
 # 02 · Sistema de diseño
 
-> **Nota de implementación.** La app aplica este sistema con el rediseño v2 (estilos por capas y tokens en `apps/web/src/styles`). La franja de aviso de prototipo que se proponía en §1.2 y §9 **no se implementó**: por decisión de alex la interfaz no muestra ningún aviso de datos de prueba (`docs/03-arquitectura/06-implementacion.md` D10 y ADR-21). Esas filas se dejan marcadas como reemplazadas.
+> **Nota de implementación.** La app aplica este sistema con el rediseño v2 (estilos por capas y tokens en `apps/web/src/ui/styles`). La franja de aviso de prototipo que se proponía en §1.2 y §9 **no se implementó**: por decisión de alex la interfaz no muestra ningún aviso de datos de prueba (`docs/03-arquitectura/06-implementacion.md` D10 y ADR-21). Esas filas se dejan marcadas como reemplazadas.
 
 Fuentes de verdad: `tokens/tokens.json` (valores), `tokens/contraste.py` y `03-contraste.md` (contraste medido), `01-user-flow.md` (pantallas y costos). Este documento explica y justifica; si un valor difiere de `tokens.json`, manda `tokens.json`.
 
