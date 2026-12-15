@@ -1,0 +1,18 @@
+/* Revisión: tabla real (<table>) en escritorio; en móvil cada fila se apila como tarjeta. */
+@layer components {
+  .wrap { max-width: 54rem; margin-inline: auto; }
+  .table { width: 100%; border-collapse: separate; border-spacing: 0; border: 1px solid var(--divider); border-radius: var(--radius-xl); background: var(--surface); overflow: hidden; box-shadow: var(--shadow-1); }
+  .table th { padding: var(--space-4) var(--space-5); background: var(--surface-alt); text-align: start; font-size: .875rem; color: var(--text-muted); }
+  .table td { padding: var(--space-4) var(--space-5); border-top: 1px solid var(--divider); }
+  .num { text-align: end; font-weight: 800; }
+  .total td { font-weight: 800; font-size: 1.0625rem; }
+  .actions { display: flex; justify-content: space-between; gap: var(--space-3); margin-top: var(--space-5); }
+  @media (max-width: 40rem) {
+    .table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .table, .table tbody, .table tr, .table td { display: block; }
+    .table td { border: 0; padding: 2px var(--space-4); }
+    .table tr { padding-block: var(--space-3); border-top: 1px solid var(--divider); }
+    .table td[data-label]::before { content: attr(data-label) ": "; color: var(--text-muted); font-weight: 600; }
+    .actions { flex-direction: column-reverse; }
+  }
+}

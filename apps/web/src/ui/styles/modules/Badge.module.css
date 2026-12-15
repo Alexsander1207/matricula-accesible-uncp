@@ -1,0 +1,21 @@
+/* Badge y Chip de filtro. Los chips de filtro son botones con aria-pressed, alto 36 px + espacio de 8 px. */
+@layer components {
+  .badge { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 10px; border-radius: var(--radius-pill); font-size: .8125rem; font-weight: 600; background: var(--surface-alt); color: var(--text-muted); }
+  .hue1 { background: var(--hue-1-soft); color: var(--hue-1); } .hue2 { background: var(--hue-2-soft); color: var(--hue-2); }
+  .hue3 { background: var(--hue-3-soft); color: var(--hue-3); } .hue4 { background: var(--hue-4-soft); color: var(--hue-4); }
+  .hue5 { background: var(--hue-5-soft); color: var(--hue-5); } .hue6 { background: var(--hue-6-soft); color: var(--hue-6); }
+  .success { background: var(--success-bg); color: var(--success-text); }
+  .warning { background: var(--warning-bg); color: var(--warning-text); }
+  .accent { background: var(--accent); color: #14201A; font-weight: 800; }
+  [data-theme="alto-contraste"] .badge { border: 1.5px solid var(--border); }
+
+  .filter { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border: 1.5px solid transparent; border-radius: var(--radius-pill); background: var(--surface-alt); color: var(--text); font-weight: 600; font-size: .875rem; }
+  .filter[aria-pressed="true"] { background: var(--primary-soft); color: var(--primary); }
+  [data-theme="alto-contraste"] .filter[aria-pressed="true"] { border-color: var(--primary); color: var(--text); }
+  .filters { display: flex; flex-wrap: wrap; gap: var(--target-gap); }
+
+  .tabs { display: inline-grid; grid-auto-flow: column; padding: 4px; border-radius: 14px; background: var(--surface-alt); }
+  .tab { min-height: var(--target-min); padding: 0 var(--space-5); border: 0; border-radius: 11px; background: transparent; color: var(--text-muted); font-weight: 600; }
+  .tab[aria-selected="true"] { background: var(--surface); color: var(--text); font-weight: 800; box-shadow: var(--shadow-1); }
+  [data-theme="alto-contraste"] .tab[aria-selected="true"] { outline: 2px solid var(--primary); }
+}

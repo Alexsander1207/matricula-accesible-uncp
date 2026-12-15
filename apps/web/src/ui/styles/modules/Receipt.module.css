@@ -1,0 +1,14 @@
+/* Comprobante: tarjeta de éxito con confeti (se apaga con movimiento reducido) y lista de cursos. */
+@layer components {
+  .wrap { max-width: 45rem; margin-inline: auto; display: grid; gap: var(--space-5); }
+  .success { position: relative; overflow: hidden; display: grid; justify-items: center; gap: var(--space-2); padding: var(--space-6) var(--space-5); border-radius: 24px; text-align: center; background: linear-gradient(135deg, var(--hero-bg), var(--hero-bg-2)); color: var(--text-on-hero); }
+  .check { display: grid; place-items: center; width: 76px; height: 76px; border-radius: 50%; background: var(--accent); color: var(--hero-bg); animation: pop 400ms var(--ease); }
+  .code { padding: 6px var(--space-4); border-radius: var(--radius-pill); background: rgb(255 255 255 / .14); font-weight: 800; letter-spacing: .02em; }
+  .confetti { position: absolute; inset: 0; pointer-events: none; }
+  .ticket { padding: var(--space-5); border: 1px solid var(--divider); border-radius: 20px; background: var(--surface); box-shadow: var(--shadow-2); }
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+  @keyframes pop { from { transform: scale(.6); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .confetti { display: none; } }
+  :root[data-motion="reduced"] .confetti { display: none; }
+  @media (max-width: 40rem) { .actions { grid-template-columns: 1fr; } }
+}

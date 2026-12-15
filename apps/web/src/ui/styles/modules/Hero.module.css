@@ -1,0 +1,25 @@
+/* Hero del inicio: saludo, plazo, pasos de la matrícula y tarjeta flotante de créditos. */
+@layer components {
+  .hero {
+    position: relative; overflow: hidden; display: grid; grid-template-columns: 1fr auto; gap: var(--space-6);
+    padding: var(--space-6) var(--space-6) var(--space-6) 40px; border-radius: 24px;
+    background: linear-gradient(135deg, var(--hero-bg), var(--hero-bg-2)); color: var(--text-on-hero); box-shadow: var(--shadow-2);
+  }
+  .hero::before, .hero::after { content: ""; position: absolute; border-radius: 50%; pointer-events: none; }
+  .hero::before { width: 280px; height: 280px; inset: -100px -40px auto auto; background: var(--text-on-hero); opacity: .05; }
+  .hero::after { width: 180px; height: 180px; inset: auto 160px -90px auto; background: var(--accent); opacity: .12; }
+  .greeting { font-size: clamp(1.75rem, 4vw, 2.25rem); font-weight: 800; }
+  .lead { max-width: 36rem; color: var(--text-on-hero-muted); font-size: 1.125rem; font-weight: 500; }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-5); }
+  .onDark { border: 1.5px solid var(--text-on-hero); color: var(--text-on-hero); background: transparent; }
+
+  .steps { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-5); margin-top: var(--space-5); padding: 0; list-style: none; }
+  .step { display: flex; align-items: center; gap: var(--space-2); color: var(--text-on-hero-muted); font-weight: 600; }
+  .dot { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; border: 2px solid currentColor; font-weight: 800; font-size: .875rem; }
+  .step[data-state="done"] { color: var(--text-on-hero); } .step[data-state="done"] .dot { background: var(--accent); border-color: var(--accent); color: #14201A; }
+  .step[aria-current="step"] { color: var(--text-on-hero); font-weight: 800; } .step[aria-current="step"] .dot { background: #fff; border-color: #fff; color: var(--hero-bg); }
+
+  .float { align-self: start; z-index: 1; width: 252px; padding: var(--space-5); border-radius: 20px; background: var(--surface); color: var(--text); box-shadow: var(--shadow-3); }
+  [data-theme="alto-contraste"] .hero, [data-theme="alto-contraste"] .float { border: 2px solid var(--border); }
+  @media (max-width: 48rem) { .hero { grid-template-columns: 1fr; padding: var(--space-5); } .float { display: none; } .steps { flex-direction: column; align-items: flex-start; } }
+}

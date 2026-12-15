@@ -1,0 +1,12 @@
+/* Alert: icono + título + texto. role="status" para avisos, role="alert" solo para errores bloqueantes. */
+@layer components {
+  .alert { display: grid; grid-template-columns: auto 1fr auto; gap: var(--space-3); align-items: start; padding: var(--space-4) var(--space-5); border-radius: var(--radius-xl); }
+  .title { font-weight: 800; }
+  .text { font-size: .875rem; color: var(--text); }
+  .info { background: var(--info-bg); } .info .title, .info .icon { color: var(--info-text); }
+  .warning { background: var(--warning-bg); } .warning .title, .warning .icon { color: var(--warning-text); }
+  .error { background: var(--error-bg); } .error .title, .error .icon { color: var(--error-text); }
+  .success { background: var(--success-bg); } .success .title, .success .icon { color: var(--success-text); }
+  [data-theme="alto-contraste"] .alert { border: 2px solid currentColor; }
+  @media (max-width: 40rem) { .alert { grid-template-columns: auto 1fr; } .action { grid-column: 1 / -1; justify-self: end; } }
+}
