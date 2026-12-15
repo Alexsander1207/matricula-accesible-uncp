@@ -3,6 +3,8 @@ import { createScanEngine, installTripleSpace, type ScanEngine, type ScanState, 
 import { useSettingsStore } from '../../application/settingsStore';
 import { Dialog } from '../components/Dialog';
 import { announce } from './announcer';
+import { btn } from '../components/button';
+import sc from '../styles/modules/Scan.module.css';
 
 /**
  * Conecta el motor de barrido con la app: ajustes ↔ motor, gesto de 3 Espacios
@@ -49,24 +51,27 @@ export function ScanController() {
   return (
     <>
       {active && (
-        <div className={`scanbar${state.status === 'paused' ? ' paused' : ''}`} data-scan-skip="">
-          <p className="st" aria-live="polite">
-            {state.status === 'paused' ? 'Barrido en pausa' : state.status === 'manual' ? 'Barrido en espera (teclado)' : `Barrido activo · ${seconds} s`}
+        <div className={sc.status} data-scan-skip="" style={state.status === 'paused' ? { opacity: 0.92 } : undefined}>
+          <p aria-live="polite">
+            {state.status === 'paused' ? 'Barrido en pausa' : state.status === 'manual' ? 'Barrido en espera' : 'Barrido activo'}
+            <span className={sc.hint}>
+              {' · '}{state.status === 'manual' ? 'usas el teclado; vuelve solo en unos segundos' : `Espacio elige · ${seconds} s por paso`}
+            </span>
           </p>
-          <button type="button" className="btn btn-ghost" data-scan-exit="" onClick={() => update({ scanEnabled: false })}>
+          <button type="button" className={sc.pause} data-scan-exit="" onClick={() => update({ scanEnabled: false })}>
             Salir del modo barrido
           </button>
-          {state.label === 'Volver' && <span className="scan-back-anchor" data-scan-back="" aria-hidden="true">Volver</span>}
+          {state.label === 'Volver' && <span className={sc.hint} data-scan-back="" aria-hidden="true">Volver</span>}
         </div>
       )}
       <Dialog open={askOpen} onClose={() => setAskOpen(false)} labelledBy="barrido-pregunta">
         <h2 id="barrido-pregunta">¿Activar modo barrido?</h2>
-        <p>El resaltado recorrerá la pantalla. Pulsa Espacio para elegir lo resaltado.</p>
+        <p style={{ marginBlock: '12px 24px' }}>El resaltado recorrerá la pantalla por grupos. Pulsa Espacio para elegir lo resaltado y Esc para salir.</p>
         <div className="row">
-          <button type="button" className="btn btn-lg" onClick={() => { setAskOpen(false); update({ scanEnabled: true }); }}>
+          <button type="button" className={btn('primary', 'large')} onClick={() => { setAskOpen(false); update({ scanEnabled: true }); }}>
             Sí, activar
           </button>
-          <button type="button" className="btn btn-ghost btn-lg" onClick={() => { setAskOpen(false); gesture.current?.inhibit(); }}>
+          <button type="button" className={btn('secondary', 'large')} onClick={() => { setAskOpen(false); gesture.current?.inhibit(); }}>
             No
           </button>
         </div>

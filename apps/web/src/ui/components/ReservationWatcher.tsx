@@ -4,6 +4,8 @@ import { usePlanStore } from '../../application/planStore';
 import { useReservationStore } from '../../application/reservationStore';
 import { formatRemaining } from '../../domain/reservation';
 import { announce } from '../a11y/announcer';
+import { Timer } from 'lucide-react';
+import { btn } from './button';
 import { Dialog } from './Dialog';
 
 /**
@@ -53,12 +55,15 @@ export function ReservationWatcher() {
 
   return (
     <Dialog open={status === 'warning'} onClose={() => keep()} labelledBy="reserva-titulo" urgent>
+      <div style={{ display: 'grid', placeItems: 'center', width: 64, height: 64, borderRadius: '50%', background: 'var(--warning-bg)', color: 'var(--warning-text)', marginBottom: 16 }} aria-hidden="true">
+        <Timer size={32} />
+      </div>
       <h2 id="reserva-titulo">Tu reserva está por vencer</h2>
-      <p>Quedan <strong>{formatRemaining(remaining)}</strong>. Si no haces nada, tus vacantes se liberan.</p>
+      <p style={{ marginBlock: '12px 24px' }}>Quedan <strong style={{ fontSize: '1.25rem' }}>{formatRemaining(remaining)}</strong>. Si no haces nada, tus cupos se liberan y tendrás que volver a elegirlos.</p>
       <div className="row">
         {/* El foco inicial en «Mantener mi reserva» lo exige la especificación del aviso (ADR-12). */}
         {/* eslint-disable-next-line jsx-a11y/no-autofocus */}
-        <button type="button" className="btn btn-lg" autoFocus onClick={() => { keep(); announce('Reserva mantenida.'); }}>
+        <button type="button" className={btn('primary', 'large', 'block')} autoFocus onClick={() => { keep(); announce('Reserva mantenida.'); }}>
           Mantener mi reserva
         </button>
       </div>
