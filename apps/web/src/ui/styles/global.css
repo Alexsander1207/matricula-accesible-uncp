@@ -1,0 +1,112 @@
+/*
+ * Diseño v2 · estilos globales (adaptado de diseno-v2/styles/global.css).
+ * Los componentes viven en ./modules/*.module.css dentro de @layer components.
+ * data-motion usa el valor "reduced" del ADR-06.
+ */
+@layer reset, tokens, base, components, utilities, scan;
+
+@font-face {
+  font-family: 'Plus Jakarta Sans Variable';
+  src: url('/fonts/plus-jakarta-sans-latin-wght-normal.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+@layer tokens {
+  :root {
+    --radius-xl: 16px;
+    --radius-pill: 999px;
+    --shadow-1: 0 1px 2px rgb(16 32 24 / .06), 0 1px 3px rgb(16 32 24 / .08);
+    --shadow-2: 0 4px 12px rgb(16 32 24 / .08), 0 2px 4px rgb(16 32 24 / .06);
+    --shadow-3: 0 16px 40px rgb(16 32 24 / .16), 0 4px 12px rgb(16 32 24 / .08);
+    --ease: cubic-bezier(.2, .7, .2, 1);
+  }
+  [data-theme="oscuro"] { --shadow-1: 0 1px 3px rgb(0 0 0 / .5); --shadow-2: 0 6px 16px rgb(0 0 0 / .5); --shadow-3: 0 18px 44px rgb(0 0 0 / .6); }
+  [data-theme="alto-contraste"] { --shadow-1: none; --shadow-2: none; --shadow-3: none; }
+}
+
+@layer reset {
+  *, *::before, *::after { box-sizing: border-box; }
+  body, h1, h2, h3, h4, p, ul, ol, figure, dl, dd { margin: 0; }
+  ul[role="list"], ol[role="list"] { list-style: none; padding: 0; }
+  img, svg { display: block; max-width: 100%; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+}
+
+@layer base {
+  html { color-scheme: light; -webkit-text-size-adjust: 100%; scroll-padding-top: 6rem; scroll-padding-bottom: 8rem; }
+  html[data-theme="oscuro"], html[data-theme="alto-contraste"] { color-scheme: dark; }
+  body {
+    min-height: 100vh;
+    font-family: var(--font);
+    font-size: var(--fs-body);
+    line-height: 1.55;
+    color: var(--text);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+  h1 { font-size: var(--fs-h1); line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+  h2 { font-size: var(--fs-h2); line-height: 1.25; font-weight: 750; letter-spacing: -.01em; }
+  h3 { font-size: var(--fs-h3); line-height: 1.3; font-weight: 700; }
+  a { color: var(--link); text-underline-offset: .18em; }
+  a:hover { text-decoration-thickness: 2px; }
+  [tabindex="-1"]:focus { outline: none; }
+
+  :focus-visible {
+    outline: var(--focus-outer-w) solid var(--focus-outer);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 calc(var(--focus-outer-w) + 2px) var(--focus-inner);
+    border-radius: var(--radius-md);
+  }
+  h1:focus-visible, main:focus-visible { outline: none; box-shadow: none; }
+  [data-theme="alto-contraste"] :focus-visible { outline-width: 4px; }
+
+  dialog { border: 0; border-radius: 20px; background: var(--surface); color: var(--text); padding: var(--space-6); max-width: min(34rem, calc(100% - 2rem)); box-shadow: var(--shadow-3); }
+  dialog[open] { animation: dialog-in var(--dur-base) var(--ease); }
+  dialog::backdrop { background: rgb(0 0 0 / .62); }
+  [data-theme="alto-contraste"] dialog { border: 2px solid var(--border); }
+  @keyframes dialog-in { from { transform: translateY(12px) scale(.98); opacity: 0; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+  }
+  html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-motion="reduced"] *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+@layer utilities {
+  .sr-only { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .skip-link { position: absolute; left: var(--space-4); top: -100px; z-index: 100; padding: var(--space-3) var(--space-4); background: var(--primary); color: var(--text-on-primary); border-radius: var(--radius-md); font-weight: 700; }
+  .skip-link:focus { top: var(--space-4); }
+  .icon { width: 1.25em; height: 1.25em; flex: none; stroke-width: 2; }
+  .muted { color: var(--text-muted); }
+  .stack { display: grid; gap: var(--space-5); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--target-gap); }
+  @media print { header, nav, footer, .no-print, .skip-link { display: none !important; } }
+}
+
+/* Resaltado del modo barrido (capa propia del motor; ver Scan.module.css para la barra de estado). */
+@layer scan {
+  .scan-layer { position: fixed; inset: 0; pointer-events: none; z-index: 2147483000; }
+  .scan-group-box {
+    position: fixed; border: var(--scan-group-w) dashed var(--scan-group); border-radius: 20px;
+    box-shadow: 0 0 0 4px var(--scan-halo), 0 0 0 10000px rgb(0 0 0 / .08);
+  }
+  .scan-group-box .lbl {
+    position: absolute; left: 16px; bottom: 100%; margin-bottom: 6px; padding: 4px 12px;
+    border-radius: 999px; background: var(--scan-label-bg); color: var(--scan-label-text);
+    font-weight: 800; font-size: .8125rem; white-space: nowrap;
+  }
+  .scan-group-box.flip .lbl { bottom: auto; top: 100%; margin: 6px 0 0; }
+  .scan-item-box { position: fixed; border: calc(var(--scan-item-w) + 1px) solid var(--scan-item); border-radius: 14px; box-shadow: 0 0 0 10px var(--scan-halo); }
+  .scan-layer [hidden] { display: none; }
+  /* Movimiento suave del resaltado entre elementos: solo si el usuario no pidió reducir animaciones. */
+  @media (prefers-reduced-motion: no-preference) {
+    html:not([data-motion="reduced"]) .scan-group-box,
+    html:not([data-motion="reduced"]) .scan-item-box {
+      transition: top 180ms var(--ease), left 180ms var(--ease), width 180ms var(--ease), height 180ms var(--ease);
+    }
+    html:not([data-motion="reduced"]) .scan-item-box { animation: scan-pulse 1.6s ease-in-out infinite; }
+  }
+  @keyframes scan-pulse { 50% { box-shadow: 0 0 0 14px var(--scan-halo); } }
+}

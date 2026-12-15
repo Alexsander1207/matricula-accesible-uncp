@@ -2,7 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { RouterProvider } from 'react-router/dom';
 import '@uncp/tokens/tokens.css';
-import './ui/styles/base.css';
+import './ui/styles/global.css';
 import { usePlanStore } from './application/planStore';
 import { useSessionStore } from './application/sessionStore';
 import { Announcer } from './ui/a11y/Announcer';
