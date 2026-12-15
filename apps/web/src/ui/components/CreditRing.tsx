@@ -10,7 +10,7 @@ export function CreditRing({ value, max, size = 120 }: { value: number; max: num
     <div style={{ position: 'relative', width: size, height: size }} aria-hidden="true">
       <svg className={s.ring} viewBox="0 0 120 120" width={size} height={size}>
         <circle className={s.ringTrack} cx="60" cy="60" r={R} />
-        <circle className={s.ringValue} cx="60" cy="60" r={R} strokeDasharray={`${ratio * C} ${C}`} />
+        {ratio > 0 && <circle className={s.ringValue} cx="60" cy="60" r={R} strokeDasharray={`${ratio * C} ${C}`} />}
       </svg>
       <span style={{ position: 'absolute', inset: 0, display: 'grid', placeContent: 'center', textAlign: 'center', lineHeight: 1.1 }}>
         <span className={s.ringLabel}>{value}</span>

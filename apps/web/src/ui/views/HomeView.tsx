@@ -115,7 +115,7 @@ export function HomeView() {
             <a className={a.statLink} href="#fechas">Fechas</a>
           </div>
           <p className={a.statLabel}>Cierre</p>
-          <p className={a.statValue} style={{ textTransform: 'capitalize' }}>{catalog.closingDate}</p>
+          <p className={a.statValue}>{catalog.closingDate.charAt(0).toUpperCase() + catalog.closingDate.slice(1)}</p>
         </li>
         <li className={a.stat}>
           <div className={a.statTop}>
