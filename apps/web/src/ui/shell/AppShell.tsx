@@ -5,6 +5,9 @@ import { useSessionStore } from '../../application/sessionStore';
 import { announce } from '../a11y/announcer';
 import { copy } from '../copy';
 import { SettingsDialog } from '../components/SettingsDialog';
+import { ReservationWatcher } from '../components/ReservationWatcher';
+import { useReservationStore } from '../../application/reservationStore';
+import { formatRemaining } from '../../domain/reservation';
 
 /** AppShell (ADR-09): enlace de salto, cabecera, navegación, main y pie. */
 export function AppShell() {
@@ -13,6 +16,7 @@ export function AppShell() {
   const signOut = useSessionStore((s) => s.signOut);
   const planCount = usePlanStore((s) => s.entries.length);
   const navigate = useNavigate();
+  const reservationLeft = useReservationStore((s) => (s.status === 'none' ? null : s.remaining));
 
   return (
     <>
@@ -32,6 +36,11 @@ export function AppShell() {
             </NavLink>
           </nav>
           <div className="row">
+            {reservationLeft !== null && (
+              <span className="timer-pill" role="timer" aria-label={`Reserva de vacantes: quedan ${formatRemaining(reservationLeft)}`}>
+                Reserva {formatRemaining(reservationLeft)}
+              </span>
+            )}
             <button type="button" className="btn btn-ghost" onClick={() => setSettingsOpen(true)}>{copy.nav.settings}</button>
             {student && (
               <button
@@ -55,6 +64,7 @@ export function AppShell() {
       <footer className="foot">
         <div className="wrap"><p>{copy.footerHint}</p></div>
       </footer>
+      {student && <ReservationWatcher />}
       <SettingsDialog open={settingsOpen} onClose={() => setSettingsOpen(false)} />
     </>
   );
