@@ -32,14 +32,36 @@ test.describe('[ADR-22] control con un gesto', () => {
   });
 
   test('una pulsación externa enciende el barrido y luego elige, igual que Espacio', async ({ page }) => {
-    await ingresar(page);
+    test.setTimeout(90_000);
+    await page.goto('/ingreso?presentador=1');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     const pulsar = () => page.evaluate(() => window.dispatchEvent(new CustomEvent('scan:switch')));
     await pulsar();
     await expect(page.getByText('Barrido activo')).toBeVisible();
-    await page.waitForTimeout(1100); // reposo tras activar
-    await pulsar();
-    // La segunda pulsación entra al grupo resaltado: aparece el marco del elemento.
-    await expect(page.locator('.scan-item-box')).toBeVisible();
+    // Solo con pulsaciones externas (lo que envía el gesto): llegar a «Ingreso rápido» y elegirlo.
+    type Caja = { x: number; y: number; width: number; height: number } | null;
+    const rodea = (c: Caja, el: Caja) => !!c && !!el && c.x <= el.x + 1 && c.y <= el.y + 1 &&
+      c.x + c.width >= el.x + el.width - 1 && c.y + c.height >= el.y + el.height - 1;
+    const objetivo = page.getByRole('button', { name: 'Ingreso rápido' });
+    const grupo = page.locator('.scan-group-box');
+    const elemento = page.locator('.scan-item-box');
+    const limite = Date.now() + 60_000;
+    let elegido = false;
+    while (!elegido && Date.now() < limite) {
+      const blanco = await objetivo.boundingBox();
+      const cajaElemento = (await elemento.isVisible()) ? await elemento.boundingBox() : null;
+      const cajaGrupo = (await grupo.isVisible()) ? await grupo.boundingBox() : null;
+      if (rodea(cajaElemento, blanco)) {
+        await pulsar();
+        elegido = true;
+      } else if (!cajaElemento && rodea(cajaGrupo, blanco)) {
+        await pulsar();
+        await page.waitForTimeout(400);
+      } else {
+        await page.waitForTimeout(100);
+      }
+    }
+    await expect(page.getByRole('heading', { level: 1, name: /Hola,/ })).toBeVisible();
   });
 
   test('con la cámara sin una cara, carga el modelo, avisa y no dispara (axe)', async ({ page }, info) => {
