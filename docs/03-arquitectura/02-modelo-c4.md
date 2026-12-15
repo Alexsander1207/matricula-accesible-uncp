@@ -89,7 +89,7 @@ La carpeta que implementa cada componente está en [`06-implementacion.md`](06-i
 | Datos semilla | Infraestructura | 25 cursos y 3 estudiantes | RF-DEM-01 |
 | Adaptador de cámara | Infraestructura | `MediaPipeFaceSource`: cámara frontal y MediaPipe Face Landmarker en el navegador; da las 52 señales y la posición de la nariz respecto a la cara; carga diferida; nada sale del equipo | ADR-22, ADR-24, RNF-SEG-07 |
 | Adaptador de voz | Infraestructura | `BrowserSpeechTts`: `speechSynthesis` con voz `es-PE` o `es`; cancela la frase anterior | ADR-23 |
-| Voz de la bienvenida | Infraestructura | `ClipGuideVoice` (`GuideVoicePort`): reproduce el audio grabado de `public/voz/` si existe; si no, pide la frase a `/api/voz`; si no suena, usa `TtsPort` | ADR-25 |
+| Voz de la bienvenida | Infraestructura | `ClipGuideVoice` (`GuideVoicePort`): reproduce el audio grabado de `public/voz/` si existe; si no, pide la frase a `/api/voz`; si no suena, usa `TtsPort`. Es el único canal de voz: su `free` es el `TtsPort` del resto de la app y espera a la guía, así nunca suenan dos voces | ADR-25 |
 | Función de voz | Función de Vercel (`api/voz.ts`) | Recibe el id de una frase fija, llama a Sol con `SOL_API_KEY` (variable de entorno del servidor) y devuelve MP3 cacheado; lista cerrada, límite por IP, sin textos libres | ADR-25 |
 
 | Origen | Destino | Para qué | Mecanismo |

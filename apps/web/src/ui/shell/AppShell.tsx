@@ -9,6 +9,7 @@ import { CameraLayer } from '../a11y/camera/CameraLayer';
 import { HeadCalibrationDialog } from '../a11y/camera/HeadCalibrationDialog';
 import { HeadPointerLayer } from '../a11y/camera/HeadPointerLayer';
 import { SpokenGuide } from '../a11y/voice/SpokenGuide';
+import { VoiceLog } from '../a11y/voice/VoiceLog';
 import { WelcomeDialog } from '../a11y/onboarding/WelcomeDialog';
 import { ScrollRail } from '../a11y/scroll/ScrollRail';
 import { ScanLayer } from '../a11y/scan/ScanLayer';
@@ -68,6 +69,7 @@ export function AppShell() {
       <CameraLayer />
       <HeadPointerLayer />
       <SpokenGuide />
+      <VoiceLog />
       <ScrollRail />
       <WelcomeDialog />
       <SettingsDialog open={settingsOpen} onClose={closeSettings} />

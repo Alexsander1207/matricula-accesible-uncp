@@ -13,10 +13,11 @@ import {
 
 export function localDependencies(overrides: Partial<Dependencies> = {}): Dependencies {
   const clock = overrides.clock ?? new SystemClock();
-  const tts = overrides.tts ?? new BrowserSpeechTts();
+  // Canal único de voz (ADR-25): la guía y el resto de la app nunca hablan a la vez.
+  const voice = new ClipGuideVoice(overrides.tts ?? new BrowserSpeechTts());
   return {
-    tts,
-    guideVoice: new ClipGuideVoice(tts),
+    tts: voice.free,
+    guideVoice: voice,
     catalog: new LocalCatalogRepository(),
     students: new LocalStudentRepository(),
     plans: new LocalPlanRepository(),

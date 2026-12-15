@@ -1,28 +1,69 @@
-import type { GuideVoicePort, TtsPort } from '../../application/ports';
+import type { GuideVoicePort, TtsPort, VoiceEvent, VoiceSource } from '../../application/ports';
 
 /** Sube este número si cambias la voz o el texto: obliga a pedir audios nuevos. */
 const VOICE_VERSION = 1;
-const START_TIMEOUT_MS = 6000;
+/** Cuánto se espera a que Sol entregue una frase antes de usar la voz del navegador. */
+const SOL_WAIT_MS = 8000;
 
 /**
- * Voz de la bienvenida (ADR-25). Para cada frase prueba, en orden:
- * 1. un audio grabado `voz/<id>.mp3`, si está listado en `voz/manifest.json`;
- * 2. la voz de Sol desde la función propia `/api/voz?id=<id>` (la clave vive solo en el servidor);
- * 3. la voz del navegador (`TtsPort`), si lo anterior falla o tarda más de 6 s. Si la función
- *    responde error una vez, no se vuelve a pedir en esa visita.
+ * Canal único de voz (ADR-25). Nunca suenan dos voces a la vez.
+ *
+ * - Las frases de la guía (`say(id, text)`) prueban, en orden: un audio grabado `voz/<id>.mp3`
+ *   (si está en `voz/manifest.json`), la voz de Sol desde la función propia `/api/voz` (la clave
+ *   vive solo en el servidor) y la voz del navegador. Cada frase corta la anterior.
+ * - Las frases libres del resto de la app (`free`, que es el `TtsPort` de la app: barrido, cámara,
+ *   desplazamiento) usan la voz del navegador, pero no pisan una frase de la guía: esperan a que
+ *   termine y solo se dice la última.
+ * - Sol se decide una vez por visita: si la primera frase no llega a tiempo o la función responde
+ *   error, toda la visita usa la voz del navegador, para no mezclar voces.
+ * - Cada frase que empieza o termina se avisa con el evento `voz:estado` (registro de pruebas).
  */
 export class ClipGuideVoice implements GuideVoicePort {
   private clips: Promise<Set<string>> | null = null;
   private current: { audio: HTMLAudioElement; finish: () => void } | null = null;
   private run = 0;
-  private apiDown = false;
-  private readonly urls = new Map<string, string>();
+  private guideBusy = false;
+  private pending: string | null = null;
+  private sol: 'desconocido' | 'disponible' | 'caida';
+  private readonly loads = new Map<string, Promise<string | null>>();
+
+  /** `TtsPort` de la app: voz del navegador que respeta las frases de la guía. */
+  readonly free: TtsPort;
 
   constructor(
-    private readonly fallback: TtsPort,
+    private readonly browser: TtsPort,
     private readonly base = `${import.meta.env.BASE_URL}voz/`,
     private readonly api: string | null = `${import.meta.env.BASE_URL}api/voz`,
-  ) {}
+  ) {
+    this.sol = api ? 'desconocido' : 'caida';
+    const say = (text: string): Promise<void> => {
+      if (this.guideBusy) {
+        this.pending = text;
+        return Promise.resolve();
+      }
+      return this.speakBrowser(text);
+    };
+    this.free = {
+      available: () => browser.available(),
+      speak: (text: string) => void say(text),
+      say,
+      stop: () => {
+        this.pending = null;
+        if (!this.guideBusy) browser.stop();
+      },
+    };
+  }
+
+  private emit(detail: VoiceEvent): void {
+    if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent<VoiceEvent>('voz:estado', { detail }));
+  }
+
+  private async speakBrowser(text: string, id?: string): Promise<void> {
+    if (!text.trim()) return;
+    this.emit({ fase: 'empieza', fuente: 'navegador', id, texto: text });
+    await this.browser.say(text);
+    this.emit({ fase: 'termina', fuente: 'navegador', id, texto: text });
+  }
 
   private available(): Promise<Set<string>> {
     this.clips ??= fetch(`${this.base}manifest.json`)
@@ -30,6 +71,34 @@ export class ClipGuideVoice implements GuideVoicePort {
       .then((m: { clips?: unknown }) => new Set(Array.isArray(m.clips) ? m.clips.filter((c): c is string => typeof c === 'string') : []))
       .catch(() => new Set<string>());
     return this.clips;
+  }
+
+  /** Descarga una frase de Sol una sola vez (la respuesta queda además en la caché de Vercel). */
+  private load(id: string): Promise<string | null> {
+    let p = this.loads.get(id);
+    if (!p) {
+      p = fetch(`${this.api}?id=${encodeURIComponent(id)}&v=${VOICE_VERSION}`)
+        .then(async (res) => {
+          if (!res.ok || !(res.headers.get('content-type') ?? '').startsWith('audio/')) {
+            this.sol = 'caida';
+            return null;
+          }
+          const url = URL.createObjectURL(await res.blob());
+          if (this.sol === 'desconocido') this.sol = 'disponible';
+          return url;
+        })
+        .catch(() => {
+          this.loads.delete(id);
+          return null;
+        });
+      this.loads.set(id, p);
+    }
+    return p;
+  }
+
+  preload(ids: readonly string[]): void {
+    if (!this.api || this.sol === 'caida') return;
+    for (const id of ids) void this.load(id);
   }
 
   unlock(): void {
@@ -50,55 +119,55 @@ export class ClipGuideVoice implements GuideVoicePort {
   async say(id: string, text: string): Promise<void> {
     this.stop();
     const mine = ++this.run;
-    const clips = await this.available();
-    if (mine !== this.run) return;
-    if (clips.has(id) && (await this.play(`${this.base}${id}.mp3`, mine))) return;
-    if (mine !== this.run) return;
-    if (this.api && !this.apiDown) {
-      const url = await this.fetchFromApi(id);
+    this.guideBusy = true;
+    try {
+      const clips = await this.available();
       if (mine !== this.run) return;
-      if (url && (await this.play(url, mine))) return;
+      if (clips.has(id) && (await this.play(`${this.base}${id}.mp3`, mine, 'grabado', id, text))) return;
       if (mine !== this.run) return;
+
+      if (this.sol !== 'caida') {
+        const timeout = new Promise<'tarde'>((r) => setTimeout(() => r('tarde'), SOL_WAIT_MS));
+        const url = await Promise.race([this.load(id), timeout]);
+        if (mine !== this.run) return;
+        // Si la primera frase de la visita no llega a tiempo, toda la visita usa el navegador.
+        if (url === 'tarde' && this.sol === 'desconocido') this.sol = 'caida';
+        if (typeof url === 'string' && (await this.play(url, mine, 'sol', id, text))) return;
+        if (mine !== this.run) return;
+      }
+      await this.speakBrowser(text, id);
+    } finally {
+      if (mine === this.run) this.release();
     }
-    await this.fallback.say(text);
   }
 
-  /**
-   * Descarga la frase de la función de voz. Si responde error (por ejemplo, sin clave
-   * configurada) o tarda demasiado, deja de pedirla por el resto de la visita.
-   */
-  private async fetchFromApi(id: string): Promise<string | null> {
-    const cached = this.urls.get(id);
-    if (cached) return cached;
-    try {
-      const res = await fetch(`${this.api}?id=${encodeURIComponent(id)}&v=${VOICE_VERSION}`, {
-        signal: AbortSignal.timeout(START_TIMEOUT_MS),
-      });
-      if (!res.ok || !(res.headers.get('content-type') ?? '').startsWith('audio/')) {
-        this.apiDown = true;
-        return null;
-      }
-      const url = URL.createObjectURL(await res.blob());
-      this.urls.set(id, url);
-      return url;
-    } catch {
-      this.apiDown = true;
-      return null;
-    }
+  /** La guía terminó: suena la última frase libre que esperaba, si hay. */
+  private release(): void {
+    this.guideBusy = false;
+    const next = this.pending;
+    this.pending = null;
+    if (next) void this.speakBrowser(next);
   }
 
   /** Reproduce el audio; devuelve false si no pudo sonar (para usar el respaldo). */
-  private play(url: string, mine: number): Promise<boolean> {
+  private play(url: string, mine: number, fuente: VoiceSource, id: string, texto: string): Promise<boolean> {
     return new Promise((resolve) => {
       const audio = new Audio(url);
       let settled = false;
+      let started = false;
       const finish = (ok: boolean) => {
         if (settled) return;
         settled = true;
         if (this.current?.audio === audio) this.current = null;
+        if (started) this.emit({ fase: 'termina', fuente, id, texto });
         resolve(ok);
       };
       this.current = { audio, finish: () => finish(true) };
+      audio.addEventListener('playing', () => {
+        if (started) return;
+        started = true;
+        this.emit({ fase: 'empieza', fuente, id, texto });
+      });
       audio.addEventListener('ended', () => finish(true));
       audio.addEventListener('error', () => finish(false));
       audio.play().catch(() => finish(mine !== this.run));
@@ -107,10 +176,11 @@ export class ClipGuideVoice implements GuideVoicePort {
 
   stop(): void {
     this.run++;
+    this.guideBusy = false;
     if (this.current) {
       this.current.audio.pause();
       this.current.finish();
     }
-    this.fallback.stop();
+    this.browser.stop();
   }
 }

@@ -14,6 +14,9 @@ test.describe('primera visita', () => {
     await page.keyboard.press('Enter');
     const dialogo = page.getByRole('dialog', { name: '¿Cómo quieres usar la matrícula?' });
     await expect(dialogo).toBeVisible();
+    // Mientras la voz se presenta no hay opción resaltada; una tecla salta la presentación.
+    await expect(dialogo.locator('[data-resaltado]')).toHaveCount(0);
+    await page.keyboard.press('x');
     // La primera opción queda resaltada y con el foco mientras la voz la lee.
     const sinManos = dialogo.getByRole('button', { name: /Sin manos, con la cámara/ });
     await expect(sinManos).toHaveAttribute('data-resaltado', '');
@@ -32,6 +35,7 @@ test.describe('primera visita', () => {
   test('cualquier tecla elige la opción resaltada: «sin manos» abre la calibración', async ({ page }) => {
     await page.goto('/ingreso');
     await page.keyboard.press('Enter');
+    await page.keyboard.press('x'); // salta la presentación
     await expect(page.getByRole('button', { name: /Sin manos, con la cámara/ })).toHaveAttribute('data-resaltado', '');
     await page.keyboard.press('x');
     await expect(page.getByRole('dialog', { name: /gesto/i })).toBeVisible();

@@ -296,8 +296,14 @@ Convenciones: Conventional Commits (en español), ramas `feat/…`, ADRs en `doc
 - **Qué hace:** recibe solo el id de una frase fija del guion (`/api/voz?id=inicio-hola`), pide el audio a Sol (`POST /v1/text-to-speech`, MP3) con la clave guardada en la variable de entorno `SOL_API_KEY` y lo devuelve. No acepta textos libres, así que no sirve de proxy abierto.
 - **Protecciones:** lista cerrada de frases, rechazo de llamadas desde otros sitios, límite de 40 solicitudes por minuto por IP, sin detalles de Sol en los errores y la clave nunca en el repositorio, los registros ni el bundle (`.env.example` vacío).
 - **Costo y rapidez:** la respuesta se guarda en la caché de Vercel por un año (`s-maxage`), así cada frase se genera una vez y luego sale de la caché; el Service Worker la guarda también para el modo sin conexión.
-- **Orden de respaldo en `ClipGuideVoice`:** audio grabado en `public/voz/` si existe; si no, `/api/voz`; si la función falla o tarda más de 6 s, la voz del navegador (y no se vuelve a pedir en esa visita).
+- **Orden de respaldo en `ClipGuideVoice`:** audio grabado en `public/voz/` si existe; si no, `/api/voz`; si la función falla o tarda más de 8 s, la voz del navegador (y no se vuelve a pedir en esa visita).
 - **Por qué no rompe ADR-10 (sin backend):** la función no guarda datos ni sesiones ni toca la matrícula; solo traduce texto fijo a audio. Sin la variable de entorno responde 503 y la app sigue igual que antes.
+
+**Actualización (2026-12-15, 11:10 p. m.): un solo canal de voz.** alex probó con parlantes: la selección arrancaba sin esperar a que cargara la voz de Sol y, al rato, la voz de Sol y la del navegador sonaban a la vez. Causa: la bienvenida usaba Sol, pero la guía hablada, la calibración, la cámara y el riel de desplazamiento hablaban directo con la voz del navegador; además el resaltado empezaba antes de la presentación y el ciclo seguía moviéndose aunque la persona navegara a su ritmo.
+- **Una sola cola:** `ClipGuideVoice` es ahora el único canal. La app recibe su `free` como `TtsPort`: un texto libre espera a que termine la frase de la guía y, si llegan varios, solo suena el último. Una frase nueva de la guía corta la anterior. Nunca hay dos voces a la vez.
+- **Sol se decide una vez por visita:** las frases se piden mientras la persona está en la pantalla de inicio; la primera espera hasta 8 s y, si Sol no responde, toda la visita sigue con la voz del navegador (no se alternan).
+- **La presentación va primero:** en la pantalla de elegir no hay opción resaltada hasta que termina la presentación; una tecla, el gesto o un toque la saltan y empieza el resaltado. El barrido avanza solo cuando termina la frase actual, y se detiene si la persona usa flechas o Tab.
+- **Verificación sin audio:** cada frase emite el evento `voz:estado` (empieza/termina, fuente, id). Con `?voz=registro` la app muestra un «Registro de voz» con las últimas frases, para comprobar el orden en la URL pública.
 
 ---
 ## Vetos posibles (resumen; detalle en el mensaje de entrega)

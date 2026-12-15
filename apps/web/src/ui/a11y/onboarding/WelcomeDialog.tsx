@@ -47,10 +47,19 @@ export function WelcomeDialog() {
   const setCalibrating = useUiStore((s) => s.setCalibrating);
   const update = useSettingsStore((s) => s.update);
   const scanOn = useSettingsStore((s) => s.scanEnabled);
-  const [highlight, setHighlight] = useState(0);
-  const [manual, setManual] = useState(false);
+  // -1: ninguna opción resaltada todavía (la voz se está presentando).
+  const [highlight, setHighlight] = useState(-1);
+  const [manual, setManualState] = useState(false);
+  /** Con Tab o flechas la persona va a su ritmo: el recorrido automático se detiene del todo. */
+  const manualRef = useRef(false);
+  const setManual = (on: boolean) => {
+    manualRef.current = on;
+    setManualState(on);
+  };
   const optionRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const highlightRef = useRef(0);
+  const highlightRef = useRef(-1);
+  /** Una tecla o un toque durante la presentación la salta y empieza a leer las opciones. */
+  const skipIntro = useRef(false);
   /** Opción resaltada antes de la actual y cuándo avanzó el recorrido automático. */
   const lastMove = useRef({ prev: 0, at: 0 });
   const chosen = useRef(false);
@@ -62,7 +71,12 @@ export function WelcomeDialog() {
   useEffect(() => {
     const { onboarding } = services();
     const s = useSettingsStore.getState();
-    if (!onboarding.welcomeSeen() && !s.gestureProfile && !s.pointerProfile) setStep('inicio');
+    if (!onboarding.welcomeSeen() && !s.gestureProfile && !s.pointerProfile) {
+      setStep('inicio');
+      // Mientras la persona lee la pantalla de inicio, se descargan las frases: así la voz
+      // empieza al instante y no se mezcla con la del navegador.
+      services().guideVoice.preload(Object.keys(GUION));
+    }
   }, [setStep]);
 
   const mark = (i: number) => {
@@ -85,6 +99,16 @@ export function WelcomeDialog() {
 
   /** Opción que la persona quiso elegir con una tecla, un toque o el pulsador. */
   const intended = () => (Date.now() - lastMove.current.at < GRACE_MS ? lastMove.current.prev : highlightRef.current);
+
+  /** Tecla, toque o pulsador en la fase «elegir»: salta la presentación o elige la resaltada. */
+  const press = () => {
+    if (highlightRef.current < 0) {
+      skipIntro.current = true;
+      services().guideVoice.stop();
+      return;
+    }
+    choose(OPTIONS[intended()]!.id);
+  };
 
   const choose = (id: Choice) => {
     if (chosen.current) return;
@@ -109,25 +133,30 @@ export function WelcomeDialog() {
     if (step !== 'elegir') return;
     chosen.current = false;
     readyAt.current = Date.now() + 600;
+    skipIntro.current = false;
+    highlightRef.current = -1;
+    setHighlight(-1);
     setManual(false);
+    services().guideVoice.preload(Object.keys(GUION));
     let alive = true;
-    window.setTimeout(() => alive && mark(0), 0);
     const run = async () => {
-      await speakLine('inicio-hola');
+      // Primero la voz se presenta; recién después se resaltan las opciones, una por una.
+      if (!skipIntro.current && !manualRef.current) await speakLine('inicio-hola');
       if (!alive) return;
-      await speakLine('elegir-intro');
+      if (!skipIntro.current && !manualRef.current) await speakLine('elegir-intro');
+      if (!alive || manualRef.current) return;
       // Con el barrido ya encendido (bienvenida abierta de nuevo), el motor hace el recorrido.
-      for (let i = 0; alive && !useSettingsStore.getState().scanEnabled; i = (i + 1) % OPTIONS.length) {
-        lastMove.current = { prev: highlightRef.current, at: Date.now() };
+      for (let i = 0; alive && !manualRef.current && !useSettingsStore.getState().scanEnabled; i = (i + 1) % OPTIONS.length) {
+        lastMove.current = { prev: highlightRef.current < 0 ? i : highlightRef.current, at: Date.now() };
         mark(i);
         await Promise.all([speakLine(OPTIONS[i]!.frase), wait(MIN_DWELL_MS)]);
-        if (!alive) return;
+        if (!alive || manualRef.current) return;
         await wait(PAUSE_MS);
       }
     };
     void run();
     // Un pulsador externo elige la opción resaltada.
-    const onSwitch = () => choose(OPTIONS[intended()]!.id);
+    const onSwitch = () => press();
     window.addEventListener('scan:switch', onSwitch);
     return () => {
       alive = false;
@@ -176,7 +205,8 @@ export function WelcomeDialog() {
       if (e.key.startsWith('Arrow')) {
         e.preventDefault();
         const delta = e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 1;
-        mark((highlightRef.current + delta + OPTIONS.length) % OPTIONS.length);
+        const from = highlightRef.current < 0 ? (delta > 0 ? -1 : OPTIONS.length) : highlightRef.current;
+        mark((from + delta + OPTIONS.length) % OPTIONS.length);
       }
       return;
     }
@@ -185,7 +215,8 @@ export function WelcomeDialog() {
     e.preventDefault();
     // Quien navega a su ritmo elige la opción con el foco; si no, la que la voz está leyendo.
     const focused = optionRefs.current.findIndex((el) => el === document.activeElement);
-    choose(OPTIONS[manual && focused >= 0 ? focused : intended()]!.id);
+    if (manual && focused >= 0) choose(OPTIONS[focused]!.id);
+    else press();
   };
 
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
@@ -197,7 +228,7 @@ export function WelcomeDialog() {
     // Un toque fuera de las opciones elige la resaltada; sobre una opción, elige esa.
     if (step !== 'elegir' || Date.now() < readyAt.current) return;
     if ((e.target as HTMLElement).closest('[data-opcion]')) return;
-    choose(OPTIONS[intended()]!.id);
+    press();
   };
 
   const practicing = step === 'practica-gesto' || step === 'practica-pulsador';
