@@ -6,6 +6,7 @@ import { announce } from '../a11y/announcer';
 import { copy } from '../copy';
 import { SettingsDialog } from '../components/SettingsDialog';
 import { ReservationWatcher } from '../components/ReservationWatcher';
+import { ScanController } from '../a11y/ScanController';
 import { useReservationStore } from '../../application/reservationStore';
 import { formatRemaining } from '../../domain/reservation';
 
@@ -65,6 +66,7 @@ export function AppShell() {
         <div className="wrap"><p>{copy.footerHint}</p></div>
       </footer>
       {student && <ReservationWatcher />}
+      <ScanController />
       <SettingsDialog open={settingsOpen} onClose={() => setSettingsOpen(false)} />
     </>
   );
