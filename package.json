@@ -5,7 +5,7 @@
   "description": "Portal de matrícula accesible UNCP (Grupo 05) — monorepo",
   "packageManager": "pnpm@10.28.0",
   "engines": {
-    "node": ">=22"
+    "node": "24.x"
   },
   "scripts": {
     "dev": "pnpm --filter @uncp/web dev",
