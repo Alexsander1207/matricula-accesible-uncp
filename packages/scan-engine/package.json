@@ -1,0 +1,16 @@
+{
+  "name": "@uncp/scan-engine",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "Motor de barrido para un pulsador (TS puro, sin dependencias). ADR-10/11.",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run --passWithNoTests"
+  },
+  "devDependencies": {
+    "typescript": "~6.0.0",
+    "vitest": "^5.1.2"
+  }
+}
