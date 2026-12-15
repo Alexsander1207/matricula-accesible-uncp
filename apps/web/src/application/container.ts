@@ -1,6 +1,6 @@
 import { createCameraController, type FrameLoop, type CameraController } from './camera';
 import type {
-  CatalogRepository, Clock, DemoEnvironment, EnrollmentRepository, FaceSource, IdGenerator, PlanRepository,
+  CatalogRepository, Clock, DemoEnvironment, EnrollmentRepository, FaceSource, IdGenerator, OnboardingRepository, PlanRepository,
   ReservationRepository, SessionGateway, SettingsRepository, StudentRepository, TtsPort,
 } from './ports';
 import {
@@ -15,6 +15,8 @@ export interface Dependencies {
   enrollments: EnrollmentRepository;
   reservations: ReservationRepository;
   settings: SettingsRepository;
+  /** Bienvenida de la primera visita (ADR-25). */
+  onboarding: OnboardingRepository;
   session: SessionGateway;
   clock: Clock;
   ids: IdGenerator;
@@ -33,6 +35,7 @@ export interface Services {
   reservation: ReservationService;
   demo: DemoService;
   settings: SettingsRepository;
+  onboarding: OnboardingRepository;
   tts: TtsPort;
   camera: CameraController;
 }
@@ -50,6 +53,7 @@ export function configure(deps: Dependencies): Services {
     reservation: new ReservationService(deps.clock, deps.reservations, () => demo.reservationDurationMs(), reservationWarningSeconds * 1000),
     demo,
     settings: deps.settings,
+    onboarding: deps.onboarding,
     tts: deps.tts,
     camera: createCameraController(deps.faceSource, deps.frames),
   };

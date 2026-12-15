@@ -1,0 +1,19 @@
+/* Bienvenida de la primera visita (ADR-25): tres opciones grandes, texto grande, sin depender del color. */
+@layer components {
+  .dialog { width: min(640px, calc(100vw - 2 * var(--space-4))); padding: var(--space-6); border: 0; border-radius: var(--radius-lg); background: var(--surface); color: var(--text); }
+  .dialog::backdrop { background: rgb(0 0 0 / .62); }
+  .dialog h2 { font-size: 1.75rem; font-weight: 800; line-height: 1.2; }
+  .intro { margin-block: var(--space-2) var(--space-4); font-size: 1.0625rem; }
+  .options { display: grid; gap: var(--space-3); }
+  .option {
+    display: grid; grid-template-columns: auto 1fr; gap: var(--space-3); align-items: center; inline-size: 100%;
+    min-block-size: 88px; padding: var(--space-3) var(--space-4); text-align: start;
+    border: 2px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); color: var(--text); font: inherit; cursor: pointer;
+  }
+  .option:hover { background: var(--surface-alt); }
+  .option[data-primary] { border-color: var(--primary); border-width: 3px; }
+  .option[data-primary] svg { color: var(--primary); }
+  .name { display: block; font-size: 1.25rem; font-weight: 800; }
+  .sub { display: block; margin-top: 2px; color: var(--text-muted); }
+  .helper { margin-top: var(--space-4); padding: var(--space-3); border-radius: var(--radius-md); background: var(--surface-alt); font-size: .9375rem; }
+}

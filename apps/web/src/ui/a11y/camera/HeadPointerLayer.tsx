@@ -64,7 +64,11 @@ export function HeadPointerLayer() {
       // Con «Reducir animaciones» el anillo avanza por cuartos, sin llenado continuo.
       const shown = reduced ? Math.floor(d.progress * 4) / 4 : d.progress;
       el.style.setProperty('--dwell', String(shown));
-      if (d.fire && target) activate(target);
+      if (d.fire && target) {
+        activate(target);
+        // Subir y Bajar se repiten mientras el puntero sigue encima (ADR-25).
+        if (target.hasAttribute('data-pointer-repeat')) dwell.reset();
+      }
     });
     const onPress = () => {
       if (target) activate(target);

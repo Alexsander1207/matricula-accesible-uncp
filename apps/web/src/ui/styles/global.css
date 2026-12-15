@@ -38,6 +38,7 @@
   html { color-scheme: light; -webkit-text-size-adjust: 100%; scroll-padding-top: 6rem; scroll-padding-bottom: 11rem; }
   html[data-theme="oscuro"], html[data-theme="alto-contraste"] { color-scheme: dark; }
   html[data-scan-bar] body { padding-block-end: 11rem; }
+  html[data-scroll-rail] body { padding-inline-end: 96px; }
   body {
     min-height: 100vh;
     font-family: var(--font);

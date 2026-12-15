@@ -7,7 +7,7 @@ import { configure, type Dependencies } from './application/container';
 import { animationFrameLoop } from './application/camera';
 import {
   LocalCatalogRepository, LocalDemoEnvironment, LocalEnrollmentRepository, LocalPlanRepository,
-  LocalReservationRepository, LocalSessionGateway, LocalSettingsRepository, LocalStudentRepository,
+  LocalOnboardingRepository, LocalReservationRepository, LocalSessionGateway, LocalSettingsRepository, LocalStudentRepository,
   BrowserSpeechTts, MediaPipeFaceSource, SequentialIdGenerator, SystemClock,
 } from './infrastructure/adapters';
 
@@ -20,6 +20,7 @@ export function localDependencies(overrides: Partial<Dependencies> = {}): Depend
     enrollments: new LocalEnrollmentRepository(),
     reservations: new LocalReservationRepository(),
     settings: new LocalSettingsRepository(),
+    onboarding: new LocalOnboardingRepository(),
     session: new LocalSessionGateway(),
     ids: new SequentialIdGenerator(clock),
     tts: new BrowserSpeechTts(),

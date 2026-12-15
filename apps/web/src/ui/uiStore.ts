@@ -22,6 +22,9 @@ interface UiState {
   pointerCalibrating: boolean;
   setPointerCalibrating: (open: boolean) => void;
   /** Último motivo por el que la cámara no quedó lista (se muestra en Ajustes). */
+  /** Bienvenida de la primera visita (ADR-25). */
+  welcomeOpen: boolean;
+  setWelcomeOpen: (open: boolean) => void;
   gestureError: FaceSourceError | null;
   setGestureError: (error: FaceSourceError | null) => void;
 }
@@ -40,6 +43,8 @@ export const useUiStore = create<UiState>((set) => ({
   setCalibrating: (calibrating) => set(calibrating ? { calibrating, gestureError: null } : { calibrating }),
   pointerCalibrating: false,
   setPointerCalibrating: (pointerCalibrating) => set(pointerCalibrating ? { pointerCalibrating, gestureError: null } : { pointerCalibrating }),
+  welcomeOpen: false,
+  setWelcomeOpen: (welcomeOpen) => set({ welcomeOpen }),
   gestureError: null,
   setGestureError: (gestureError) => set({ gestureError }),
 }));

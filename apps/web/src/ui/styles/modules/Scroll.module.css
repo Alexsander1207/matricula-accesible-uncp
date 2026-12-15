@@ -1,0 +1,15 @@
+/* Desplazamiento sin manos (ADR-25): botones grandes fijos a la derecha, a media altura.
+   Cada botón mide al menos 64 px (blanco grande para el puntero con la cabeza). */
+@layer components {
+  .rail {
+    position: fixed; inset-inline-end: var(--space-2); inset-block-start: 50%; transform: translateY(-50%); z-index: 16;
+    display: grid; gap: var(--space-2);
+  }
+  .button {
+    display: grid; justify-items: center; gap: 2px; inline-size: 72px; min-block-size: 72px; padding: var(--space-1);
+    border: 2px solid var(--primary); border-radius: var(--radius-lg); background: var(--surface); color: var(--primary);
+    font: inherit; font-size: .875rem; font-weight: 800; cursor: pointer; box-shadow: 0 6px 18px rgb(0 0 0 / .16);
+  }
+  .button:hover { background: var(--surface-alt); }
+  .button[aria-disabled="true"] { border-color: var(--border); color: var(--text-muted); box-shadow: none; }
+}

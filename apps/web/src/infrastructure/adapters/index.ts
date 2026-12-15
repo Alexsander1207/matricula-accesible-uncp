@@ -1,6 +1,7 @@
 export { LocalCatalogRepository } from './LocalCatalogRepository';
 export { LocalDemoEnvironment } from './LocalDemoEnvironment';
 export { LocalEnrollmentRepository } from './LocalEnrollmentRepository';
+export { LocalOnboardingRepository } from './LocalOnboardingRepository';
 export { LocalPlanRepository } from './LocalPlanRepository';
 export { LocalReservationRepository } from './LocalReservationRepository';
 export { LocalSessionGateway } from './LocalSessionGateway';

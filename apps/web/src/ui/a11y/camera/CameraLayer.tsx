@@ -9,6 +9,9 @@ import { announce } from '../announcer';
 import { CameraPreview } from './CameraPreview';
 import { pressGesture, useCameraSnapshot } from './useCamera';
 
+/** Saludo una sola vez por carga de página, cuando la cámara queda lista (ADR-25). */
+let greeted = false;
+
 /**
  * Entradas por cámara (ADR-22, ADR-24, C4 nivel 3): con el gesto o el puntero encendidos y
  * calibrados, enciende la cámara una sola vez. El gesto pulsa el barrido, o el control bajo el
@@ -41,6 +44,14 @@ export function CameraLayer() {
         update({ gestureEnabled: false, pointerEnabled: false });
         announce(t.errors[reason], 'assertive');
         return;
+      }
+      if (!greeted) {
+        greeted = true;
+        const said = gestureOn ? copy.handsFree.gestureReady : copy.handsFree.pointerReady;
+        announce(said);
+        const { tts } = services();
+        // Chrome no deja hablar hasta el primer toque en la página: el texto sí aparece siempre.
+        if (useSettingsStore.getState().voiceGuide && tts.available()) tts.speak(said);
       }
       if (gestureOn && profile) {
         camera.listen(profile.model, pressGesture, (paused) => {

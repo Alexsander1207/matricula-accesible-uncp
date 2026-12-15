@@ -1,6 +1,6 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
-import { CalendarCheck, CircleX, Eye, EyeOff, GraduationCap, Keyboard, Lock, Settings, Sparkles, User } from 'lucide-react';
+import { Accessibility, CalendarCheck, CircleX, Eye, EyeOff, GraduationCap, Keyboard, Lock, Settings, Sparkles, User } from 'lucide-react';
 import { usePlanStore, useSessionStore } from '../../application/stores';
 import { validateLogin, type LoginErrors } from '../../domain/validation';
 import { services } from '../../application/container';
@@ -27,6 +27,7 @@ export function LoginView() {
   const signIn = useSessionStore((s) => s.signIn);
   const loadPlan = usePlanStore((s) => s.load);
   const openSettings = useUiStore((s) => s.openSettings);
+  const openWelcome = useUiStore((s) => s.setWelcomeOpen);
   const navigate = useNavigate();
   const presenter = services().demo.isPresenterMode();
 
@@ -94,6 +95,10 @@ export function LoginView() {
               <Sparkles aria-hidden="true" size={20} />{t.quick}
             </button>
           )}
+
+          <button type="button" className={btn('secondary', 'block')} onClick={() => openWelcome(true)}>
+            <Accessibility aria-hidden="true" size={20} />{copy.welcome.reopen}
+          </button>
 
           <form onSubmit={onSubmit} noValidate className="stack">
             <div className={f.field}>

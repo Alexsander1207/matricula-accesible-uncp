@@ -59,3 +59,9 @@ export interface SettingsRepository {
   load(): UserSettings | undefined;
   save(settings: UserSettings): void;
 }
+
+/** Si la persona ya vio la bienvenida de la primera visita (ADR-25, RF-AJU-19). */
+export interface OnboardingRepository {
+  welcomeSeen(): boolean;
+  markWelcomeSeen(): void;
+}
