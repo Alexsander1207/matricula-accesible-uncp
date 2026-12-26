@@ -2,18 +2,34 @@
 
 Trabajo académico del curso **Discapacidad y Accesibilidad (IS066B)**, UNCP, Grupo 5. Propone un portal del estudiante en el que una persona con **discapacidad motora severa en miembros superiores** pueda matricularse en cursos sola, sin cuidador y sin perder cupo.
 
-> **Todos los datos son ficticios.** El portal está ambientado en la UNCP solo como contexto de la demostración; no es un sistema oficial ni usa datos reales de estudiantes.
+**Demo en línea:** https://matricula-accesible-uncp.vercel.app
 
-## Estado
+> Proyecto académico. El portal está ambientado en la UNCP solo como contexto; no es un sistema oficial de la universidad.
 
-Fase de **requisitos** (v0.1, propuesto, en revisión). Todavía no hay código. Siguientes etapas: diseño (sistema de diseño y prototipos), arquitectura (ADR y diagramas C4) e implementación.
+## Qué hace
 
-## Idea central
+- **Barrido con un solo botón:** un motor propio recorre la página por grupos y elementos, y la persona elige con un pulsador. En la demo el pulsador es la tecla Espacio.
+- **Puntero con la cabeza:** con la cámara, la persona mueve el puntero con la cabeza y selecciona al detenerse unos 2 segundos (MediaPipe Face Landmarker, servido desde el propio dominio).
+- **Guía hablada:** la bienvenida explica cómo usar el portal en voz alta.
+- **Matrícula completa:** cursos, secciones con aviso de cruce de horario, plan semanal, revisión y comprobante, con reserva de cupo por tiempo limitado.
+- **Ajustes:** alto contraste y tamaño de letra.
+- Criterios WCAG 2.2 prioritarios: 2.1.1, 2.1.2, 2.4.7, 2.5.1 y 2.5.8.
 
-- Canal principal: teclado, foco visible y **pulsador**. En la demostración el pulsador se simula con la tecla Espacio (limitación declarada).
-- **Modo de barrido propio** dentro de la web, que recorre y selecciona con un solo botón.
-- Voz sintética y otras mejoras quedan para una etapa posterior.
-- Criterios WCAG 2.2 prioritarios del grupo: 2.1.1, 2.1.2, 2.4.7, 2.5.1 y 2.5.8.
+## Stack
+
+React 19 · TypeScript 6 estricto · Vite 8 · Zustand · Zod · React Router · MediaPipe Tasks Vision · Vitest · Playwright con axe-core · Vercel. Monorepo con pnpm: `apps/web` (la app) y `packages/scan-engine` (motor de barrido en TypeScript puro, sin dependencias).
+
+## Cómo correrlo
+
+```bash
+pnpm install
+pnpm dev          # http://localhost:5173
+pnpm test         # pruebas unitarias
+pnpm typecheck
+npx playwright test   # pruebas de punta a punta y de accesibilidad
+```
+
+Requiere Node 24 y pnpm 10.
 
 ## Estructura
 
